@@ -1,0 +1,10 @@
+{
+  "name": "App Entry (test: app request header)",
+  "version": "1.2.0",
+  "build": 42,
+  "ios": { "bundleId": "dev.nextnative.kit.appentry", "minIOS": "17.0" },
+  "android": { "applicationId": "dev.nextnative.kit.appentry", "cleartextHosts": ["127.0.0.1"] },
+  "serverUrl": "http://127.0.0.1:5161",
+  "initialRoute": "/login",
+  "updates": { "publicKeys": ["4zM8ZxHK2adc29DghnNSEshKoYOC+wLoZRXVL6oGZjM="] }
+}

@@ -1,0 +1,136 @@
+{
+  "about": "asChild over server children (model/NNSlotProps, Swift + Kotlin): the props a JS nn-slot lends to the one server element its holder shows, merged as React's cloneElement + Radix Slot's mergeProps do (slot = the cloned props, child = the server element's). `keys`: the merged object's key order (cloneElement: the child's keys, then the slot's others). Checked against @radix-ui/react-slot's Slot rendered by react-dom/server:.",
+  "cases": [
+    {
+      "name": "Ark's Button asChild around a server <a>: classes joined (the slot's first), the slot's data attributes added",
+      "slot": {
+        "className": "button button--variant_subtle",
+        "data-scope": "button",
+        "data-part": "root"
+      },
+      "child": {
+        "href": "/docs/introduction",
+        "className": "nav-link"
+      },
+      "merged": {
+        "href": "/docs/introduction",
+        "className": "button button--variant_subtle nav-link",
+        "data-scope": "button",
+        "data-part": "root"
+      },
+      "keys": [
+        "href",
+        "className",
+        "data-scope",
+        "data-part"
+      ]
+    },
+    {
+      "name": "the child's own attribute wins over the slot's",
+      "slot": {
+        "aria-label": "slot",
+        "type": "button",
+        "tabIndex": 0
+      },
+      "child": {
+        "aria-label": "child",
+        "href": "/"
+      },
+      "merged": {
+        "aria-label": "child",
+        "href": "/",
+        "type": "button",
+        "tabIndex": 0
+      },
+      "keys": [
+        "aria-label",
+        "href",
+        "type",
+        "tabIndex"
+      ]
+    },
+    {
+      "name": "style: the slot's object under the child's",
+      "slot": {
+        "style": {
+          "padding": 8,
+          "color": "red"
+        }
+      },
+      "child": {
+        "style": {
+          "color": "blue",
+          "margin": 2
+        }
+      },
+      "merged": {
+        "style": {
+          "padding": 8,
+          "color": "blue",
+          "margin": 2
+        }
+      },
+      "keys": [
+        "style"
+      ]
+    },
+    {
+      "name": "a child without className or style takes the slot's",
+      "slot": {
+        "className": "btn",
+        "style": {
+          "padding": 4
+        }
+      },
+      "child": {
+        "href": "/a"
+      },
+      "merged": {
+        "href": "/a",
+        "className": "btn",
+        "style": {
+          "padding": 4
+        }
+      },
+      "keys": [
+        "href",
+        "className",
+        "style"
+      ]
+    },
+    {
+      "name": "an empty class on either side adds no space",
+      "slot": {
+        "className": ""
+      },
+      "child": {
+        "className": "own"
+      },
+      "merged": {
+        "className": "own"
+      },
+      "keys": [
+        "className"
+      ]
+    },
+    {
+      "name": "a child's style that is not an object leaves the slot's (Radix spreads both)",
+      "slot": {
+        "style": {
+          "padding": 4
+        }
+      },
+      "child": {
+        "style": null
+      },
+      "merged": {
+        "style": {
+          "padding": 4
+        }
+      },
+      "keys": [
+        "style"
+      ]
+    }
+  ]
+}

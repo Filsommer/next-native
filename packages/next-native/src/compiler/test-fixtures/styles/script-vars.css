@@ -1,0 +1,18 @@
+/* script-custom-properties: global custom properties a script sets on <html>'s style or an element's inline style
+   (scriptVars): the build substitutes them, the runtimes switch what reads them to templates */
+@property --brand { syntax: "<color>"; inherits: true; initial-value: #e76e50; }
+@property --tint { syntax: "<color>"; inherits: false; initial-value: #0000; }
+@property --size { syntax: "<length>"; inherits: true; initial-value: 4px; }
+:root { --primary: #171717; --accent: #f59e0b; --spacing: 4px; --radius: 10px; --color-primary: var(--primary); --ring: var(--accent); }
+.dark { --primary: #fafafa; --accent: #a855f7; }
+.bg-primary { background-color: var(--primary); }
+.bg-cp { background-color: var(--color-primary); }
+.bg-brand { background-color: var(--brand); }
+.text-ring { color: var(--ring); }
+.pt-2 { padding-top: calc(var(--spacing) * 2); }
+.rounded { border-top-left-radius: var(--radius); }
+.w-size { width: var(--size); }
+.my { margin: var(--spacing) 0; margin-top: 1px; }
+.cls-x { --x: var(--primary); }
+.bg-x { background-color: var(--x); }
+.fixed { background-color: #123456; }

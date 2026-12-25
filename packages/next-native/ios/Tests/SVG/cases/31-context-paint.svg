@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="150" viewBox="0 0 300 150">
+  <defs>
+    <marker id="m" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="context-stroke" stroke="context-fill" stroke-width="1"/>
+    </marker>
+    <g id="icon"><circle cx="20" cy="20" r="15" fill="context-fill" stroke="context-stroke" stroke-width="4"/></g>
+  </defs>
+  <path d="M20 40 L120 40 L160 100" fill="none" stroke="crimson" stroke-width="4" marker-end="url(#m)" marker-start="url(#m)"/>
+  <polyline points="180,20 220,60 260,20" fill="gold" stroke="navy" stroke-width="3" marker-mid="url(#m)"/>
+  <use href="#icon" x="180" y="90" fill="teal" stroke="orange"/>
+  <use href="#icon" x="230" y="90" fill="purple" stroke="none"/>
+</svg>

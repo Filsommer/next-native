@@ -1,0 +1,8 @@
+{
+  "name": "NN Release Logs",
+  "ios": { "bundleId": "dev.nextnative.releaselogs", "minIOS": "17.0" },
+  "android": { "applicationId": "dev.nextnative.releaselogs" },
+  "serverUrl": "https://release-logs.invalid",
+  "initialRoute": "/",
+  "updates": { "publicKeys": ["4zM8ZxHK2adc29DghnNSEshKoYOC+wLoZRXVL6oGZjM="] }
+}

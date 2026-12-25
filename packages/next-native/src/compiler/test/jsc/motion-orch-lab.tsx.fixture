@@ -1,0 +1,151 @@
+"use client";
+// whileInView / useInView, variants' orchestration, animation controls and the imperative animate() (motion-orch.js)
+import { useEffect, useRef, useState } from "react";
+import { animate, motion, MotionConfig, stagger, useAnimate, useAnimationControls, useInView, useMotionValue } from "motion/react";
+
+// pushes from any component re-render the log
+const log: string[] = [], seen = new Set<() => void>();
+const push = (s: string) => { log.push(s); seen.forEach((f) => f()); };
+function Log() {
+  const [, rerender] = useState(0);
+  useEffect(() => { const f = () => rerender((n) => n + 1); seen.add(f); return () => { seen.delete(f); }; }, []);
+  return <p data-testid="log">{log.join(",")}</p>;
+}
+
+const fade = { hidden: { opacity: 0 }, show: { opacity: 1 } };
+const list = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.1, delayChildren: 0.2 } } };
+const reverse = { hidden: {}, show: { transition: { staggerChildren: 0.05, staggerDirection: -1 } } };
+const center = { hidden: {}, show: { transition: { delayChildren: stagger(0.1, { from: "center" }) } } };
+const before = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { when: "beforeChildren", duration: 0.5, staggerChildren: 0.1 } } };
+const after = { open: { opacity: 1 }, closed: { opacity: 0, transition: { when: "afterChildren", duration: 0.2, staggerChildren: 0.1 } } };
+const kid = { open: { opacity: 1 }, closed: { opacity: 0, transition: { duration: 0.3 } } };
+const later = { hidden: {}, show: { transition: { delayChildren: stagger(0.1) } } };
+const outer = { hidden: {}, show: { transition: { staggerChildren: 0.1 } } };
+const inner = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { staggerChildren: 0.05 } } };
+const own = { hidden: { opacity: 0 }, show: { opacity: 1, transition: { delay: 0.7 } } };
+
+function Probe() {
+  const ref = useRef(null);
+  const seen = useInView(ref);
+  const once = useInView(ref, { once: true, margin: "0px 0px -100px 0px" });
+  return <b data-testid="probe" ref={ref}>{(seen ? "in" : "out") + ":" + (once ? "in" : "out")}</b>;
+}
+
+function Controls() {
+  const c = useAnimationControls();
+  return (
+    <div>
+      <motion.div data-testid="ctl" initial={{ opacity: 0 }} animate={c} />
+      <motion.ul data-testid="ctl-list" variants={list} initial="hidden" animate={c}>
+        <motion.li data-testid="ctl-0" variants={fade} />
+        <motion.li data-testid="ctl-1" variants={fade} />
+      </motion.ul>
+      <button data-testid="ctl-start" onClick={() => { c.start({ opacity: 1, transition: { duration: 0.2 } }).then(() => push("ctl-done")); }}>start</button>
+      <button data-testid="ctl-label" onClick={() => { c.start("show"); }}>label</button>
+      <button data-testid="ctl-set" onClick={() => c.set({ opacity: 0.5 })}>set</button>
+    </div>
+  );
+}
+
+function Imperative() {
+  const [scope, run] = useAnimate();
+  const mv = useMotionValue(0);
+  const [, rerender] = useState(0);
+  return (
+    <div ref={scope}>
+      <span className="w" data-testid="w0">a</span>
+      <span className="w" data-testid="w1">b</span>
+      <span className="w" data-testid="w2">c</span>
+      <i id="sa" data-testid="sa" />
+      <i id="sb" data-testid="sb" />
+      <i id="sc" data-testid="sc" />
+      <i data-testid="kf" />
+      <i data-testid="stop" />
+      <motion.i data-testid="mi" animate={{ scale: 2 }} transition={{ duration: 0 }} />
+      <em data-testid="mv">{String(Math.round(mv.get()))}</em>
+      <button data-testid="words" onClick={() => {
+        run("span", { opacity: 1, filter: "blur(0px)" }, { duration: 0.5, delay: stagger(0.1) }).then(() => { push("words-done"); rerender((n) => n + 1); });
+      }}>words</button>
+      <button data-testid="seq" onClick={() => {
+        run([["#sa", { x: 100 }, { duration: 0.2 }], ["#sb", { opacity: 0.5 }, { duration: 0.3, at: "<" }], ["#sc", { scale: 2 }]]).then(() => { push("seq-done"); rerender((n) => n + 1); });
+      }}>seq</button>
+      <button data-testid="kf-go" onClick={() => {
+        const el = scope.current.querySelector("[data-testid=kf]");
+        run(el, { opacity: [0, 1, 0.5] }, { duration: 0.4 }).then(() => { push("kf-done"); rerender((n) => n + 1); });
+      }}>kf</button>
+      <button data-testid="stop-go" onClick={() => {
+        const el = scope.current.querySelector("[data-testid=stop]");
+        const a = run(el, { opacity: [0, 1] }, { duration: 1, ease: "linear" });
+        setTimeout(() => { a.stop(); push("stopped:" + (a.time > 0.2 && a.time < 0.9)); rerender((n) => n + 1); }, 400);
+      }}>stop</button>
+      <button data-testid="mi-go" onClick={() => { run(scope.current.querySelector("[data-testid=mi]"), { x: 50 }, { duration: 0.1 }); }}>mi</button>
+      <button data-testid="mv-go" onClick={() => {
+        const steps: number[] = [];
+        animate(mv, 100, { duration: 0.2, onUpdate: (v: number) => steps.push(v) }).then(() => {
+          push("mv:" + mv.get() + ":" + (steps.length > 2 && steps.every((v, i) => i === 0 || v >= steps[i - 1])));
+          rerender((n) => n + 1);
+        });
+        animate(0, 10, { duration: 0.1, onUpdate: (v: number) => { if (v === 10) push("num:10"); } });
+      }}>mv</button>
+    </div>
+  );
+}
+
+export default function Lab() {
+  const [open, setOpen] = useState(true);
+  const [more, setMore] = useState(false);
+  const bump = (s: string) => push(s);
+  return (
+    <div>
+      <Log />
+      <motion.div data-testid="iv" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} onViewportEnter={() => bump("enter")} onViewportLeave={() => bump("leave")} />
+      <motion.div data-testid="iv-once" initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }} />
+      <motion.div data-testid="iv-anim" initial={{ opacity: 0 }} animate={{ opacity: 0.5 }} whileInView={{ opacity: 1 }} transition={{ duration: 0.2 }} />
+      <motion.div data-testid="iv-half" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ amount: 0.5 }} />
+      <motion.ul data-testid="iv-list" variants={list} initial="hidden" whileInView="show">
+        <motion.li data-testid="iv-0" variants={fade} />
+        <motion.li data-testid="iv-1" variants={fade} />
+        <motion.li data-testid="iv-2" variants={fade} />
+        <motion.li data-testid="iv-own" variants={own} />
+      </motion.ul>
+      <Probe />
+      <motion.ul data-testid="rev" variants={reverse} initial="hidden" animate="show">
+        <motion.li data-testid="rev-0" variants={fade} />
+        <motion.li data-testid="rev-1" variants={fade} />
+        <motion.li data-testid="rev-2" variants={fade} />
+      </motion.ul>
+      <motion.ul data-testid="ctr" variants={center} initial="hidden" animate="show">
+        {[0, 1, 2, 3, 4].map((i) => <motion.li key={i} data-testid={"ctr-" + i} variants={fade} />)}
+      </motion.ul>
+      <motion.ul data-testid="bef" variants={before} initial="hidden" animate="show">
+        <motion.li data-testid="bef-0" variants={fade} />
+        <motion.li data-testid="bef-1" variants={fade} />
+      </motion.ul>
+      <motion.ul data-testid="aft" variants={after} initial={false} animate={open ? "open" : "closed"}>
+        <motion.li data-testid="aft-0" variants={kid} />
+        <motion.li data-testid="aft-1" variants={kid} />
+      </motion.ul>
+      <button data-testid="close" onClick={() => setOpen(false)}>close</button>
+      <motion.ul data-testid="late" variants={later} initial="hidden" animate="show">
+        <motion.li data-testid="late-0" variants={fade} />
+        <motion.li data-testid="late-1" variants={fade} />
+        {more ? <motion.li data-testid="late-2" variants={fade} /> : null}
+      </motion.ul>
+      <button data-testid="more" onClick={() => setMore(true)}>more</button>
+      <motion.div data-testid="nest" variants={outer} initial="hidden" animate="show">
+        <motion.div data-testid="nest-a" variants={inner}>
+          <motion.i data-testid="nest-a0" variants={fade} />
+          <motion.i data-testid="nest-a1" variants={fade} />
+        </motion.div>
+        <motion.div data-testid="nest-b" variants={inner}>
+          <motion.i data-testid="nest-b0" variants={fade} />
+        </motion.div>
+      </motion.div>
+      <MotionConfig reducedMotion="always">
+        <motion.div data-testid="reduced" initial={{ opacity: 0, x: -40 }} whileInView={{ opacity: 1, x: 0 }} transition={{ duration: 0.3 }} />
+      </MotionConfig>
+      <Controls />
+      <Imperative />
+    </div>
+  );
+}

@@ -1,0 +1,19 @@
+{
+ "name": "pricing-pro.nav",
+ "request": "GET /pricing/pro?_rsc=",
+ "headers": {
+  "rsc": "1",
+  "next-hmr-refresh": "1"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "no-store",
+  "x-nextjs-prerender": "1",
+  "x-nextjs-cache": "HIT"
+ },
+ "bytes": 9655,
+ "ms": 283,
+ "marker": null
+}

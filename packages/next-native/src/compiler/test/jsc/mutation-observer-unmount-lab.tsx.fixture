@@ -1,0 +1,71 @@
+"use client";
+// MutationObserver around unmounts and moves (contrarian-review-merge-2 / js: mutation-observer.js drops the
+// registrations of an element React deleted), one line per callback, as mutation-observer-lab.tsx.fixture: the same
+// component in the islands (mutation-observer.test.ts) and in Chrome with React DOM (mutation-observer-chrome.mjs).
+import { useEffect, useRef, useState } from "react";
+
+const log = [];
+globalThis.__moLog = log;
+const label = (n) => (n == null ? "_" : n.nodeType === 3 ? JSON.stringify(n.data) : n.nodeType === 9 ? "#document"
+  : n.localName + (n.getAttribute("data-k") ? "[" + n.getAttribute("data-k") + "]" : ""));
+const brief = (r) => [r.type, label(r.target), r.attributeName || "", r.oldValue == null ? "-" : JSON.stringify(r.oldValue),
+  "+" + Array.from(r.addedNodes, label).join(","), "-" + Array.from(r.removedNodes, label).join(","), label(r.previousSibling), label(r.nextSibling)].join(" ");
+const watch = (name) => (records) => log.push(name + ": " + records.map(brief).join(" | "));
+
+// an item that observes its own element and never disconnects (a library that forgets)
+function Item({ k }) {
+  const ref = useRef(null);
+  useEffect(() => { new MutationObserver(watch("own " + k)).observe(ref.current, { attributes: true, attributeOldValue: true }); }, []);
+  return <li ref={ref} data-k={k}>{k}</li>;
+}
+
+const ITEMS = [["a", "b", "c", "d"], ["b", "a", "c", "d"], ["b", "a", "c", "d"], ["b", "a", "d"], ["b", "a", "d"], ["a", "d"], ["a", "d"], ["a", "d"]];
+
+export default function UnmountLab() {
+  const [step, setStep] = useState(0);
+  const [panel, setPanel] = useState(true);
+  const list = useRef(null), sec = useRef(null);
+  useEffect(() => {
+    const l = list.current, s = sec.current;
+    const O = { list: new MutationObserver(watch("list")), sec: new MutationObserver(watch("sec")), a: null, b: null };
+    O.list.observe(l, { childList: true, subtree: true, attributes: true });
+    O.sec.observe(s, { childList: true, subtree: true, attributes: true });
+    const li = (k) => l.querySelector('[data-k="' + k + '"]');
+    let c = null, b = null;
+    const steps = [
+      // React moves li[b] before li[a] (DOM's insert: removed, then inserted): its own observer stays
+      () => { b = li("b"); setStep(1); },
+      // ...and still hears it after the move
+      () => { b.setAttribute("data-x", "moved"); },
+      // li[c] unmounted (its own observer never disconnected): the list's subtree observer gets the removal
+      () => { c = li("c"); c.setAttribute("data-x", "before"); setStep(3); },
+      // a write to the element React deleted: Chrome delivers it to the observer of that element (not to the list's)
+      () => { c.setAttribute("data-x", "after"); },
+      // the panel (a component subtree) unmounted under the section's subtree observer
+      () => setPanel(false),
+      // disconnect in a callback: the observer disconnected before its turn gets nothing (its records are dropped)
+      () => {
+        O.a = new MutationObserver((rs) => { log.push("a: " + rs.map(brief).join(" | ")); O.b.disconnect(); });
+        O.b = new MutationObserver(watch("b"));
+        O.a.observe(l, { attributes: true }); O.b.observe(l, { attributes: true });
+        l.setAttribute("data-n", "1");
+      },
+      // takeRecords in a callback: the records queued since the delivery started
+      () => {
+        const t = new MutationObserver((rs) => { log.push("t: " + rs.map(brief).join(" | ")); l.setAttribute("data-n", "3"); log.push("t taken: " + t.takeRecords().map(brief).join(" | ")); t.disconnect(); });
+        t.observe(l, { attributes: true });
+        l.setAttribute("data-n", "2");
+      },
+      // React removes li[b] while a write is queued for it; then all disconnected
+      () => { b.setAttribute("data-x", "last"); setStep(5); O.list.disconnect(); O.sec.disconnect(); O.a.disconnect(); log.push("end"); },
+    ];
+    globalThis.__moStep = (i) => steps[i]();
+    return () => { O.list.disconnect(); O.sec.disconnect(); };
+  }, []);
+  return (
+    <main data-k="main">
+      <ul ref={list} data-k="list">{ITEMS[step].map((k) => <Item key={k} k={k} />)}</ul>
+      <section ref={sec} data-k="sec">{panel && <div data-k="panel"><span data-k="inner">inner</span></div>}<i data-k="tail">tail</i></section>
+    </main>
+  );
+}

@@ -1,0 +1,54 @@
+
+SOURCE
+  JSX  [components/ui/button.tsx:42:5](components/ui/button.tsx:42:5)
+  Button  client
+     file  [components/ui/button.tsx](components/ui/button.tsx:1:1)
+     rendered at  [app/page.tsx:18:9](app/page.tsx:18:9)
+  Page  server
+     defined  [app/page.tsx:7:16](app/page.tsx:7:16)
+     rendered at  [node_modules/next/dist/client/components/layout-router.js:1:1](node_modules/next/dist/client/components/layout-router.js:1:1)
+  LayoutRouter  server · library
+  (debug info of the ancestor <div.card>)
+  a note
+
+ELEMENT
+  <button class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-s…" disabled onClick="ƒ">
+  client component (React in Hermes, native views)
+  not in the style table: shadow-xs nn-unknown
+
+STYLES
+
+  element.style
+    color: red;
+
+  .bg-primary  app_globals.css:3:1
+    background-color: var(--primary);
+    ~~color: blue;~~
+
+  @media (min-width: 48rem)
+  .md\:px-6
+    inactive: (min-width: 48rem) is false at 402px
+    padding-inline: 1.5rem;
+
+  button  user agent
+    cursor: default;
+
+  Inherited from <body.antialiased>
+
+  body
+    font-family: Geist;
+
+BOX MODEL
+  margin   0 0 0 0
+  border   1 1 1 1
+  padding  0 16 0 16.5
+  content  86.5 × 34.0 at (33.0, 101.0)
+
+NATIVE
+  boxKind: view
+  clientComponent: export Button, module components/ui/button.tsx
+  formControl: true
+
+COMPUTED
+  display: inline-flex
+  color: rgb(255, 0, 0)

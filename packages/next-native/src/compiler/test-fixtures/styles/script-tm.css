@@ -1,0 +1,27 @@
+/* skeptic: times, em and number custom properties in templates (radix-themes' rules) */
+:root { --dur: 100ms; --adj: 1.18; --pd: 5s; --ls: -0.025em; --lh: 1.5; --z: 3; --op: 0.5; --deg: 30deg; --fw: 600; --ar: 2; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.t1 { transition-property: opacity; transition-duration: var(--dur); }
+.t2 { transition: opacity calc(0.8 * var(--dur)); }
+.t3 { transition: opacity var(--dur) ease-out; }
+.t4 { transition: opacity calc(0.8 * var(--dur)); transition-timing-function: ease-in; }
+.t5 { transition-property: opacity; transition-delay: calc(var(--dur) * 2); }
+.a1 { animation: spin var(--pd) linear infinite; }
+.a2 { animation-name: spin, spin, spin; animation-delay: 0s, calc(var(--pd) + 5s), calc(var(--pd) + 7.5s); animation-duration: var(--pd), 2.5s, 5s; }
+.a3 { animation-name: spin; animation-duration: calc(var(--pd) / 2); }
+.f1 { font-size: calc(var(--adj) * 1em); }
+.f2 { font-size: calc(var(--adj) * 10px); }
+.l1 { letter-spacing: calc(var(--ls) + 0.01em); }
+.l2 { line-height: var(--lh); }
+.z1 { position: relative; z-index: var(--z); }
+.z2 { position: relative; z-index: calc(var(--z) + 1); }
+.o1 { opacity: calc(var(--op) / 2); }
+.w1 { font-weight: var(--fw); }
+.r1 { aspect-ratio: var(--ar); }
+.r2 { rotate: var(--deg); }
+.g1 { display: flex; flex-grow: var(--z); }
+.s1 { scale: var(--op); }
+/* fix round: a root var that is a template in light and a plain value in .dark (shadcn-v4's --surface-foreground) */
+:root { --fg: #000000; --sf: var(--fg); }
+.dark { --fg: #fafafa; --sf: #a1a1a1; }
+.d1 { color: var(--sf); }

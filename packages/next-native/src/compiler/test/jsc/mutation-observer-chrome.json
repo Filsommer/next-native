@@ -1,0 +1,26 @@
+{
+ "chrome": "Google Chrome 158.0.8127.37",
+ "reactDom": "19.3.1",
+ "log": [
+  "typeof function true true",
+  "list: childList ul[list]  - + -li[a] _ li[b] | childList ul[list]  - +li[a] - li[c] _ | childList ul[list]  - + -li[b] _ li[c] | childList ul[list]  - +li[b] - li[a] _",
+  "box: attributes div[box] data-state \"closed\" + - _ _ | attributes div[box] class \"box\" + - _ _ | attributes div[box] hidden - + - _ _ | attributes div[box] style \"color: red;\" + - _ _ | attributes div[box] style \"color: blue;\" + - _ _",
+  "sec: characterData \"1\"  \"0\" + - _ _",
+  "doc: childList ul[list]  - + -li[a] _ li[b] | childList ul[list]  - +li[a] - li[c] _ | childList ul[list]  - + -li[b] _ li[c] | childList ul[list]  - +li[b] - li[a] _ | attributes div[box] data-state \"closed\" + - _ _ | attributes div[box] class \"box\" + - _ _ | attributes div[box] hidden - + - _ _ | attributes div[box] style \"color: red;\" + - _ _ | attributes div[box] style \"color: blue;\" + - _ _ | characterData \"1\"  - + - _ _",
+  "list: childList ul[list]  - + -li[b] li[a] _ | childList ul[list]  - +li[d] - li[a] _",
+  "sec: characterData \"2\"  \"1\" + - _ _",
+  "doc: childList ul[list]  - + -li[b] li[a] _ | childList ul[list]  - +li[d] - li[a] _ | characterData \"2\"  - + - _ _",
+  "box: attributes div[box] class \"box on\" + - _ _ | attributes div[box] data-foo - + - _ _ | attributes div[box] hidden \"\" + - _ _ | attributes div[box] id - + - _ _",
+  "doc: attributes div[box] data-x - + - _ _ | attributes div[box] class \"box on\" + - _ _ | attributes div[box] data-foo - + - _ _ | attributes div[box] data-x \"1\" + - _ _ | attributes div[box] hidden \"\" + - _ _ | attributes div[box] id - + - _ _",
+  "take: attributes div[box] data-state \"open\" + - _ _",
+  "take after disconnect: 0",
+  "doc: attributes div[box] data-state \"open\" + - _ _ | attributes div[box] data-state \"taken\" + - _ _",
+  "doc: attributes div[box] style \"color: blue; padding: 4px;\" + - _ _ | attributes div[box] style \"color: green; padding: 4px;\" + - _ _",
+  "list: attributes ul[list] data-n - + - _ _",
+  "sec: characterData \"3\"  \"2\" + - _ _",
+  "doc: childList ul[list]  - + -li[a] li[c] li[d] | childList ul[list]  - + -li[c] _ li[d] | childList ul[list]  - +li[c] - li[d] _ | attributes ul[list] data-n - + - _ _ | characterData \"3\"  - + - _ _",
+  "doc: attributes html dir - + - _ _ | attributes html class - + - _ _ | attributes body data-x - + - _ _",
+  "dir: attributes html dir - + - _ _",
+  "end"
+ ]
+}

@@ -1,0 +1,78 @@
+"use client";
+// The lab island of react-aria.test.ts / jsc/react-aria.js: react-aria-components as shadcn's aria components use them.
+import { useState } from "react";
+import {
+  Button, Checkbox, ComboBox, Dialog, DialogTrigger, Disclosure, DisclosurePanel, Heading, Input, Label, ListBox,
+  ListBoxItem, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover, Select, SelectValue, Separator, Slider,
+  SliderThumb, SliderTrack, Switch, Tab, TabList, TabPanel, Tabs, composeRenderProps,
+} from "react-aria-components";
+
+export default function Lab() {
+  const [log, setLog] = useState("none");
+  const [fruit, setFruit] = useState<string | null>(null);
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+      <Button className={({ isPressed }) => (isPressed ? "pressed" : "idle")} onPress={() => setLog("pressed")}>Press me</Button>
+      <DialogTrigger onOpenChange={(open) => setLog("dialog " + open)}>
+        <Button>Open dialog</Button>
+        <ModalOverlay isDismissable className="overlay">
+          <Modal className="modal">
+            <Dialog>
+              <Heading slot="title">Title</Heading>
+              <Select defaultValue="porto">
+                <Button><SelectValue /></Button>
+                <Popover><ListBox><ListBoxItem id="porto">Porto</ListBoxItem></ListBox></Popover>
+              </Select>
+              <Button slot="close">Close</Button>
+            </Dialog>
+          </Modal>
+        </ModalOverlay>
+      </DialogTrigger>
+      <MenuTrigger>
+        <Button>Open menu</Button>
+        <Popover placement="bottom start" offset={4}>
+          <Menu onAction={(key) => setLog("action " + String(key))}>
+            <MenuItem id="profile">Profile</MenuItem>
+            <Separator />
+            <MenuItem id="logout">Log out</MenuItem>
+          </Menu>
+        </Popover>
+      </MenuTrigger>
+      <Select placeholder="Pick a fruit" value={fruit} onChange={(k) => { setFruit(k as string); setLog("fruit " + String(k)); }}>
+        <Label>Fruit</Label>
+        <Button><SelectValue /></Button>
+        <Popover>
+          <ListBox>
+            <ListBoxItem id="apple" tabIndex={0}>Apple</ListBoxItem>
+            <ListBoxItem id="banana">Banana</ListBoxItem>
+          </ListBox>
+        </Popover>
+      </Select>
+      <Checkbox onChange={(v) => setLog("checkbox " + v)}>{composeRenderProps(null, (_, { isSelected }) => (isSelected ? "Checked" : "Unchecked"))}</Checkbox>
+      <Switch defaultSelected>Wifi</Switch>
+      <Tabs>
+        <TabList><Tab id="a">Tab A</Tab><Tab id="b">Tab B</Tab></TabList>
+        <TabPanel id="a">Panel A</TabPanel>
+        <TabPanel id="b">Panel B</TabPanel>
+      </Tabs>
+      <Disclosure>
+        <Heading><Button slot="trigger">Details</Button></Heading>
+        <DisclosurePanel>Hidden details</DisclosurePanel>
+      </Disclosure>
+      <Slider defaultValue={30}>
+        <SliderTrack><SliderThumb /></SliderTrack>
+      </Slider>
+      <ComboBox aria-label="Framework" onChange={(k) => setLog("framework " + String(k))}>
+        <Input placeholder="Framework" />
+        <Popover>
+          <ListBox>
+            <ListBoxItem id="next">Next.js</ListBoxItem>
+            <ListBoxItem id="nuxt">Nuxt.js</ListBoxItem>
+            <ListBoxItem id="remix">Remix</ListBoxItem>
+          </ListBox>
+        </Popover>
+      </ComboBox>
+    </div>
+  );
+}

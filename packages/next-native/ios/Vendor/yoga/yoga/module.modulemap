@@ -1,0 +1,37 @@
+/*
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
+ */
+
+module yoga [system] {
+    module core {
+        header "YGConfig.h"
+        header "YGEnums.h"
+        header "YGMacros.h"
+        header "YGNode.h"
+        header "YGNodeLayout.h"
+        header "YGNodeStyle.h"
+        header "YGPixelGrid.h"
+        header "YGValue.h"
+        header "Yoga.h"
+        export *
+    }
+    // next-native: the C++ grid module compiled next to Yoga (nngrid/nn_grid.h; not part of Yoga). A submodule, so
+    // `import yoga` brings it in: Xcode's explicit module builds find only the module named after this directory.
+    module nngrid {
+        header "nngrid/nn_grid.h"
+        export *
+    }
+    // next-native: an atomic inline's layout (nninline/nn_inline.h; not part of Yoga)
+    module nninline {
+        header "nninline/nn_inline.h"
+        export *
+    }
+    // next-native: async-signal-safe startup failure record (independent of Yoga)
+    module nnstartup {
+        header "nnstartup/nn_startup.h"
+        export *
+    }
+}

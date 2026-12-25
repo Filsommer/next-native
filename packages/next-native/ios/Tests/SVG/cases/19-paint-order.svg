@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" font-family="Helvetica">
+  <text x="10" y="50" font-size="40" fill="gold" stroke="black" stroke-width="8">Ab</text>
+  <text x="100" y="50" font-size="40" fill="gold" stroke="black" stroke-width="8" paint-order="stroke">Ab</text>
+  <rect x="20" y="80" width="60" height="50" fill="skyblue" stroke="navy" stroke-width="16" style="paint-order: stroke fill"/>
+</svg>

@@ -1,0 +1,19 @@
+/* corpus-depth: shadcn/typeset's flow (shadcn-v4's docs, app/(app)/(typeset)/typeset.css): margins from an em-valued
+   custom property, alone and inside calc() (`calc(var(--typeset-flow) * 1.4)` on an h2 whose own font size is 1.25em),
+   under `.typeset *:not(:where(…))` with nested `&:where(h2)` rules. Values checked against headless Chrome by
+. */
+.ts { --flow: 1.25em; font-size: 18px; line-height: 1.75; }
+.ts *:not(:where(.not-ts, [data-not-ts], .not-ts *, [data-not-ts] *, .ts [data-slot], .ts [data-slot] *)) {
+  &:where(p) { margin-block-start: var(--flow); margin-block-end: 0; }
+  &:where(h2) { font-size: 1.25em; line-height: 1.4; margin-block-start: calc(var(--flow) * 1.4); }
+  &:where(h3) { font-size: 1.125em; margin-block-start: calc(var(--flow) / 0.875); }
+  &:where(hr) { margin-block-start: calc(var(--flow) * 2.4); }
+  &:where(h2 + *) { margin-block-start: 1em; }
+}
+/* a second definition (shadcn-v4: the `[--typeset-flow:1.75em]` utility) keeps --flow a run-time var() */
+.ts-loose { --flow: 1.75em; }
+.cv { --g: 2em; font-size: 10px; }
+.cv-wide { --g: 3em; }
+.cv .m1 { margin-top: calc(var(--g) * 2); font-size: 20px; }
+.cv .m2 { padding-top: calc(var(--g) / 2 + 4px); }
+.cv .m3 { --g2: calc(var(--g) * 3); margin-top: var(--g2); font-size: 5px; }

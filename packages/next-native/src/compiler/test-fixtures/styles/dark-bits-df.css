@@ -1,0 +1,16 @@
+/* dsbs-fix-2: dark first (the second skeptic's df.css): :root is the dark scheme, `.light` a class setting other tokens.
+   Chrome 158: dark without a class in either system appearance, light only with `.light` (host-dom/DarkBits.kt, the DOM
+   suite's dark-scheme-bits-split block). */
+:root { --surface: #141414; }
+.light { --surface: #ffffff; }
+.dark { --surface: #141414; }
+.s { background-color: var(--surface); }
+.m { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .m { background-color: #ff0000; } }
+.c { background-color: #0000ff; }
+.c:where(.dark, .dark *) { background-color: #00ff00; }
+.t { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .t { background-color: #ff0000; } }
+.t:where(.dark, .dark *) { background-color: #ff0000; }
+.mv { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .mv { background-color: var(--surface); } }

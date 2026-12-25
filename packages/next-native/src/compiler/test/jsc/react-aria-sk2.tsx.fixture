@@ -1,0 +1,155 @@
+"use client";
+import { Component, useState } from "react";
+import {
+  Button, Calendar, CalendarCell, CalendarGrid, Checkbox, ComboBox, Dialog, DialogTrigger, Disclosure, DisclosurePanel, FieldError, Form, Header, Heading, Input,
+  Keyboard, Label, ListBox, ListBoxItem, ListBoxSection, Menu, MenuItem, MenuTrigger, Modal, ModalOverlay, Popover, Pressable, RangeCalendar, Select,
+  SelectValue, Slider, SliderOutput, SliderThumb, SliderTrack, Switch, Text, TextField, ToggleButton, useListData,
+} from "react-aria-components";
+import { parseDate } from "@internationalized/date";
+
+class Catch extends Component<{ id: string; children: React.ReactNode }, { err: string | null }> {
+  state = { err: null as string | null };
+  static getDerivedStateFromError(e: Error) { return { err: String(e && e.message) }; }
+  render() { return <div data-testid={this.props.id}>{this.state.err ? "CRASH:" + this.state.err : this.props.children}</div>; }
+}
+
+function ListData({ setLog }: { setLog: (s: string) => void }) {
+  const list = useListData({ initialItems: [{ id: "a", name: "Aa" }, { id: "b", name: "Bb" }, { id: "c", name: "Cc" }] });
+  return <>
+    <Button onPress={() => { list.remove("b"); setLog("removed b"); }}>Remove b</Button>
+    <ListBox aria-label="dyn" items={list.items} selectionMode="single" onSelectionChange={(k) => setLog("dyn " + [...(k as Set<string>)].join(","))}>
+      {(item) => <ListBoxItem>{item.name}</ListBoxItem>}
+    </ListBox>
+  </>;
+}
+
+export default function Lab() {
+  const [log, setLog] = useState("none");
+  const [open, setOpen] = useState(false);
+  const [open2, setOpen2] = useState(false);
+  const [perm, setPerm] = useState<any>("read");
+  const [exp, setExp] = useState(false);
+  const [tb, setTb] = useState(false);
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+
+      <Catch id="controlled-overlay">
+        <Button onPress={() => setOpen(true)}>Open shadcn-like</Button>
+        <ModalOverlay isOpen={open} onOpenChange={(o) => { setOpen(o); setLog("ov " + o); }} isDismissable>
+          <Modal><Dialog><Heading slot="title">T</Heading><Button slot="close">Close X</Button></Dialog></Modal>
+        </ModalOverlay>
+      </Catch>
+
+      <Catch id="controlled-trigger">
+        <DialogTrigger isOpen={open2} onOpenChange={(o) => { setOpen2(o); setLog("dt " + o); }}>
+          <Button>Trigger 2</Button>
+          <Modal><Dialog><Button slot="close">Close 2</Button></Dialog></Modal>
+        </DialogTrigger>
+      </Catch>
+
+      <Catch id="required">
+        <Form onSubmit={(e) => { e.preventDefault(); setLog("submitted"); }}>
+          <TextField name="email" isRequired><Label>Email</Label><Input /><FieldError /></TextField>
+          <Checkbox name="terms" value="yes" isRequired>Agree</Checkbox>
+          <Button type="submit">Send</Button>
+        </Form>
+      </Catch>
+
+      <Catch id="select-text-slots">
+        <Select selectedKey={perm} onSelectionChange={(k) => { setPerm(k); setLog("perm " + String(k)); }}>
+          <Label>Permissions</Label>
+          <Button><SelectValue>{({ selectedText, isPlaceholder }) => (isPlaceholder ? "none" : "sv:" + selectedText)}</SelectValue></Button>
+          <Text slot="description">Who can see it</Text>
+          <Popover>
+            <ListBox>
+              <ListBoxItem id="read" textValue="Read"><Text slot="label">Read</Text><Text slot="description">Read only</Text></ListBoxItem>
+              <ListBoxItem id="write" textValue="Write"><Text slot="label">Write</Text><Text slot="description">Read and write</Text></ListBoxItem>
+            </ListBox>
+          </Popover>
+        </Select>
+      </Catch>
+
+      <Catch id="menu-text-slots">
+        <MenuTrigger>
+          <Button>Actions</Button>
+          <Popover>
+            <Menu onAction={(k) => setLog("act " + String(k))}>
+              <MenuItem id="copy" textValue="Copy"><Text slot="label">Copy</Text><Text slot="description">Copy the text</Text><Keyboard>⌘C</Keyboard></MenuItem>
+              <MenuItem id="paste" textValue="Paste"><Text slot="label">Paste</Text><Keyboard>⌘V</Keyboard></MenuItem>
+            </Menu>
+          </Popover>
+        </MenuTrigger>
+      </Catch>
+
+      <Catch id="dialog-menu-text-slots">
+        <DialogTrigger>
+          <Button>Open picker</Button>
+          <Popover>
+            <Dialog aria-label="Picker">
+              <ListBox aria-label="People" onAction={(k) => setLog("person " + String(k))}>
+                <ListBoxItem id="ann" textValue="Ann"><Text slot="label">Ann</Text><Text slot="description">Admin</Text></ListBoxItem>
+              </ListBox>
+            </Dialog>
+          </Popover>
+        </DialogTrigger>
+      </Catch>
+
+      <Catch id="sections">
+        <ListBox aria-label="Food" selectionMode="single">
+          <ListBoxSection><Header>Veg</Header><ListBoxItem id="kale">Kale</ListBoxItem></ListBoxSection>
+          <ListBoxSection items={[{ id: "ham", name: "Ham" }, { id: "beef", name: "Beef" }]}>
+            <Header>Meat</Header>
+          </ListBoxSection>
+        </ListBox>
+      </Catch>
+
+      <Catch id="listdata"><ListData setLog={setLog} /></Catch>
+
+      <Catch id="combo-custom">
+        <ComboBox aria-label="Tag" allowsCustomValue onInputChange={(v) => setLog("input " + v)}>
+          <Input />
+          <Popover><ListBox><ListBoxItem id="x">Xylo</ListBoxItem></ListBox></Popover>
+        </ComboBox>
+      </Catch>
+
+      <Catch id="controlled-bits">
+        <Disclosure isExpanded={exp} onExpandedChange={(v) => { setExp(v); setLog("exp " + v); }}>
+          <Heading><Button slot="trigger">More</Button></Heading><DisclosurePanel>More text</DisclosurePanel>
+        </Disclosure>
+        <ToggleButton isSelected={tb} onChange={(v) => { setTb(v); setLog("pin " + v); }}>Pin</ToggleButton>
+        <Switch isDisabled onChange={() => setLog("disabled switch changed")}>Locked</Switch>
+        <Switch isReadOnly defaultSelected onChange={() => setLog("readonly switch changed")}>Read only</Switch>
+      </Catch>
+
+      <Catch id="range-calendar">
+        <RangeCalendar aria-label="Trip" defaultFocusedValue={parseDate("2026-11-10")} onChange={(r) => setLog("trip " + r.start.toString() + ".." + r.end.toString())}>
+          <header><Button slot="previous">prev</Button><Heading /><Button slot="next">next</Button></header>
+          <CalendarGrid>{(date) => <CalendarCell date={date} />}</CalendarGrid>
+        </RangeCalendar>
+      </Catch>
+
+      <Catch id="calendar-limits">
+        <Calendar aria-label="Appt" defaultFocusedValue={parseDate("2026-11-10")} minValue={parseDate("2026-11-08")} isDateUnavailable={(d) => d.day === 20}
+          onChange={(d) => setLog("appt " + d.toString())}>
+          <header><Button slot="previous">prev</Button><Heading /><Button slot="next">next</Button></header>
+          <CalendarGrid>{(date) => <CalendarCell date={date} />}</CalendarGrid>
+        </Calendar>
+      </Catch>
+
+      <Catch id="ctx">
+        <MenuTrigger trigger="contextMenu">
+          <Pressable><div role="button">Long press here</div></Pressable>
+          <Popover><Menu onAction={(k) => setLog("ctx " + String(k))}><MenuItem id="back">Back</MenuItem><MenuItem id="fwd">Forward</MenuItem></Menu></Popover>
+        </MenuTrigger>
+      </Catch>
+
+      <Catch id="slider-steps">
+        <Slider minValue={0} maxValue={10} step={2} defaultValue={4} onChange={(v) => setLog("vol " + v)}>
+          <Label>Volume</Label><SliderOutput />
+          <SliderTrack><SliderThumb /></SliderTrack>
+        </Slider>
+      </Catch>
+    </div>
+  );
+}

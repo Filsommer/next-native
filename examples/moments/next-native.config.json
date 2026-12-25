@@ -1,0 +1,6 @@
+{
+  "name": "Moments",
+  "ios": { "bundleId": "dev.nextnative.moments" },
+  "android": { "applicationId": "dev.nextnative.moments" },
+  "bake": "all"
+}

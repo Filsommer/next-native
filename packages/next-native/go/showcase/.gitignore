@@ -1,0 +1,6 @@
+/public/reels/
+/.next/
+/.next-native/
+/node_modules/
+next-env.d.ts
+*.tsbuildinfo

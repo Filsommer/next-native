@@ -1,0 +1,52 @@
+/* wpt-cascade-3: color-scheme and light-dark() per element, system colors by scheme, :nth-child(of S) specificity and
+   counting, a var() template that is not one color, `[a=b s]` (dropped, as Chrome 156), `:scope` outside @scope.
+   Values checked against headless Chrome. */
+.ldc { color-scheme: light; color: light-dark(rgb(0, 128, 0), rgb(255, 0, 0)); }
+.ldsq { color-scheme: dark; background-color: currentColor; }
+.ldv { color-scheme: dark; --tc: light-dark(rgb(255, 0, 0), rgb(0, 128, 0)); background-color: var(--tc); }
+.ldn { color: light-dark(rgb(0, 0, 10), rgb(0, 0, 20)); background-color: light-dark(rgb(1, 1, 1), rgb(2, 2, 2)); }
+.ldp { color-scheme: dark; }
+.ldb { color-scheme: light dark; }
+.ldl { color-scheme: dark light; border-top: 1px solid light-dark(rgb(3, 3, 3), rgb(4, 4, 4)); }
+.sys { color: CanvasText; background-color: Canvas; }
+.sysd { color-scheme: dark; color: CanvasText; background-color: Canvas; }
+:root { --ldroot: light-dark(rgb(5, 5, 5), rgb(6, 6, 6)); }
+.ldr { background-color: var(--ldroot); }
+.ldvar { --side: rgb(7, 7, 7); color: light-dark(var(--side), rgb(8, 8, 8)); }
+.v54 { color: rgb(0, 128, 0); }
+.v54 span { color: red; --a: var(--b, orange)var(--c); --c: red; color: var(--a); }
+.nthp foo:nth-child(n), .nthp bar:nth-child(n), .nthp target:nth-child(n) { background-color: red; color: red; }
+.nthp :nth-child(3n of foo, bar, target) { background-color: green; color: blue; }
+.nthp foo.target, .nthp bar.target, .nthp target.target { color: white; }
+.nthl > :nth-last-child(3n+1 of .t) { background-color: lime; }
+.nthc > p:nth-child(3 of .c) { color: rgb(0, 0, 30); }
+.sflag[data-s="b" s] { color: red; }
+:scope { --sc: rgb(0, 0, 40); }
+.scp { color: var(--sc); }
+/* light-dark() as lightningcss lowers it for Next's default browserslist (Chrome 111, Safari 16.4): what apps ship */
+.pc { --lightningcss-light: initial; --lightningcss-dark: ; color-scheme: light; color: var(--lightningcss-light, rgb(0, 0, 50)) var(--lightningcss-dark, rgb(0, 0, 60)); }
+.ps { --lightningcss-light: ; --lightningcss-dark: initial; color-scheme: dark; }
+.pn { color: var(--lightningcss-light, rgb(0, 0, 70)) var(--lightningcss-dark, rgb(0, 0, 80)); }
+.pb { --lightningcss-light: initial; --lightningcss-dark: ; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { .pb { --lightningcss-light: ; --lightningcss-dark: initial; } }
+.v54b { background: rgb(0, 0, 90); --a: var(--b, orange)var(--c); --c: red; background: var(--a); }
+.pbg { background: var(--lightningcss-light, rgb(0, 0, 91)) var(--lightningcss-dark, rgb(0, 0, 92)); }
+/* scrollbars (wpt-cascade-3 fix): Chrome's custom-scrollbar decision per element (`hidesScrollbars` in the fixture tree,
+   measured on Chrome 156 for Android:) */
+.sbg ::-webkit-scrollbar { width: 4px; height: 4px; }
+.sbg ::-webkit-scrollbar-thumb { background: #0000001f; border-radius: 9999px; }
+.sbg .nosb::-webkit-scrollbar { display: none; }
+.sbw::-webkit-scrollbar { width: 4px; }
+.sbt::-webkit-scrollbar-thumb { background-color: rgb(0, 0, 1); }
+.sbthin { scrollbar-width: thin; }
+.sbthin::-webkit-scrollbar { width: 8px; }
+.sbn::-webkit-scrollbar { display: none; }
+.sbn.sbx::-webkit-scrollbar { width: 8px; }
+.sbx::-webkit-scrollbar-thumb { background: red; }
+.sbc { scrollbar-color: red blue; }
+.sbtr::-webkit-scrollbar-thumb { background: transparent; }
+.sbnone { scrollbar-width: none; }
+/* scrollbar-color through a var another rule sets (a runtime template): `auto` leaves .sbn's display: none on */
+:root { --sbk: auto; }
+.sbk { --sbk: red blue; }
+.sbv { scrollbar-color: var(--sbk); }

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The next-native shell's manifest (build-direct.mjs fills in the double-braced placeholders; aapt2 link adds minSdk, targetSdk,
+     versionCode and versionName). No AndroidX: framework Activity, Views and theme only.
+     debug: debuggable; release: profileable by the shell only with NN_DIAGNOSTICS / NN_TEST_HOOKS / NN_DEBUGGABLE. Both: cleartext HTTP only to the hosts of the generated
+     network security config (debug: the dev servers through adb reverse or the emulator's host, plus
+     android.cleartextHosts; release: android.cleartextHosts only), and the screen orientation from the app's Web App
+     Manifest (portrait by default). No backup: allowBackup="false", and dataExtractionRules (res/xml, generated) keep
+     Android 12+'s device-to-device transfer out too. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="{{applicationId}}">
+
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- navigator.onLine and the online/offline events (ConnectivityManager's default network; install-time, no prompt) -->
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <!-- next-native.config.json `permissions` (build-direct.mjs PERMISSIONS): location for navigator.geolocation -->{{permissions}}
+
+  <application
+      android:label="{{label}}"
+      android:icon="@mipmap/ic_launcher"
+      android:roundIcon="@mipmap/ic_launcher"
+      android:theme="@style/NNTheme"
+      android:allowBackup="false"
+      android:extractNativeLibs="false"
+      android:enableOnBackInvokedCallback="true"
+      android:supportsRtl="true"{{applicationAttrs}}>
+{{applicationChildren}}
+    <!-- The system image's window extensions (folds and hinges: app/NNDisplayFeatures.kt), where it has them -->
+    <uses-library android:name="androidx.window.extensions" android:required="false" />
+    <!-- Files handed to other apps (the camera's output); disabled until first used (runtime/NNFileProvider.kt) -->
+    <provider
+        android:name="dev.nextnative.runtime.NNFileProvider"
+        android:authorities="{{applicationId}}.nnfiles"
+        android:enabled="false"
+        android:exported="false"
+        android:grantUriPermissions="true" />
+    <!-- stateHidden: a field focused as the window opens shows no keyboard by itself (stateUnspecified with adjustResize
+         opens it); a tap, focus() and React's autoFocus still do (NNControlView.focusField; autoFocus once the window
+         has the focus:) -->
+    <activity
+        android:name="{{activity}}"
+        android:exported="true"
+        android:launchMode="singleTask"{{activityAttrs}}
+        android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|density|fontScale|layoutDirection|locale"
+        android:windowSoftInputMode="stateHidden|adjustResize">{{launcher}}
+      <!-- deep links nn-<applicationId>://<route>; a sign-in in the system browser coming back (app/NNSystemSignIn.kt),
+           also on `signIn.scheme`. MainActivity reads its test extras (NNServerUrl, …) only in debuggable builds. -->
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="{{scheme}}" />{{signInScheme}}
+      </intent-filter>{{appLinks}}
+    </activity>{{launcherActivity}}{{activityAliases}}
+  </application>
+</manifest>

@@ -1,0 +1,133 @@
+<!-- tw-safe-alignment fix: grid scrollers whose tracks FIT (Tailwind's `grid grid-cols-N gap-G px-4 overflow-y-auto`)
+     have no sideways scroll range (Chrome 157: scrollWidth == clientWidth); compare.py checks root_scroll exactly when
+     Chrome's root does not overflow. 3cc6b8a6 grew the extent by the items' pixel-rounded frames: up to half a
+     device pixel past the content edge (tw-safe-alignment-skeptic §2.1). Plus the merge's overflowing cases. -->
+
+<div id="nn_gs_w402_c3_g12" style="display: grid; width: 402px; height: 100px; padding: 0 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; overflow: auto;">
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+</div>
+
+<div id="nn_gs_w360_c5_g16" style="display: grid; width: 360px; height: 100px; padding: 0 16px; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; overflow: auto;">
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+</div>
+
+<div id="nn_gs_w390_c7_g8" style="display: grid; width: 390px; height: 100px; padding: 0 16px; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; overflow: auto;">
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+</div>
+
+<div id="nn_gs_w411p429_c2_g10" style="display: grid; width: 411.429px; height: 100px; padding: 0 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; overflow: auto;">
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+</div>
+
+<div id="nn_gs_w426p667_c4_g12" style="display: grid; width: 426.667px; height: 100px; padding: 0 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; overflow: auto;">
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+</div>
+
+<div id="nn_gs_w430_c3_g8" style="display: grid; width: 430px; height: 100px; padding: 0 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow: auto;">
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+</div>
+
+<div id="nn_gs_w390_c4_g12" style="display: grid; width: 390px; height: 100px; padding: 0 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; overflow: auto;">
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+</div>
+
+<div id="nn_gs_w402_c4_g12" style="display: grid; width: 402px; height: 100px; padding: 0 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; overflow: auto;">
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+</div>
+
+<div id="nn_gs_w402_c3_g12_rtl" style="display: grid; width: 402px; height: 100px; padding: 0 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; overflow: auto; direction: rtl;">
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+</div>
+
+<div id="nn_gs_w426p667_c4_g12_rtl" style="display: grid; width: 426.667px; height: 100px; padding: 0 16px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; overflow: auto; direction: rtl;">
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+  <div style="height: 60px;"></div>
+</div>
+
+<div id="nn_gs_tracks_overflow_padding" style="display: grid; width: 300px; height: 100px; padding: 10px; grid-template-columns: 200px 200px; grid-template-rows: 50px; overflow: auto;">
+  <div></div>
+  <div></div>
+</div>
+
+<div id="nn_gs_item_wider_than_track" style="display: grid; width: 300px; height: 100px; grid-template-columns: 100px 100px; grid-template-rows: 50px; justify-items: start; overflow: auto;">
+  <div></div>
+  <div style="width: 250px; height: 30px;"></div>
+</div>
+
+<div id="nn_gs_item_negative_margin" style="display: grid; width: 300px; height: 100px; grid-template-columns: 200px 200px; grid-template-rows: 50px; overflow: auto;">
+  <div></div>
+  <div style="margin-right: -50px;"></div>
+</div>
+
+<div id="nn_gs_item_one_px_past_fr_track" style="display: grid; width: 300px; height: 100px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; justify-items: start; overflow: auto;">
+  <div></div>
+  <div></div>
+  <div style="width: 95px; height: 30px;"></div>
+</div>

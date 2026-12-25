@@ -1,0 +1,184 @@
+{
+ "note": "SPEC §10.6a: route presentations, shared by ios/Tests/Routing and android/tests/kotlin/RoutePresentationTests.kt; rules from compiler/config.ts routePresentations; leads: [a link's href resolved, the navigation's route, whether the link's presentation applies] (presentation-on-client-links)",
+ "rules": [
+  { "pattern": "/map/native", "regex": "^/map/native/?$", "presentation": "push" },
+  { "pattern": "/map/**", "regex": "^/map(?:/.*)?/?$", "presentation": "browser" },
+  {
+   "pattern": "/login",
+   "regex": "^/login/?$",
+   "presentation": "fullScreenModal"
+  },
+  {
+   "pattern": "/filters",
+   "regex": "^/filters/?$",
+   "presentation": "formSheet",
+   "detents": [
+    "0.5",
+    "fit",
+    "large"
+   ],
+   "grabber": true,
+   "cornerRadius": 20
+  },
+  {
+   "pattern": "/onboarding/done",
+   "regex": "^/onboarding/done/?$",
+   "presentation": "push"
+  },
+  {
+   "pattern": "/photo/[id]",
+   "regex": "^/photo/[^/]+/?$",
+   "presentation": "transparentModal",
+   "overInitial": true
+  },
+  {
+   "pattern": "/docs/[...slug]",
+   "regex": "^/docs/.+/?$",
+   "presentation": "formSheet"
+  },
+  {
+   "pattern": "/onboarding/**",
+   "regex": "^/onboarding(?:/.*)?/?$",
+   "presentation": "fullScreenModal"
+  }
+ ],
+ "routes": [
+  ["/map/1?q=a#pin", "browser"],
+  ["/map/native", null],
+  ["/maps", null],
+  [
+   "/login",
+   "fullScreenModal"
+  ],
+  [
+   "/login/",
+   "fullScreenModal"
+  ],
+  [
+   "/login?next=/a#x",
+   "fullScreenModal"
+  ],
+  [
+   "/loginx",
+   null
+  ],
+  [
+   "/onboarding",
+   "fullScreenModal"
+  ],
+  [
+   "/onboarding/step/2",
+   "fullScreenModal"
+  ],
+  [
+   "/onboarding/done",
+   null
+  ],
+  [
+   "/filters",
+   "formSheet 0.5,fit,large grabber radius 20"
+  ],
+  [
+   "/photo/3",
+   "transparentModal overInitial"
+  ],
+  [
+   "/photo",
+   null
+  ],
+  [
+   "/docs/a/b",
+   "formSheet"
+  ],
+  [
+   "/docs",
+   null
+  ],
+  [
+   "/",
+   null
+  ]
+ ],
+ "links": [
+  [{"data-native-presentation":"browser"}, "browser"],
+  [
+   {
+    "data-native-presentation": "form-sheet",
+    "data-native-detents": "50%, large,medium,0.25,2,fit"
+   },
+   "formSheet 0.5,large,0.5,0.25,fit"
+  ],
+  [
+   {
+    "data-native-presentation": "fullScreenModal",
+    "data-native-detents": "50%"
+   },
+   "fullScreenModal"
+  ],
+  [
+   {
+    "data-native-presentation": "transparent-modal"
+   },
+   "transparentModal"
+  ],
+  [
+   {
+    "data-native-presentation": "push"
+   },
+   "push"
+  ],
+  [
+   {
+    "data-native-presentation": "sideways"
+   },
+   null
+  ],
+  [
+   {},
+   null
+  ]
+ ],
+ "browser": [
+  ["/map/1?q=a%20b#pin", "https://example.test/shop/map/1?q=a%20b#pin"],
+  ["/map/native", null],
+  ["/login", null],
+  ["//evil.test/map", null]
+ ],
+ "leads": [
+  [
+   "/presentations/pcl/t/4",
+   "/presentations/pcl/t/4",
+   true
+  ],
+  [
+   "/presentations/pcl/t/4",
+   "/presentations/pcl/t/5",
+   false
+  ],
+  [
+   "/a/b?x=1#top",
+   "/a/b?y=2",
+   true
+  ],
+  [
+   "/a/b/",
+   "/a/b",
+   true
+  ],
+  [
+   "/",
+   "/a",
+   false
+  ],
+  [
+   "/a",
+   "/a/b",
+   false
+  ],
+  [
+   null,
+   "/a",
+   false
+  ]
+ ]
+}

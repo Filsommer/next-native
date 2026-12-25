@@ -1,0 +1,581 @@
+{
+ "events": {
+  "UIEvent": {
+   "tag": "[object UIEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "detail": 0,
+   "view": null,
+   "noArgs": "TypeError"
+  },
+  "MouseEvent": {
+   "tag": "[object MouseEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "detail": 0,
+   "view": null,
+   "screenX": 0,
+   "clientX": 0,
+   "x": 0,
+   "pageX": 0,
+   "offsetX": 0,
+   "button": 0,
+   "buttons": 0,
+   "ctrlKey": false,
+   "relatedTarget": null,
+   "movementX": 0,
+   "noArgs": "TypeError"
+  },
+  "PointerEvent": {
+   "tag": "[object PointerEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "detail": 0,
+   "view": null,
+   "screenX": 0,
+   "clientX": 0,
+   "x": 0,
+   "pageX": 0,
+   "offsetX": 0,
+   "button": 0,
+   "buttons": 0,
+   "ctrlKey": false,
+   "relatedTarget": null,
+   "movementX": 0,
+   "pointerId": 0,
+   "width": 1,
+   "height": 1,
+   "pressure": 0,
+   "tiltX": 0,
+   "twist": 0,
+   "pointerType": "",
+   "isPrimary": false,
+   "noArgs": "TypeError"
+  },
+  "WheelEvent": {
+   "tag": "[object WheelEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "detail": 0,
+   "view": null,
+   "screenX": 0,
+   "clientX": 0,
+   "x": 0,
+   "pageX": 0,
+   "offsetX": 0,
+   "button": 0,
+   "buttons": 0,
+   "ctrlKey": false,
+   "relatedTarget": null,
+   "movementX": 0,
+   "deltaX": 0,
+   "deltaMode": 0,
+   "noArgs": "TypeError"
+  },
+  "DragEvent": {
+   "tag": "[object DragEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "detail": 0,
+   "view": null,
+   "screenX": 0,
+   "clientX": 0,
+   "x": 0,
+   "pageX": 0,
+   "offsetX": 0,
+   "button": 0,
+   "buttons": 0,
+   "ctrlKey": false,
+   "relatedTarget": null,
+   "movementX": 0,
+   "dataTransfer": null,
+   "noArgs": "TypeError"
+  },
+  "FocusEvent": {
+   "tag": "[object FocusEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "detail": 0,
+   "view": null,
+   "relatedTarget": null,
+   "noArgs": "TypeError"
+  },
+  "KeyboardEvent": {
+   "tag": "[object KeyboardEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "detail": 0,
+   "view": null,
+   "ctrlKey": false,
+   "key": "",
+   "code": "",
+   "location": 0,
+   "repeat": false,
+   "isComposing": false,
+   "charCode": 0,
+   "keyCode": 0,
+   "noArgs": "TypeError"
+  },
+  "InputEvent": {
+   "tag": "[object InputEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "detail": 0,
+   "view": null,
+   "dataTransfer": null,
+   "isComposing": false,
+   "data": null,
+   "inputType": "",
+   "noArgs": "TypeError"
+  },
+  "CompositionEvent": {
+   "tag": "[object CompositionEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "detail": 0,
+   "view": null,
+   "data": "",
+   "noArgs": "TypeError"
+  },
+  "ErrorEvent": {
+   "tag": "[object ErrorEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "message": "",
+   "filename": "",
+   "lineno": 0,
+   "colno": 0,
+   "error": "undefined",
+   "noArgs": "TypeError"
+  },
+  "PromiseRejectionEvent": {
+   "tag": "[object PromiseRejectionEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "reason": "undefined",
+   "noArgs": "TypeError"
+  },
+  "StorageEvent": {
+   "tag": "[object StorageEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "key": null,
+   "oldValue": null,
+   "newValue": null,
+   "url": "",
+   "storageArea": null,
+   "noArgs": "TypeError"
+  },
+  "PageTransitionEvent": {
+   "tag": "[object PageTransitionEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "persisted": false,
+   "noArgs": "TypeError"
+  },
+  "SubmitEvent": {
+   "tag": "[object SubmitEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "submitter": null,
+   "noArgs": "TypeError"
+  },
+  "ToggleEvent": {
+   "tag": "[object ToggleEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "oldState": "",
+   "newState": "",
+   "noArgs": "TypeError"
+  },
+  "AnimationEvent": {
+   "tag": "[object AnimationEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "animationName": "",
+   "elapsedTime": 0,
+   "pseudoElement": "",
+   "noArgs": "TypeError"
+  },
+  "TransitionEvent": {
+   "tag": "[object TransitionEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "elapsedTime": 0,
+   "pseudoElement": "",
+   "propertyName": "",
+   "noArgs": "TypeError"
+  },
+  "ClipboardEvent": {
+   "tag": "[object ClipboardEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "clipboardData": null,
+   "noArgs": "TypeError"
+  },
+  "ProgressEvent": {
+   "tag": "[object ProgressEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "loaded": 0,
+   "lengthComputable": false,
+   "noArgs": "TypeError"
+  },
+  "PopStateEvent": {
+   "tag": "[object PopStateEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "state": null,
+   "noArgs": "TypeError"
+  },
+  "HashChangeEvent": {
+   "tag": "[object HashChangeEvent]",
+   "event": true,
+   "bubbles": false,
+   "cancelable": false,
+   "oldURL": "",
+   "newURL": "",
+   "noArgs": "TypeError"
+  },
+  "mouseInit": [
+   5,
+   5,
+   6,
+   5,
+   2,
+   4,
+   true,
+   true,
+   false,
+   true
+  ],
+  "pointerInit": [
+   7,
+   "touch",
+   true,
+   0.5,
+   3,
+   true,
+   0
+  ],
+  "keyInit": [
+   "Enter",
+   "Enter",
+   true,
+   true,
+   3,
+   1
+  ],
+  "storageDispatch": [
+   "local-storage:k:v:true"
+  ]
+ },
+ "window": {
+  "parent": true,
+  "top": true,
+  "frames": true,
+  "self": true,
+  "opener": null,
+  "frameElement": null,
+  "length": 0,
+  "origin": true,
+  "onerror": null,
+  "onunhandledrejection": null,
+  "idle": [
+   "function",
+   "function"
+  ],
+  "fileList": [
+   "function",
+   "TypeError"
+  ],
+  "xhr": [
+   "function",
+   4,
+   0,
+   "[object XMLHttpRequest]",
+   "[object XMLHttpRequestUpload]",
+   true,
+   true
+  ]
+ },
+ "errors": [
+  [
+   "error",
+   true,
+   "Uncaught TypeError: boom",
+   "boom",
+   true,
+   true
+  ],
+  [
+   "onerror",
+   "Uncaught TypeError: boom",
+   "string",
+   "number",
+   "boom"
+  ],
+  [
+   "error",
+   true,
+   "Uncaught plain",
+   null,
+   true,
+   true
+  ],
+  [
+   "onerror",
+   "Uncaught plain",
+   "string",
+   "number",
+   null
+  ]
+ ],
+ "xhr": {
+  "abort": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:4",
+    "abort:4",
+    "loadend:4"
+   ],
+   "status": 0,
+   "statusText": "",
+   "extra": [
+    4,
+    0
+   ]
+  },
+  "get": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:2",
+    "rsc:3",
+    "progress:3:some",
+    "rsc:4",
+    "load:4",
+    "loadend:4"
+   ],
+   "status": 200,
+   "statusText": "OK",
+   "extra": [
+    "{\"a\":1,\"s\":\"é\"}",
+    true,
+    "application/json",
+    true,
+    true,
+    true
+   ]
+  },
+  "networkError": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:4",
+    "error:4",
+    "loadend:4"
+   ],
+   "status": 0,
+   "statusText": "",
+   "extra": null
+  },
+  "notFound": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:2",
+    "rsc:3",
+    "progress:3:some",
+    "rsc:4",
+    "load:4",
+    "loadend:4"
+   ],
+   "status": 404,
+   "statusText": "Not Found",
+   "extra": "missing"
+  },
+  "upload": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "upload-loadstart:0/5",
+    "upload-progress:5/5",
+    "upload-load:5/5",
+    "upload-loadend:5/5",
+    "rsc:2",
+    "rsc:3",
+    "progress:3:some",
+    "rsc:4",
+    "load:4",
+    "loadend:4"
+   ],
+   "status": 200,
+   "statusText": "OK",
+   "extra": null
+  },
+  "post": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:2",
+    "rsc:3",
+    "progress:3:some",
+    "rsc:4",
+    "load:4",
+    "loadend:4"
+   ],
+   "status": 200,
+   "statusText": "OK",
+   "extra": [
+    "POST",
+    "héllo",
+    "1, 2",
+    "text/plain;charset=UTF-8"
+   ]
+  },
+  "arraybuffer": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:2",
+    "rsc:3",
+    "progress:3:some",
+    "rsc:4",
+    "load:4",
+    "loadend:4"
+   ],
+   "status": 200,
+   "statusText": "OK",
+   "extra": [
+    true,
+    256,
+    255
+   ]
+  },
+  "json": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:2",
+    "rsc:3",
+    "progress:3:some",
+    "rsc:4",
+    "load:4",
+    "loadend:4"
+   ],
+   "status": 200,
+   "statusText": "OK",
+   "extra": [
+    "é",
+    "InvalidStateError"
+   ]
+  },
+  "blob": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:2",
+    "rsc:3",
+    "progress:3:some",
+    "rsc:4",
+    "load:4",
+    "loadend:4"
+   ],
+   "status": 200,
+   "statusText": "OK",
+   "extra": [
+    true,
+    13,
+    "text/plain"
+   ]
+  },
+  "states": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:2",
+    "rsc:3",
+    "progress:3:some",
+    "rsc:4",
+    "load:4",
+    "loadend:4"
+   ],
+   "status": 200,
+   "statusText": "OK",
+   "extra": [
+    "InvalidStateError",
+    "InvalidStateError",
+    "credentials ok",
+    "InvalidStateError"
+   ]
+  },
+  "redirect": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:2",
+    "rsc:3",
+    "progress:3:some",
+    "rsc:4",
+    "load:4",
+    "loadend:4"
+   ],
+   "status": 200,
+   "statusText": "OK",
+   "extra": [
+    true,
+    "{\"a\":1,\"s\":\"é\"}"
+   ]
+  },
+  "timeout": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:4",
+    "timeout:4",
+    "loadend:4"
+   ],
+   "status": 0,
+   "statusText": "",
+   "extra": null
+  },
+  "stream": {
+   "log": [
+    "rsc:1",
+    "loadstart:1",
+    "rsc:2",
+    "rsc:3",
+    "progress:3:some",
+    "rsc:4",
+    "load:4",
+    "loadend:4"
+   ],
+   "status": 200,
+   "statusText": "OK",
+   "extra": "chunk1chunk2chunk3"
+  }
+ },
+ "chrome": "Chrome/157.0.8103.51"
+}

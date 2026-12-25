@@ -1,0 +1,16 @@
+{
+ "name": "docs.nav",
+ "request": "GET /docs/routing/dynamic-segments?tab=params&_rsc=",
+ "headers": {
+  "rsc": "1"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+ },
+ "bytes": 13873,
+ "ms": 612,
+ "marker": null
+}

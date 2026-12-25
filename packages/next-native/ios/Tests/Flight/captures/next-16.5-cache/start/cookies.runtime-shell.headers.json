@@ -1,0 +1,20 @@
+{
+ "name": "cookies.runtime-shell",
+ "request": "GET /web-apis/cookies?_rsc=DLOGb8i-F4wmnejw",
+ "headers": {
+  "rsc": "1",
+  "next-router-prefetch": "3",
+  "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+  "next-url": "/web-apis"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+  "x-nextjs-stale-time": "300"
+ },
+ "bytes": 5182,
+ "ms": 11,
+ "marker": "~"
+}

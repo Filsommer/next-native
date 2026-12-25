@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+<style>.fl { flood-color: #16a34a; flood-opacity: 0.8 } .cif { color-interpolation-filters: sRGB }</style>
+<defs>
+<!-- flood-color / flood-opacity: an attribute, a style attribute, a sheet rule, currentColor on feDropShadow -->
+<filter id="a" x="0" y="0" width="1" height="1"><feFlood flood-color="#dc2626"/></filter>
+<filter id="b" x="0" y="0" width="1" height="1"><feFlood style="flood-color:#2563eb;flood-opacity:50%"/></filter>
+<filter id="c" x="0" y="0" width="1" height="1"><feFlood class="fl"/></filter>
+<filter id="d" x="-20%" y="-20%" width="160%" height="160%"><feDropShadow dx="6" dy="6" stdDeviation="0" color="#9333ea" style="flood-color:currentColor"/></filter>
+<!-- color-interpolation-filters: linearRGB by default; sRGB from a style attribute, from an ancestor, from a rule -->
+<filter id="lin" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="10"/></filter>
+<filter id="srgbStyle" x="0" y="0" width="1" height="1" style="color-interpolation-filters:sRGB"><feGaussianBlur stdDeviation="10"/></filter>
+<g color-interpolation-filters="sRGB"><filter id="srgbInh" x="0" y="0" width="1" height="1"><feGaussianBlur stdDeviation="10"/></filter></g>
+<filter id="srgbRule" x="0" y="0" width="1" height="1" class="cif"><feGaussianBlur stdDeviation="10"/></filter>
+<g id="pair"><rect width="30" height="60" fill="red"/><rect x="30" width="30" height="60" fill="#00f"/></g>
+</defs>
+<rect x="5" y="10" width="50" height="50" fill="#ccc" filter="url(#a)"/>
+<rect x="65" y="10" width="50" height="50" fill="#ccc" filter="url(#b)"/>
+<rect x="125" y="10" width="50" height="50" fill="#ccc" filter="url(#c)"/>
+<rect x="185" y="10" width="40" height="40" fill="none" stroke="#ccc" stroke-width="8" filter="url(#d)"/>
+<use href="#pair" filter="url(#lin)" x="0" y="90"/>
+<use href="#pair" filter="url(#srgbStyle)" x="60" y="90"/>
+<use href="#pair" filter="url(#srgbInh)" x="120" y="90"/>
+<use href="#pair" filter="url(#srgbRule)" x="180" y="90"/>
+</svg>

@@ -1,0 +1,20 @@
+{
+ "name": "latest.nav",
+ "request": "GET /blog/latest?_rsc=",
+ "headers": {
+  "rsc": "1"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "location": "/blog/islands",
+  "cache-control": "s-maxage=31536000",
+  "x-nextjs-prerender": "1, 1",
+  "x-nextjs-stale-time": "300",
+  "x-nextjs-cache": "HIT"
+ },
+ "bytes": 5248,
+ "ms": 9,
+ "marker": "#"
+}

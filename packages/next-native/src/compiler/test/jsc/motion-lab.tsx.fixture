@@ -1,0 +1,110 @@
+"use client";
+import { useState } from "react";
+import { useRef } from "react";
+import { AnimatePresence, motion, MotionConfig, usePresence, useIsPresent, useScroll, useMotionValueEvent } from "motion/react";
+
+const log: string[] = [];
+function Log() { return <p data-testid="log">{log.join(",")}</p>; }
+
+const card = { rest: { scale: 1 }, pressed: { scale: 0.9 } };
+const label = { rest: { opacity: 1 }, pressed: { opacity: 0.5 } };
+
+function Custom() {
+  const [isPresent, safeToRemove] = usePresence();
+  const present = useIsPresent();
+  return <i data-testid="custom" data-present={String(present)} onClick={() => { if (!isPresent) safeToRemove!(); }}>custom</i>;
+}
+
+// what JS hears of the scroll (useMotionValueEvent), in its own component: Progress is not rendered again per scroll
+function Reads({ y, p, t }: { y: any; p: any; t: any }) {
+  const [read, setRead] = useState("");
+  useMotionValueEvent(p, "change", (v: number) => setRead(`${y.get()} ${v}`));
+  const [at, setAt] = useState("");
+  useMotionValueEvent(t, "change", (v: number) => setAt(String(v)));
+  return <><p data-testid="scroll-read">{read}</p><p data-testid="through-read">{at}</p></>;
+}
+
+// a reading-progress bar (window-scroll): the page's scroll progress as scaleX; a target's progress through the page
+function Progress() {
+  const { scrollY, scrollYProgress, scrollXLength, scrollYLength } = useScroll();
+  const first = useRef([scrollXLength?.get(), scrollYLength?.get()]);
+  (globalThis as any).lengths = { first: first.current, x: scrollXLength, y: scrollYLength };
+  const target = useRef(null);
+  const { scrollYProgress: through } = useScroll({ target, offset: ["start end", "end start"] });
+  return (
+    <>
+      <Reads y={scrollY} p={scrollYProgress} t={through} />
+      <motion.div data-testid="progress" style={{ scaleX: scrollYProgress, y: scrollY }} />
+      <motion.div data-testid="through" ref={target} style={{ opacity: through }} />
+    </>
+  );
+}
+
+export default function Lab() {
+  const [, rerender] = useState(0);
+  const [items, setItems] = useState([1, 2, 3]);
+  const [page, setPage] = useState("a");
+  const [modal, setModal] = useState(true);
+  const [toasts, setToasts] = useState([1, 2]);
+  const [nested, setNested] = useState(true);
+  const [dir, setDir] = useState(1);
+  const bump = (s: string) => { log.push(s); rerender((n) => n + 1); };
+  return (
+    <div>
+      <Log />
+      <Progress />
+      <motion.button data-testid="tap" whileTap={{ scale: 0.95, opacity: 0.8, transition: { duration: 0.1 } }} transition={{ duration: 0.2 }}
+        onTapStart={() => bump("start")} onTap={() => bump("tap")} onTapCancel={() => bump("cancel")} onPointerDown={() => log.push("own-down")}>Press</motion.button>
+      <motion.button data-testid="tap-y" initial={false} animate={{ y: 0, transition: { duration: 1 } }} whileTap={{ scale: 0.9 }}>Y</motion.button>
+      <motion.button data-testid="tap-init" initial={{ opacity: 1, transition: { duration: 0.4 } }} animate={{ opacity: 1 }} whileTap={{ scale: 0.9 }}>I</motion.button>
+      <motion.div data-testid="parent" variants={card} initial="rest" animate="rest" whileTap="pressed">
+        <motion.span data-testid="child" variants={label}>Label</motion.span>
+      </motion.div>
+      <motion.input data-testid="field" whileFocus={{ scale: 1.05 }} whileHover={{ opacity: 0.9 }} />
+      <ul style={{ position: "relative" }}>
+        <AnimatePresence initial={false} onExitComplete={() => bump("list-done")}>
+          {items.map((i) => (
+            <motion.li key={i} data-testid={`item-${i}`} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -40, transition: { duration: 0.25, ease: "easeIn" } }} onClick={() => setItems(items.filter((x) => x !== i))}>Item {i}</motion.li>
+          ))}
+        </AnimatePresence>
+      </ul>
+      <AnimatePresence mode="wait">
+        <motion.section key={page} data-testid={`page-${page}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          onClick={() => setPage(page === "a" ? "b" : "a")}>Page {page}</motion.section>
+      </AnimatePresence>
+      <AnimatePresence>
+        {modal && (
+          <motion.div key="backdrop" data-testid="backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div data-testid="dialog" initial={{ scale: 0.9 }} animate={{ scale: 1 }} exit={{ scale: 0.9, opacity: 0 }}
+              onClick={() => setModal(false)}>Dialog</motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <ol style={{ position: "relative" }}>
+        <AnimatePresence mode="popLayout">
+          {toasts.map((t) => (
+            <motion.li key={t} data-testid={`toast-${t}`} layout animate={{ y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.5, transition: { duration: 0.2 } }} onClick={() => setToasts(toasts.filter((x) => x !== t))}>Toast {t}</motion.li>
+          ))}
+        </AnimatePresence>
+      </ol>
+      <AnimatePresence custom={dir}>
+        {nested && (
+          <motion.div key="outer" data-testid="outer" exit={{ opacity: 0 }} onClick={() => { setDir(-1); setNested(false); }}>
+            <AnimatePresence propagate>
+              <motion.p key="inner" data-testid="inner" exit={{ x: 100 }}>inner</motion.p>
+            </AnimatePresence>
+            <AnimatePresence>
+              <motion.b key="plain" data-testid="unpropagated" exit={{ opacity: 0 }}>plain</motion.b>
+            </AnimatePresence>
+            <motion.em data-testid="sliding" variants={{ out: (d: number) => ({ x: d * 50 }) }} exit="out">slides</motion.em>
+            <Custom />
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <MotionConfig transition={{ duration: 0.5, ease: "linear" }}>
+        <AnimatePresence>{nested && <motion.div key="cfg" data-testid="config" animate={{ opacity: 1 }} exit={{ filter: "blur(4px)" }}>cfg</motion.div>}</AnimatePresence>
+      </MotionConfig>
+    </div>
+  );
+}

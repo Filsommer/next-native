@@ -1,0 +1,26 @@
+{
+  "nodeId": 12, "route": "/", "id": "7",
+  "element": {"tag": "button", "attributes": ["class", "inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium shadow", "disabled", "", "onClick", "ƒ"], "classes": ["inline-flex"], "text": "Save", "renderedBy": "client component (React in Hermes, native views)", "unknownClasses": ["shadow-xs", "nn-unknown"]},
+  "source": {
+    "element": {"file": "components/ui/button.tsx", "line": 42, "column": 5},
+    "owners": [
+      {"name": "Button", "env": "Client", "file": "components/ui/button.tsx", "rendered": {"file": "app/page.tsx", "line": 18, "column": 9}},
+      {"name": "Page", "env": "Server", "defined": {"file": "app/page.tsx", "line": 7, "column": 16}, "rendered": {"file": "node_modules/next/dist/client/components/layout-router.js", "line": 1, "column": 1}},
+      {"name": "LayoutRouter", "env": "Server", "library": true}
+    ],
+    "from": "<div.card>",
+    "notes": ["a note"]
+  },
+  "styles": [
+    {"selector": "element.style", "origin": "inline", "matched": true, "declarations": [{"name": "color", "value": "red"}]},
+    {"selector": ".bg-primary", "origin": "author", "matched": true, "at": ["@layer utilities"], "location": "/_next/static/chunks/%5Broot-of-the-server%5D__app_globals.css:3:1", "declarations": [{"name": "background-color", "value": "var(--primary)"}, {"name": "color", "value": "blue", "overridden": true}]},
+    {"selector": ".md\\:px-6", "origin": "author", "matched": false, "why": "(min-width: 48rem) is false at 402px", "at": ["@layer utilities", "@media (min-width: 48rem)"], "declarations": [{"name": "padding-inline", "value": "1.5rem"}]},
+    {"selector": "button", "origin": "user-agent", "matched": true, "declarations": [{"name": "cursor", "value": "default"}]}
+  ],
+  "inherited": [
+    {"from": "<body.antialiased>", "nodeId": 3, "styles": [{"selector": "body", "origin": "author", "matched": true, "declarations": [{"name": "font-family", "value": "Geist"}]}]}
+  ],
+  "computed": [["display", "inline-flex"], ["color", "rgb(255, 0, 0)"], ["opacity", "1", "initial"]],
+  "box": {"margin": [16, 100, 120, 36], "border": [16, 100, 120, 36], "padding": [17, 101, 118, 34], "content": [33, 101, 86.5, 34], "margins": [0, 0, 0, 0], "borders": [1, 1, 1, 1], "paddings": [0, 16, 0, 16.5]},
+  "native": {"clientComponent": {"module": "components/ui/button.tsx", "export": "Button"}, "boxKind": "view", "formControl": true}
+}

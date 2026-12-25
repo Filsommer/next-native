@@ -1,0 +1,257 @@
+
+SOURCE
+  JSX  [app/product/[id]/page.tsx:35:9](app/product/[id]/page.tsx:35:9)
+  ProductPage  server
+     defined  [app/product/[id]/page.tsx:22:16](app/product/[id]/page.tsx:22:16)
+
+ELEMENT
+  <p class="pt-1 text-2xl font-bold tabular-nums">
+  server component (Flight payload)
+
+STYLES
+
+  [hidden]:where(:not([hidden="until-found"]))  04odnqgac__9i._.css:452:3
+    inactive: selector does not match
+    display: none;
+
+  .\[\&_p\:not\(\:last-child\)\]\:mb-4 p:not(:last-child)  04odnqgac__9i._.css:4242:3
+    inactive: selector does not match
+    margin-bottom: 16px;
+
+  .tabular-nums  04odnqgac__9i._.css:1929:3
+    font-variant-numeric: tabular-nums;
+
+  .font-bold  04odnqgac__9i._.css:1837:3
+    font-weight: 700;
+
+  .text-2xl  04odnqgac__9i._.css:1770:3
+    font-size: 24px;
+    line-height: 1.333;
+
+  .pt-1  04odnqgac__9i._.css:1658:3
+    padding-top: 4px;
+
+  :where(.space-y-1 > :not(:last-child))  04odnqgac__9i._.css:1244:3
+    inactive: selector does not match
+    margin-bottom: 4px;
+    margin-top: 0;
+
+  ::file-selector-button  04odnqgac__9i._.css:440:3
+    inactive: control-thumb: ::after
+    appearance: button;
+
+  ::-webkit-calendar-picker-indicator  04odnqgac__9i._.css:428:3
+    inactive: control-thumb: ::after
+    line-height: 1;
+
+  ::file-selector-button  04odnqgac__9i._.css:351:3
+    inactive: control-thumb: ::after
+    border-radius: 0;
+    background-color: rgb(0 0 0 / 0);
+    color: inherit;
+    font-family: inherit;
+    font-feature-settings: inherit;
+    font-size: inherit;
+    font-size-adjust: inherit;
+    font-stretch: inherit;
+    font-style: inherit;
+    font-variation-settings: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    margin-right: 4px;
+    opacity: 1;
+
+  ::file-selector-button  04odnqgac__9i._.css:219:3
+    inactive: control-thumb: ::after
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  ::backdrop  04odnqgac__9i._.css:212:3
+    inactive: backdrop: ::after
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  :before  04odnqgac__9i._.css:212:3
+    inactive: before: ::before
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  :after  04odnqgac__9i._.css:212:3
+    inactive: after: ::after
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  @supports (color: color-mix(in lab, red, red))
+  *  04odnqgac__9i._.css:462:5
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    border-color: rgb(255 255 255 / 0.102);
+    outline-color: rgb(115 115 115 / 0.502);
+
+  @supports (color: color-mix(in lab, red, red))
+  *  04odnqgac__9i._.css:462:5
+    border-color: #e5e5e5;
+    outline-color: rgb(161 161 161 / 0.502);
+
+  *  04odnqgac__9i._.css:212:3
+    ~~border-color: currentColor;~~
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    ~~padding-top: 0;~~
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    box-sizing: border-box;
+
+  [popover]:not(:popover-open):not(dialog[open])  ua.css:72:1  user agent
+    inactive: selector does not match
+    display: none;
+
+  :popover-open::backdrop  ua.css:74:1  user agent
+    inactive: backdrop: ::after
+    background-color: rgb(0 0 0 / 0);
+    pointer-events: none;
+
+  [popover]  ua.css:71:1  user agent
+    inactive: selector does not match
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 3px;
+    margin: auto;
+    padding: 0.25em;
+    overflow: auto;
+    background-color: light-dark(#ffffff, #121212);
+    bottom: 0;
+    color: light-dark(#000000, #ffffff);
+    height: fit-content;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: fit-content;
+
+  [dir=auto i]  ua.css:22:1  user agent
+    inactive: selector does not match
+    unicode-bidi: isolate;
+
+  [dir=rtl i]  ua.css:22:1  user agent
+    inactive: selector does not match
+    unicode-bidi: isolate;
+
+  [dir=ltr i]  ua.css:22:1  user agent
+    inactive: selector does not match
+    unicode-bidi: isolate;
+
+  ::backdrop  ua.css:69:1  user agent
+    inactive: backdrop: ::after
+    bottom: 0;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+
+  p  ua.css:20:1  user agent
+    ~~margin-bottom: 1em;
+    margin-top: 1em;~~
+
+  p  ua.css:2:1  user agent
+    display: block;
+
+  Inherited from <body.min-h-dvh.pr-[env(safe-area-inset-right)].pl-[env(safe-area-inset-left)]>
+
+  .font-sans  04odnqgac__9i._.css:1766:3
+    font-family: var(--font-sans);
+
+  body  04odnqgac__9i._.css:467:3
+    color: #0a0a0a;
+
+  Inherited from <html.geist_da832ead-module__aN_Ytq__variable>
+
+  .geist_da832ead-module__aN_Ytq__variable  04odnqgac__9i._.css:61:1
+    --font-sans: "Geist", "Geist Fallback";
+
+  html  04odnqgac__9i._.css:472:3
+    font-family: var(--font-sans);
+
+  html  04odnqgac__9i._.css:226:3
+    ~~font-family: var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");~~
+    font-feature-settings: var(--default-font-feature-settings,normal);
+    font-variation-settings: var(--default-font-variation-settings,normal);
+    line-height: 1.5;
+    tab-size: 4;
+
+  html  ua.css:12:1  user agent
+    color: light-dark(#000000, #ffffff);
+    ~~font-family: standard;
+    line-height: normal;~~
+
+BOX MODEL
+  margin   0 0 0 0
+  border   0 0 0 0
+  padding  4 0 0 0
+  content  394.7 × 32.0 at (16.0, 142.0)
+
+NATIVE
+  box: text
+
+COMPUTED
+  display: block
+  box-sizing: border-box
+  padding-top: 4px
+  border-top-width: 0
+  border-right-width: 0
+  border-bottom-width: 0
+  border-left-width: 0
+  border-top-style: solid
+  border-right-style: solid
+  border-bottom-style: solid
+  border-left-style: solid
+  border-top-color: #e5e5e5
+  border-right-color: #e5e5e5
+  border-bottom-color: #e5e5e5
+  border-left-color: #e5e5e5
+  outline-color: rgb(161 161 161 / 0.502)
+  color: #0a0a0a
+  font-family: Geist
+  font-size: 24px
+  font-weight: 700
+  line-height: 1.333
+  text-decoration-color: #0a0a0a
+  font-variant-numeric: tabular-nums
+  tab-size: 4
+  content-language: en

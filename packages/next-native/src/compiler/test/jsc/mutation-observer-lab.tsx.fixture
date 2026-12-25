@@ -1,0 +1,74 @@
+"use client";
+// MutationObserver records of React commits and script writes, one line per callback ("<observer>: <record> | …"): the
+// same component in the islands (mutation-observer.test.ts) and in Chrome with React DOM (mutation-observer-chrome.mjs).
+import { useEffect, useRef, useState } from "react";
+
+const log = [];
+globalThis.__moLog = log;
+const label = (n) => (n == null ? "_" : n.nodeType === 3 ? JSON.stringify(n.data) : n.nodeType === 9 ? "#document"
+  : n.localName + (n.getAttribute("data-k") ? "[" + n.getAttribute("data-k") + "]" : ""));
+const brief = (r) => [r.type, label(r.target), r.attributeName || "", r.oldValue == null ? "-" : JSON.stringify(r.oldValue),
+  "+" + Array.from(r.addedNodes, label).join(","), "-" + Array.from(r.removedNodes, label).join(","), label(r.previousSibling), label(r.nextSibling)].join(" ");
+const watch = (name) => (records, observer) => log.push(name + (observer instanceof MutationObserver ? "" : " (no observer)") + ": " + records.map(brief).join(" | "));
+
+const PROPS = [
+  { items: ["a", "b", "c"], state: "closed", cls: "box", hidden: false, n: 0, style: { color: "red" } },
+  { items: ["c", "a", "b"], state: "open", cls: "box on", hidden: true, n: 1, style: { color: "blue", padding: 4 } },
+  { items: ["c", "a", "d"], state: "open", cls: "box on", hidden: true, n: 2, style: { color: "blue", padding: 4 } },
+  { items: ["d", "c"], state: "open", cls: "box on", hidden: true, n: 3, style: { color: "blue" }, listN: 3 },
+];
+
+export default function MutationLab() {
+  const [step, setStep] = useState(0);
+  const p = PROPS[step];
+  const list = useRef(null), box = useRef(null), sec = useRef(null);
+  useEffect(() => {
+    const b = box.current, l = list.current, s = sec.current, doc = b.ownerDocument;
+    log.push("typeof " + typeof MutationObserver + " " + (window.MutationObserver === MutationObserver) + " " + (doc.defaultView.MutationObserver === MutationObserver));
+    const O = { list: new MutationObserver(watch("list")), box: new MutationObserver(watch("box")), sec: new MutationObserver(watch("sec")),
+      doc: new MutationObserver(watch("doc")), dir: new MutationObserver(watch("dir")) };
+    O.list.observe(l, { childList: true });
+    O.box.observe(b, { attributeFilter: ["data-state", "class", "hidden", "id", "data-foo", "style"], attributeOldValue: true });
+    O.sec.observe(s, { subtree: true, characterDataOldValue: true });
+    O.doc.observe(doc, { subtree: true, childList: true, attributes: true, characterData: true, attributeOldValue: true });
+    O.dir.observe(doc.documentElement, { attributeFilter: ["dir"], subtree: true });
+    const steps = [
+      // React: keyed reorder, changed attributes and style, a text update
+      () => setStep(1),
+      // React: one item removed, one added
+      () => setStep(2),
+      // script writes, all in one callback per observer (removing an attribute that is not there queues nothing)
+      () => {
+        b.setAttribute("data-x", "1"); b.classList.toggle("z"); b.dataset.foo = "bar"; b.removeAttribute("data-x"); b.removeAttribute("data-y");
+        b.toggleAttribute("hidden"); b.id = "b2";
+      },
+      // takeRecords empties the queue; after disconnect the observer gets nothing
+      () => {
+        b.setAttribute("data-state", "taken");
+        log.push("take: " + O.box.takeRecords().map(brief).join(" | "));
+        O.box.disconnect();
+        b.setAttribute("data-state", "after");
+        log.push("take after disconnect: " + O.box.takeRecords().length);
+      },
+      // inline style by script
+      () => { b.style.color = "green"; b.style.removeProperty("padding"); },
+      // observing the same target again replaces the options (attributes only now), then React moves and removes items
+      () => { O.list.observe(l, { attributes: true, attributeFilter: ["data-n"] }); setStep(3); },
+      // document-lite's <html> / <body>
+      () => { doc.documentElement.setAttribute("dir", "rtl"); doc.documentElement.classList.add("dark"); doc.body.setAttribute("data-x", "1"); },
+      // all disconnected: nothing
+      () => { for (const k in O) O[k].disconnect(); b.setAttribute("data-state", "gone"); log.push("end"); },
+    ];
+    globalThis.__moStep = (i) => steps[i]();
+    return () => { for (const k in O) O[k].disconnect(); };
+  }, []);
+  return (
+    <main data-k="main">
+      <ul ref={list} data-k="list" data-n={p.listN}>
+        {p.items.map((k) => <li key={k} data-k={k}>{k}</li>)}
+      </ul>
+      <div ref={box} data-k="box" data-state={p.state} className={p.cls} hidden={p.hidden} style={p.style} />
+      <section ref={sec} data-k="sec"><span data-k="count">Count {p.n}</span></section>
+    </main>
+  );
+}

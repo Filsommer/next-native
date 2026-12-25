@@ -1,0 +1,13 @@
+HTTP 200
+cache-control: s-maxage=31536000
+connection: keep-alive
+content-encoding: gzip
+content-type: text/x-component
+date: Thu, 03 Dec 2026 00:52:31 GMT
+keep-alive: timeout=5
+location: /about
+transfer-encoding: chunked
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1, 1
+x-nextjs-stale-time: 300

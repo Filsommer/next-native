@@ -1,0 +1,40 @@
+"use client";
+import { useCallback, useState } from "react";
+import useMeasure from "react-use-measure";
+import { ResizeObserver } from "@juggle/resize-observer";
+
+const log: string[] = ((globalThis as any).__measures = []);
+const show = (b: { x: number; y: number; width: number; height: number }) => [b.x, b.y, b.width, b.height].join(",");
+
+function Box({ id, options, children }: { id: string; options?: Parameters<typeof useMeasure>[0]; children?: React.ReactNode }) {
+  const [ref, bounds, refresh] = useMeasure(options);
+  (globalThis as any).__refresh = { ...(globalThis as any).__refresh, [id]: refresh };
+  if (id === "plain") log.push(Object.keys(bounds).sort().join() + " " + Object.isFrozen(bounds) + " " + show(bounds));
+  return <div ref={ref} data-testid={id} data-bounds={show(bounds)}>{children}</div>;
+}
+
+// the README's "Multiple refs", and an element that comes and goes
+function Merged() {
+  const [ref, bounds] = useMeasure();
+  const [own, setOwn] = useState("none");
+  const [tag, setTag] = useState(0);
+  const both = useCallback((el: HTMLDivElement | null) => { ref(el); if (el) setOwn(el.tagName); }, []);
+  return <>
+    {tag === 0 ? <div key="a" ref={both} data-testid="merged" data-bounds={show(bounds)} data-own={own} /> : null}
+    {tag === 2 ? <section key="b" ref={both} data-testid="merged2" data-bounds={show(bounds)} data-own={own} /> : null}
+    <button onClick={() => setTag((t) => t + 1)}>next</button>
+    <p data-testid="kept" data-bounds={show(bounds)} />
+  </>;
+}
+
+export default function Lab() {
+  return <main>
+    <Box id="plain" />
+    <Box id="scroll" options={{ scroll: true }} />
+    <Box id="debounced" options={{ scroll: true, debounce: 60 }} />
+    <Box id="split" options={{ scroll: true, debounce: { scroll: 0, resize: 60 } }} />
+    <Box id="offset" options={{ offsetSize: true }} />
+    <Box id="polyfill" options={{ polyfill: ResizeObserver as any }} />
+    <Merged />
+  </main>;
+}

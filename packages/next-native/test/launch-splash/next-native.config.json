@@ -1,0 +1,20 @@
+{
+  "name": "Launch (test: splash)",
+  "ios": {
+    "bundleId": "dev.nextnative.kit.launchsplash",
+    "minIOS": "17.0"
+  },
+  "android": {
+    "applicationId": "dev.nextnative.kit.launchsplash",
+    "cleartextHosts": [
+      "192.168.1.20"
+    ]
+  },
+  "serverUrl": "http://192.168.1.20:5141",
+  "initialRoute": "/",
+  "updates": {
+    "publicKeys": [
+      "FZdpc42tD2LeKNWIumzBhSuCWxp9p/tlRB1UQ8x+MIQ="
+    ]
+  }
+}

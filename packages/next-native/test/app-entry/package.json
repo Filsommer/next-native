@@ -1,0 +1,6 @@
+{
+  "name": "nn-app-entry-fixture",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": { "next": "*", "@next-native/core": "*", "react": "*", "react-dom": "*", "lottie-web": "*" }
+}

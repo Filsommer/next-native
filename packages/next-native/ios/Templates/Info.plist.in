@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template: ios/scripts/build-direct.sh fills in the __PLACEHOLDERS__. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleExecutable</key><string>__EXEC__</string>
+  <key>CFBundleIdentifier</key><string>__BUNDLE_ID__</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleName</key><string>__EXEC__</string>
+  <key>CFBundleDisplayName</key><string>__APP_NAME__</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>__VERSION__</string>
+  <key>CFBundleVersion</key><string>__BUILD__</string>
+  <key>CFBundleSupportedPlatforms</key><array><string>__PLATFORM__</string></array>
+  <key>MinimumOSVersion</key><string>__MIN_IOS__</string>
+  <key>LSRequiresIPhoneOS</key><true/>
+  <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+  <key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>
+  <!-- UILaunchScreen (required even when empty: without it the app runs letterboxed in compatibility mode), from the
+       app's Web App Manifest and next-native.config.json `splash` (src/cli/splash.ts): the asset catalog's colour and
+       image; NNSplash: the runtime's overlay settings (App/NNSplash.swift), when the app has one. -->
+  __LAUNCH_SCREEN__
+  <!-- ProMotion iPhones: without it the app's display links (requestAnimationFrame, NNFrameRate, which keeps scrolling
+       and transitions at 120 Hz) and its own Core Animation animations (CSS) get 60 Hz at most. iPads ignore it.
+       -->
+  <key>CADisableMinimumFrameDurationOnPhone</key><true/>
+  <!-- iOS 27.1's vertical bar (the iPhone Duo, folded and unfolded): the app runs full-size beside it (the status bar and a
+       tab bar controller's tabs in a column on the trailing edge, the safe area's right inset) and lays out for it: the
+       system tab bar is a tab bar controller's there (NNTabBarHost), `viewportFit: 'cover'` pages get the column as
+       env(safe-area-inset-right). No `UISupportsVerticalBar` = false any more. -->
+  <!-- From the app's Web App Manifest `orientation` (app/manifest.ts; portrait by default, as Expo's template). -->
+  <key>UISupportedInterfaceOrientations</key>
+  <array>__ORIENTATIONS__</array>
+  <!-- iPad: every orientation, whatever the manifest says (iPadOS rotates and resizes apps freely: Split View, Slide
+       Over, Stage Manager and its windows need all four, and none of UIRequiresFullScreen). The page follows each size
+       live, as a browser window does. -->
+  <key>UISupportedInterfaceOrientations~ipad</key>
+  <array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+  <key>UIApplicationSceneManifest</key>
+  <dict>
+    <key>UIApplicationSupportsMultipleScenes</key><false/>
+    <key>UISceneConfigurations</key><dict/>
+  </dict>
+  <!-- next-native.config.json `permissions` (src/cli/permissions.ts): NSLocationWhenInUseUsageDescription for
+       `permissions.location` (navigator.geolocation), nothing for an app without it; the camera's and photo library's
+       texts for an app that can open the camera. -->
+  __PERMISSIONS__
+  <!-- Plain HTTP to IP addresses, .local and unqualified hosts: allowed in dev builds (a phone reaches `next dev` and the
+       companion on the Mac over the LAN) and when the app's own serverUrl is plain HTTP (`next-native preview`); a release
+       app of an https server refuses it (false), as a browser blocks an https page's plain-HTTP loads (iOS allows them
+       when the key is absent). native-inputs.ts localNetworking; build-direct.sh NN_LOCAL_NETWORKING (default true). -->
+  <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><__LOCAL_NETWORKING__/></dict>
+  <key>NSLocalNetworkUsageDescription</key><string>Connect to this app's server on your local network (during development, your computer).</string>
+  <!-- Deep links: nn-<bundle id>://<route> opens the route (one scheme per app; Navigation/NNDeepLink.swift). -->
+  <key>CFBundleURLTypes</key>
+  <array><dict><key>CFBundleURLName</key><string>__BUNDLE_ID__</string><key>CFBundleURLSchemes</key><array><string>nn-__BUNDLE_ID__</string></array></dict></array>
+  <key>NNNativeHash</key><string>__NATIVE_HASH__</string>
+</dict>
+</plist>

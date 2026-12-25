@@ -1,0 +1,7 @@
+{
+  "name": "Showcase",
+  "ios": { "bundleId": "dev.nextnative.showcase", "teamId": "ABCDE12345", "minIOS": "17.0" },
+  "android": { "applicationId": "dev.nextnative.showcase" },
+  "serverUrl": "http://localhost:5145",
+  "initialRoute": "/"
+}

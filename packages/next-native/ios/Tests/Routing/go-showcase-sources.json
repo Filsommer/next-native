@@ -1,0 +1,18 @@
+{
+  "comment": "Next Native Go's showcase 'View source' links: an entry's `source` (go/showcase/app/showcase.json/route.ts) as iOS Dev/NNGoSource.swift (Tests/Routing/main.swift) and Android dev/NNGoSource.kt (android/tests/kotlin/GoSourceTests.kt) read it against the showcase's server. Each case: [source, the URL opened | null (the 'not reachable' alert)]. Before (go-showcase-skeptic §3.1): iOS opened any URL the source named (mailto: crashed SFSafariViewController), Android concatenated server + source.",
+  "server": "http://192.168.1.20:5154",
+  "cases": [
+    ["/source/reels", "http://192.168.1.20:5154/source/reels"],
+    ["/source/lists?x=1#a", "http://192.168.1.20:5154/source/lists?x=1#a"],
+    ["/", "http://192.168.1.20:5154/"],
+    ["mailto:a@b.c", null],
+    ["https://example.com/elsewhere", null],
+    ["http://192.168.1.20:5154/source/reels", null],
+    ["javascript:alert(1)", null],
+    ["tel:123", null],
+    ["//example.com/x", null],
+    ["source/reels", null],
+    ["", null],
+    [" /source/reels", null]
+  ]
+}

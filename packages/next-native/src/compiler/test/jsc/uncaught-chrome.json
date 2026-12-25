@@ -1,0 +1,27 @@
+{
+ "chrome": "Chrome/157.0.8103.51",
+ "log": [
+  "[\"error\",\"[object ErrorEvent]\",\"Uncaught Error: cancel me\",\"Error: cancel me\",\"string\",true,true,true,true]",
+  "[\"error\",\"[object ErrorEvent]\",\"Uncaught Error: timer\",\"Error: timer\",\"string\",true,true,true,true]",
+  "[\"onerror\",\"Uncaught Error: cancel me\",\"Error: cancel me\",\"string\",true]",
+  "[\"onerror\",\"Uncaught Error: timer\",\"Error: timer\",\"string\",true]",
+  "[\"onunhandledrejection\",\"Error: in a then\"]",
+  "[\"onunhandledrejection\",\"Error: rejected\"]",
+  "[\"onunhandledrejection\",\"RangeError: handled later\"]",
+  "[\"onunhandledrejection\",\"TypeError: async function\"]",
+  "[\"onunhandledrejection\",\"quiet\"]",
+  "[\"rejectionhandled\",\"[object PromiseRejectionEvent]\",\"RangeError: handled later\",true,false]",
+  "[\"unhandledrejection\",\"[object PromiseRejectionEvent]\",\"Error: in a then\",true,true,true]",
+  "[\"unhandledrejection\",\"[object PromiseRejectionEvent]\",\"Error: rejected\",true,true,true]",
+  "[\"unhandledrejection\",\"[object PromiseRejectionEvent]\",\"RangeError: handled later\",true,true,true]",
+  "[\"unhandledrejection\",\"[object PromiseRejectionEvent]\",\"TypeError: async function\",true,true,true]",
+  "[\"unhandledrejection\",\"[object PromiseRejectionEvent]\",\"quiet\",true,true,true]"
+ ],
+ "console": [
+  "Error: in a then",
+  "Error: rejected",
+  "Error: timer",
+  "RangeError: handled later",
+  "TypeError: async function"
+ ]
+}

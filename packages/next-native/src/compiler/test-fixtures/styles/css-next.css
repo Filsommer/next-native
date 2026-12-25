@@ -1,0 +1,57 @@
+/* css-next fixture: plain CSS in the shapes Tailwind 3.4 and 4 emit for the cases the
+   converter now leaves to the runtime, or files under a pseudo-element's atom. Walked by ios/Tests/Style/HTMLBatch.swift
+   (cssNextChecks), android/tests/kotlin/StyleTests.kt and both golden dumps. */
+@property --tw-content{syntax:"*";inherits:false;initial-value:""}
+@property --tw-leading{syntax:"*";inherits:false}
+@layer base{*,:after,:before{box-sizing:border-box;border:0 solid;margin:0;padding:0}}
+@layer utilities{
+/* Tailwind 3 opacity modifiers: another class sets the var the color reads */
+.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity))}
+.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity))}
+.bg-opacity-50{--tw-bg-opacity:.5}
+.bg-opacity-0{--tw-bg-opacity:0}
+.hover\:bg-opacity-75:hover{--tw-bg-opacity:.75}
+.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity))}
+.text-opacity-25{--tw-text-opacity:.25}
+.border{border-width:1px}
+.border-red-500{--tw-border-opacity:1;border-color:rgb(239 68 68 / var(--tw-border-opacity))}
+.border-opacity-25{--tw-border-opacity:.25}
+.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}
+.divide-red-500>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(239 68 68 / var(--tw-divide-opacity))}
+.divide-opacity-50>:not([hidden])~:not([hidden]){--tw-divide-opacity:.5}
+.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}
+.space-y-reverse>:not([hidden])~:not([hidden]){--tw-space-y-reverse:1}
+/* Tailwind 4: a variant's line height reads the leading another class set */
+.leading-6{--tw-leading:1.5rem;line-height:1.5rem}
+.text-lg{font-size:1.125rem;line-height:var(--tw-leading,calc(1.75/1.125))}
+/* ::before / ::after */
+.relative{position:relative}
+.before\:absolute:before{content:var(--tw-content);position:absolute}
+.before\:inset-0:before{content:var(--tw-content);inset:0}
+.before\:bg-black:before{content:var(--tw-content);background-color:#000}
+.before\:opacity-0:before{content:var(--tw-content);opacity:0}
+.hover\:before\:opacity-50:hover:before{content:var(--tw-content);opacity:.5}
+.after\:content-\[\'\*\'\]:after{--tw-content:'*';content:var(--tw-content)}
+.after\:ml-1:after{content:var(--tw-content);margin-left:.25rem}
+.lbl:after{content:" (" attr(data-unit) ")"}
+.q:before{content:open-quote}
+/* backgrounds: repeating, layers with sizes, shorthands left to the runtime, conic */
+.stripes{background-image:repeating-linear-gradient(-45deg,#e5e7eb 0 2.5px,#d1d5db 2.5px 6.5px)}
+.layers{background-image:linear-gradient(rgba(255,255,255,.6),rgba(255,255,255,.6)),linear-gradient(to right,#ef4444,#3b82f6);background-size:16px 16px,auto;background-repeat:repeat,no-repeat;background-position:right 4px top,center}
+.var-bg{background:var(--bg)}
+.\[--bg\:red\]{--bg:red}
+.\[--bg\:grad\]{--bg:linear-gradient(red,blue) no-repeat}
+.var-border{border:2px dashed var(--bc)}
+.\[--bc\:\#00f\]{--bc:#00f}
+.\[--bc\:red\]{--bc:red}
+.conic{background-image:conic-gradient(from 90deg,red,blue 50%,green)}
+.\[--stripe-a\:\#e5e7eb\]{--stripe-a:#e5e7eb}
+.\[--stripe-b\:\#d1d5db\]{--stripe-b:#d1d5db}
+/* calc() lightningcss does not type: Tailwind 4's -z-10 on a pseudo-element (Inbox Zero's label chips), negative offsets */
+.before\:-z-10:before{content:var(--tw-content);z-index:calc(10 * -1)}
+.-outline-offset-2{outline-offset:calc(2px * -1)}
+/* a background longhand reading a var two classes set differently: finished by the runtime */
+.bg-size-var{background-size:var(--bs)}
+.\[--bs\:4px_4px\]{--bs:4px 4px}
+.\[--bs\:6px\]{--bs:6px}
+}

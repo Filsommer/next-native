@@ -1,0 +1,3 @@
+# Fixtures where the Swift and Kotlin runtimes may differ (a known twin difference, each with its cause); run.sh leaves
+# their lines out of the byte compare and fails when a listed fixture agrees again. Empty: the twins agree on all.
+# (percent_of_min_main_multiple left the list with yoga-flex-proposals: a percentage width is no longer an automatic minimum alone, so neither twin feeds it back)

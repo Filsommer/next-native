@@ -1,0 +1,25 @@
+/* rtl-bidi: logical properties mapped by each box's direction at run time (NNDecl.flips in both runtimes), in cascade
+   order with physical ones; the UA sheet's logical paddings and margins. Expectations: headless Chrome
+, walked by ios/Tests/Style (HTMLBatch.swift cascadeChecks) and
+   android/tests/kotlin (CssNextTests.kt). The `dir` attribute's presentational hint is set natively (NNDocument); here
+   two rules stand in for it. */
+[dir=rtl]{direction:rtl}
+[dir=ltr]{direction:ltr}
+.mrb{margin-right:20px}
+.p4{padding:4px}
+.ms{margin-inline-start:12px}
+.me{margin-inline-end:6px}
+.ps{padding-inline-start:10px}
+.pe{padding-inline-end:4px}
+.px{padding-inline:3px 7px}
+.mx{margin-inline:5px}
+.ml1{margin-left:1px}
+.start{position:absolute;inset-inline-start:2px}
+.end{position:absolute;inset-inline-end:9px}
+.bs{border-inline-start:2px solid #ff0000}
+.be{border-inline-end-width:3px;border-inline-end-style:dashed}
+.rs{border-start-start-radius:8px;border-end-start-radius:6px}
+.re{border-start-end-radius:5px}
+.rtl{direction:rtl}
+.space>:not(:last-child){margin-inline-start:0;margin-inline-end:8px}
+.divide>:not(:last-child){border-inline-style:solid;border-inline-start-width:0;border-inline-end-width:1px}

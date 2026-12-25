@@ -1,0 +1,40 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1tq6ppe__m8m-.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+c:"/_next/static/chunks/1zsit47-x40ht.js"
+d:I[1328,["$2","$c"],"default"]
+e:"$Sreact.suspense"
+12:I[22016,["$2","$c"],""]
+16:"ViewportBoundary"
+17:I[97367,["$2"],"$16"]
+18:"MetadataBoundary"
+19:I[97367,["$2"],"$18"]
+1a:I[27201,["$2"],"IconMark"]
+:HL["/_next/static/chunks/2h46rqo1b6ygi.css","style"]
+6:X
+6:C
+7:X
+7:300
+7:C
+a:X
+a:C
+10:{"id":"609794df9a58b5d9d1c3a67d3594bb75dbc21a5104","bound":"$@11"}
+15:X
+15:C
+b:[["children",{"s":"__PAGE__","h":49314,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"flex flex-col flex-1 items-center bg-zinc-50 font-sans dark:bg-black","children":["$","main",null,{"className":"flex flex-1 w-full max-w-3xl flex-col gap-8 py-16 px-6 bg-white dark:bg-black sm:px-16","children":[["$","h1",null,{"className":"text-3xl font-semibold tracking-tight text-black dark:text-zinc-50","children":"Guestbook"}],["$","$Ld",null,{}],["$","$e",null,{"fallback":["$","p",null,{"className":"text-zinc-500","children":"Loading entries…"}],"children":"$Lf"}],["$","section",null,{"className":"flex flex-col gap-3 rounded-2xl bg-zinc-50 p-4 dark:bg-zinc-900","children":[["$","h2",null,{"className":"font-semibold text-black dark:text-zinc-50","children":"Without JavaScript"}],["$","p",null,{"className":"text-sm text-zinc-600 dark:text-zinc-400","children":"A server component form: it posts the same multipart body a browser sends with JavaScript off."}],["$","form",null,{"action":"$h10","className":"flex flex-col gap-3","children":[["$","label",null,{"className":"flex flex-col gap-1 text-sm font-medium text-zinc-700 dark:text-zinc-300","children":["Name",["$","input",null,{"name":"name","required":true,"maxLength":40,"autoComplete":"name","className":"w-full rounded-xl border border-black/[.12] bg-white px-3 py-2 text-base font-normal text-black placeholder:text-zinc-400 focus:border-blue-500 focus:outline-2 focus:outline-blue-500/30 dark:border-white/[.18] dark:bg-zinc-900 dark:text-zinc-50"}]]}],["$","label",null,{"className":"flex flex-col gap-1 text-sm font-medium text-zinc-700 dark:text-zinc-300","children":["Message",["$","input",null,{"name":"message","required":true,"minLength":2,"maxLength":280,"enterKeyHint":"send","className":"w-full rounded-xl border border-black/[.12] bg-white px-3 py-2 text-base font-normal text-black placeholder:text-zinc-400 focus:border-blue-500 focus:outline-2 focus:outline-blue-500/30 dark:border-white/[.18] dark:bg-zinc-900 dark:text-zinc-50"}]]}],["$","button",null,{"type":"submit","className":"h-11 rounded-full border border-black/[.12] px-5 font-medium dark:border-white/[.2]","children":"Sign without JS"}]]}]]}],["$","$L12",null,{"href":"/guestbook/controls","className":"font-medium text-zinc-950 dark:text-zinc-50","children":"All form controls →"}],["$","$L12",null,{"href":"/","className":"font-medium text-zinc-950 dark:text-zinc-50","children":"← Back home"}]]}]}],[["$","script","script-0",{"src":"/_next/static/chunks/1zsit47-x40ht.js","async":true}]],"$L13"]}],"p":"$@14","v":"$15","s":"$7"}}]]
+8:[["children",{"s":"guestbook","h":49250,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@9","v":"$a","s":"$7"},"c":"$Qb"}]]
+1c:X
+1c:C
+1f:X
+1f:C
+0:{"t":{"t":{"s":"","h":49234,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/2h46rqo1b6ygi.css","precedence":"next"}],["$","script","script-0",{"src":"/_next/static/chunks/1tq6ppe__m8m-.js","async":true}]],["$","html",null,{"lang":"en","className":"T19VSG_variable _8Li5zG_variable h-full antialiased","children":["$","body",null,{"className":"min-h-full flex flex-col","children":["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]}]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L17",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L19",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Guestbook"}],["$","meta","1",{"name":"description","content":"Generated by create next app"}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.2vob68tjqpejf.ico","sizes":"256x256","type":"image/x-icon"}],["$","$L1a","3",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@1b","v":"$1c","s":"$7"}},"a":"$@1d","u":"$@1e","b":"L26MclKcmeI4dybhmkIvc","r":"$1f"}
+20:I[97367,["$2"],"OutletBoundary"]
+13:["$","$L20",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@21"}]}]
+1e:false
+11:["without JavaScript"]
+21:null
+1d:null
+9:"$undefined"
+5:"$undefined"
+1b:"$undefined"

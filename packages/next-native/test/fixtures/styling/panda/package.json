@@ -1,0 +1,16 @@
+{
+  "name": "card-panda",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "start": "next start",
+    "dev": "next dev",
+    "prepare": "panda codegen"
+  },
+  "dependencies": {
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@pandacss/dev": "2.7.0"
+  }
+}

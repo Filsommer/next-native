@@ -1,0 +1,22 @@
+{
+ "name": "guestbook.tree",
+ "request": "GET /guestbook?_rsc=5CB68i4pnAekjehf",
+ "headers": {
+  "rsc": "1",
+  "next-router-prefetch": "1",
+  "next-router-segment-prefetch": "/_tree",
+  "next-url": "/"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "s-maxage=31536000",
+  "x-nextjs-postponed": "2",
+  "x-nextjs-prerender": "1",
+  "x-nextjs-cache": "HIT"
+ },
+ "bytes": 452,
+ "ms": 3,
+ "marker": null
+}

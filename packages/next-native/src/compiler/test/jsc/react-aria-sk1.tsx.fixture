@@ -1,0 +1,222 @@
+"use client";
+// Skeptic lab: documented react-aria-components patterns (React Aria's own docs), each in a data-testid box.
+import { useState } from "react";
+import {
+  Autocomplete, Breadcrumb, Breadcrumbs, Button, Calendar, CalendarCell, CalendarGrid, Cell, Checkbox, CheckboxGroup, Collection, Column,
+  ComboBox, Dialog, DialogTrigger, Disclosure, DisclosureGroup, DisclosurePanel, FieldError, Form, Header, Heading, Input, Label, Link,
+  ListBox, ListBoxItem, Menu, MenuItem, MenuSection, MenuTrigger, Meter, Modal, Popover, ProgressBar, Radio, RadioGroup, RouterProvider,
+  Row, SearchField, Select, SelectValue, Slider, SliderOutput, SliderThumb, SliderTrack, Switch, Tab, TabList, TabPanel, Table,
+  TableBody, TableHeader, Tabs, Tag, TagGroup, TagList, Text, TextField, ToggleButton, ToggleButtonGroup, useFilter, useTableOptions,
+} from "react-aria-components";
+import { parseDate } from "@internationalized/date";
+
+const animals = [{ id: 1, name: "Aardvark" }, { id: 2, name: "Cat" }, { id: 3, name: "Dog" }];
+const frameworks = [{ id: "next", name: "Next.js" }, { id: "nuxt", name: "Nuxt.js" }, { id: "remix", name: "Remix" }];
+const fuzzy = (name: string, q: string) => { let i = 0; for (const ch of name.toLowerCase()) if (ch === q.toLowerCase()[i]) i++; return i === q.length; };
+
+function Box({ id, children }: { id: string; children: React.ReactNode }) {
+  return <div data-testid={id}>{children}</div>;
+}
+
+function MyHeaderCheckbox() {
+  const { selectionMode } = useTableOptions();
+  return <span data-testid="table-options">mode:{selectionMode}</span>;
+}
+
+export default function Lab() {
+  const [log, setLog] = useState("none");
+  const [text, setText] = useState("");
+  const [open, setOpen] = useState(false);
+  const [sel, setSel] = useState<any>(new Set(["bold"]));
+  const [sw, setSw] = useState(false);
+  const [tab, setTab] = useState("two");
+  const { contains } = useFilter({ sensitivity: "base" });
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+
+      <Box id="combo-default-items">
+        <ComboBox aria-label="Animal" defaultItems={animals} onSelectionChange={(k) => setLog("animal " + String(k))}>
+          <Input /><Button>v</Button>
+          <Popover><ListBox>{(item: any) => <ListBoxItem>{item.name}</ListBoxItem>}</ListBox></Popover>
+        </ComboBox>
+      </Box>
+
+      <Box id="combo-controlled-items">
+        <ComboBox aria-label="Framework" items={frameworks.filter((f) => fuzzy(f.name, text))} inputValue={text} onInputChange={setText}>
+          <Input /><Button>v</Button>
+          <Popover><ListBox>{(item: any) => <ListBoxItem>{item.name}</ListBoxItem>}</ListBox></Popover>
+        </ComboBox>
+      </Box>
+
+      <Box id="combo-listbox-items">
+        <ComboBox aria-label="Framework2" onSelectionChange={(k) => setLog("fw " + String(k))}>
+          <Input /><Button>v</Button>
+          <Popover><ListBox items={frameworks}>{(item: any) => <ListBoxItem>{item.name}</ListBoxItem>}</ListBox></Popover>
+        </ComboBox>
+      </Box>
+
+      <Box id="table-selection">
+        <Table aria-label="Files" selectionMode="multiple" onSelectionChange={(k) => setLog("rows " + (k === "all" ? "all" : [...k].join(",")))}>
+          <TableHeader>
+            <Column><Checkbox slot="selection">all</Checkbox><MyHeaderCheckbox /></Column>
+            <Column isRowHeader>Name</Column>
+          </TableHeader>
+          <TableBody>
+            <Row id="a"><Cell><Checkbox slot="selection">pick a</Checkbox></Cell><Cell>Alpha</Cell></Row>
+            <Row id="b"><Cell><Checkbox slot="selection">pick b</Checkbox></Cell><Cell>Beta</Cell></Row>
+          </TableBody>
+        </Table>
+      </Box>
+
+      <Box id="form-errors">
+        <Form validationErrors={{ username: "Sorry, this username is taken." }}>
+          <TextField name="username"><Label>Username</Label><Input /><FieldError /></TextField>
+        </Form>
+        <TextField isInvalid><Label>Email</Label><Input /><FieldError>Bad email</FieldError><Text slot="description">Work email</Text></TextField>
+        <TextField validationBehavior="aria" validate={(v: string) => (v.length < 3 ? "Too short" : null)} defaultValue="ab">
+          <Label>Nick</Label><Input data-testid="nick" /><FieldError />
+        </TextField>
+      </Box>
+
+      <Box id="radio">
+        <RadioGroup defaultValue="b" name="size" onChange={(v) => setLog("radio " + v)}>
+          <Label>Size</Label><Radio value="a">Small</Radio><Radio value="b">Large</Radio>
+        </RadioGroup>
+      </Box>
+
+      <Box id="listbox-multi">
+        <ListBox aria-label="Toppings" selectionMode="multiple" disabledKeys={["olive"]} onSelectionChange={(k) => setLog("tops " + (k === "all" ? "all" : [...k].join(",")))}>
+          <ListBoxItem id="ham">Ham</ListBoxItem><ListBoxItem id="olive">Olive</ListBoxItem><ListBoxItem id="corn">Corn</ListBoxItem>
+        </ListBox>
+      </Box>
+
+      <Box id="listbox-empty">
+        <ListBox aria-label="None" items={[]} renderEmptyState={() => "No results found."}>{(i: any) => <ListBoxItem>{i.name}</ListBoxItem>}</ListBox>
+      </Box>
+
+      <Box id="menu-multi">
+        <MenuTrigger>
+          <Button>Format</Button>
+          <Popover>
+            <Menu selectionMode="multiple" selectedKeys={sel} onSelectionChange={(k) => { setSel(k); setLog("fmt " + (k === "all" ? "all" : [...k].sort().join(","))); }} disabledKeys={["strike"]}>
+              <MenuSection><Header>Style</Header>
+                <MenuItem id="bold">Bold</MenuItem><MenuItem id="italic">Italic</MenuItem><MenuItem id="strike">Strike</MenuItem>
+              </MenuSection>
+            </Menu>
+          </Popover>
+        </MenuTrigger>
+      </Box>
+
+      <Box id="tabs">
+        <Tabs disabledKeys={["one"]}>
+          <TabList aria-label="t"><Tab id="one">One</Tab><Tab id="two">Two</Tab><Tab id="three">Three</Tab></TabList>
+          <TabPanel id="one">P-one</TabPanel><TabPanel id="two">P-two</TabPanel><TabPanel id="three">P-three</TabPanel>
+        </Tabs>
+        <Tabs selectedKey={tab} onSelectionChange={(k) => { setTab(String(k)); setLog("tab " + String(k)); }}>
+          <TabList aria-label="c" items={[{ id: "one", t: "C-One" }, { id: "two", t: "C-Two" }]}>{(i: any) => <Tab>{i.t}</Tab>}</TabList>
+          <Collection items={[{ id: "one", t: "CP-one" }, { id: "two", t: "CP-two" }]}>{(i: any) => <TabPanel>{i.t}</TabPanel>}</Collection>
+        </Tabs>
+      </Box>
+
+      <Box id="toggle-group">
+        <ToggleButtonGroup selectionMode="single" defaultSelectedKeys={["left"]} onSelectionChange={(k) => setLog("align " + [...k].join(","))}>
+          <ToggleButton id="left">Left</ToggleButton><ToggleButton id="right">Right</ToggleButton>
+        </ToggleButtonGroup>
+      </Box>
+
+      <Box id="select-dynamic">
+        <Select defaultValue={2} name="animal" onChange={(k) => setLog("pet " + String(k))}>
+          <Label>Pet</Label>
+          <Button><SelectValue /></Button>
+          <Popover><ListBox items={animals}>{(item: any) => <ListBoxItem>{item.name}</ListBoxItem>}</ListBox></Popover>
+        </Select>
+      </Box>
+
+      <Box id="modal-controlled">
+        <Button onPress={() => setOpen(true)}>Open controlled</Button>
+        <Modal isOpen={open} onOpenChange={(o) => { setOpen(o); setLog("modal " + o); }}>
+          <Dialog aria-label="C">{({ close }: any) => <Button onPress={close}>Done</Button>}</Dialog>
+        </Modal>
+      </Box>
+
+      <Box id="popover-dialog">
+        <DialogTrigger>
+          <Button>Help</Button>
+          <Popover><Dialog>{({ close }: any) => <><Heading slot="title">Help title</Heading><Button onPress={close}>Got it</Button></>}</Dialog></Popover>
+        </DialogTrigger>
+      </Box>
+
+      <Box id="disclosure-group">
+        <DisclosureGroup defaultExpandedKeys={["one"]}>
+          <Disclosure id="one"><Heading><Button slot="trigger">D-One</Button></Heading><DisclosurePanel>DP-one</DisclosurePanel></Disclosure>
+          <Disclosure id="two"><Heading><Button slot="trigger">D-Two</Button></Heading><DisclosurePanel>DP-two</DisclosurePanel></Disclosure>
+        </DisclosureGroup>
+      </Box>
+
+      <Box id="slider-range">
+        <Slider defaultValue={[20, 60]} onChangeEnd={(v) => setLog("range " + (v as number[]).join("-"))}>
+          <Label>Range</Label>
+          <SliderOutput>{({ state }: any) => state.values.map((_: number, i: number) => state.getThumbValueLabel(i)).join(" to ")}</SliderOutput>
+          <SliderTrack>{({ state }: any) => state.values.map((_: number, i: number) => <SliderThumb key={i} index={i} />)}</SliderTrack>
+        </Slider>
+      </Box>
+
+      <Box id="breadcrumbs">
+        <Breadcrumbs items={[{ id: "home", label: "Home" }, { id: "docs", label: "Docs" }, { id: "here", label: "Here" }]} onAction={(k) => setLog("crumb " + String(k))}>
+          {(item: any) => <Breadcrumb><Link>{item.label}</Link></Breadcrumb>}
+        </Breadcrumbs>
+      </Box>
+
+      <Box id="tags">
+        <TagGroup onRemove={(keys) => setLog("remove " + [...keys].join(","))}>
+          <Label>Tags</Label>
+          <TagList><Tag id="news">News<Button slot="remove">x</Button></Tag><Tag id="travel">Travel<Button slot="remove">x</Button></Tag></TagList>
+        </TagGroup>
+      </Box>
+
+      <Box id="search">
+        <SearchField onSubmit={(v) => setLog("search " + v)} onClear={() => setLog("cleared")}>
+          <Label>Search</Label><Input data-testid="search-input" /><Button>clear</Button>
+        </SearchField>
+      </Box>
+
+      <Box id="checkbox-group">
+        <CheckboxGroup defaultValue={["a"]} onChange={(v) => setLog("cbg " + v.join(","))}>
+          <Label>Sports</Label><Checkbox value="a">Soccer</Checkbox><Checkbox value="b">Golf</Checkbox>
+        </CheckboxGroup>
+        <Checkbox isIndeterminate>Mixed</Checkbox>
+        <Switch isSelected={sw} onChange={(v) => { setSw(v); setLog("switch " + v); }}>Low power</Switch>
+      </Box>
+
+      <Box id="calendar">
+        <Calendar aria-label="Date" defaultValue={parseDate("2026-11-10")} onChange={(d) => setLog("date " + d.toString())}>
+          <header><Button slot="previous">prev</Button><Heading /><Button slot="next">next</Button></header>
+          <CalendarGrid>{(date) => <CalendarCell date={date} />}</CalendarGrid>
+        </Calendar>
+      </Box>
+
+      <Box id="links">
+        <RouterProvider navigate={(href) => setLog("nav " + href)}>
+          <Link href="/somewhere">Go somewhere</Link>
+        </RouterProvider>
+        <Button isPending onPress={() => setLog("pending pressed")}>Saving</Button>
+        <Button isDisabled onPress={() => setLog("disabled pressed")}>Off</Button>
+      </Box>
+
+      <Box id="ranges">
+        <ProgressBar value={30}>{({ percentage, valueText }) => <><Label>Loading</Label><span>pb:{percentage}:{valueText}</span></>}</ProgressBar>
+        <Meter value={3} minValue={0} maxValue={4} formatOptions={{ style: "decimal" }}>{({ percentage, valueText }) => <span>mt:{percentage}:{valueText}</span>}</Meter>
+      </Box>
+
+      <Box id="autocomplete">
+        <Autocomplete filter={contains}>
+          <SearchField aria-label="Commands"><Input data-testid="auto-input" /></SearchField>
+          <Menu onAction={(k) => setLog("cmd " + String(k))}>
+            <MenuItem id="new">New file</MenuItem><MenuItem id="open">Open file</MenuItem><MenuItem id="quit">Quit</MenuItem>
+          </Menu>
+        </Autocomplete>
+      </Box>
+    </div>
+  );
+}

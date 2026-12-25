@@ -1,0 +1,10 @@
+{
+  "name": "Recipes",
+  "ios": {
+    "bundleId": "dev.nextnative.clientonly"
+  },
+  "android": {
+    "applicationId": "dev.nextnative.clientonly"
+  },
+  "bake": "all"
+}

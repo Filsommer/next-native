@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">
+  <style>
+    .a { x: 40px; y: 20px; }
+    .b { x: 10%; y: 25%; }
+    .c { y: -0.5px; x: -0.5px; }
+    .i { x: 220px; y: 120px; }
+  </style>
+  <rect class="a" x="5" y="5" width="50" height="30" fill="green"/>
+  <rect class="b" width="40" height="40" fill="orange"/>
+  <g transform="translate(150 20)"><rect class="c" width="41" height="41" fill="none" stroke="black"/></g>
+  <rect x="200" y="20" width="30" height="30" fill="teal"/>
+  <rect x="10" y="120" width="30" height="30" fill="purple" style="x: 60px"/>
+  <image class="i" width="40" height="40" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Crect width='10' height='10' fill='blue'/%3E%3C/svg%3E"/>
+  <text x="120 140 160" y="180" fill="black" font-size="20">abc</text>
+</svg>

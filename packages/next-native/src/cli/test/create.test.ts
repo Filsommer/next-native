@@ -1,0 +1,75 @@
+// `next-native create`: create-next-app's app plus our dependency and config.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+import { addNextNative, appIdentity, create, createNextAppArgs, nextNativeSpec } from '../create.ts';
+import { NEXT_INSTALL } from '../../compiler/next-version.ts';
+import { pkgDir } from '../project.ts';
+
+const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nn-create-'));
+
+test('create runs the official create-next-app at the newest supported Next, never latest', () => {
+  assert.deepEqual(createNextAppArgs('my-app', 'pnpm', ['--src-dir']),
+    ['--yes', `create-next-app@${NEXT_INSTALL}`, 'my-app', '--yes', '--app', '--use-pnpm', '--src-dir', '--skip-install']);
+  assert.match(NEXT_INSTALL, /^~\d+\.\d+\.\d+$/);
+  assert.ok(!fs.existsSync(path.join(pkgDir, 'template')), 'no copy of an app for us to maintain');
+});
+
+test('create keeps what create-next-app wrote and adds the dependency, the name and the ids', () => {
+  const dir = path.join(tmp(), 'Trip Planner');
+  fs.mkdirSync(dir);
+  const theirs = { name: 'trip-planner', scripts: { dev: 'next dev' }, dependencies: { next: '16.5.3', react: '19.3.1' }, devDependencies: { typescript: '^5' } };
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(theirs));
+  addNextNative(dir, {});
+  const { dependencies, ...rest } = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+  // from this checkout: a declared local dependency, as `link` writes it
+  assert.deepEqual(dependencies, { '@next-native/core': `file:${path.relative(dir, fs.realpathSync(pkgDir))}`, ...theirs.dependencies });
+  assert.deepEqual({ ...rest, dependencies: theirs.dependencies }, theirs);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'next-native.config.json'), 'utf8')),
+    { name: 'Trip Planner', ios: { bundleId: 'com.example.tripplanner' }, android: { applicationId: 'com.example.tripplanner' } });
+});
+
+test('create needs the folder first', async () => {
+  await assert.rejects(create([]), /usage: next-native create <dir>/);
+  await assert.rejects(create(['--src-dir', 'my-app']), /usage: next-native create <dir>/);
+});
+
+test('create protects existing files even when create-next-app would exit successfully without scaffolding', async (t) => {
+  const dir = tmp();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const file of ['package.json', 'next-native.config.json', 'README.md']) {
+    const target = path.join(dir, file);
+    fs.writeFileSync(target, '{}');
+    await assert.rejects(create([dir, '--version', '--no-install']), /not empty/);
+    assert.equal(fs.readFileSync(target, 'utf8'), '{}');
+    fs.unlinkSync(target);
+  }
+});
+
+test('create rejects conflicting manager selections before starting a download', async () => {
+  await assert.rejects(create(['my-app', '--use-yarn', '--use-npm']), /one package manager/);
+});
+
+test('the next-native dependency: the npx -p tarball, else this checkout, else the registry package', () => {
+  const dir = tmp();
+  const tgz = path.join(dir, 'next-native-0.1.0.tgz');
+  fs.writeFileSync(tgz, '');
+  assert.equal(nextNativeSpec(path.join(dir, 'app'), { npm_config_package: tgz }), `file:${tgz}`);
+  assert.equal(nextNativeSpec(path.join(dir, 'app'), { npm_config_package: path.join(dir, 'missing.tgz') }), `file:${path.relative(path.join(dir, 'app'), fs.realpathSync(pkgDir))}`);
+  const installed = path.join(dir, 'node_modules/@next-native/core');
+  fs.mkdirSync(installed, { recursive: true });
+  fs.writeFileSync(path.join(installed, 'package.json'), '{"version":"0.2.1"}');
+  assert.equal(nextNativeSpec(path.join(dir, 'app'), {}, installed), '^0.2.1');
+  // the private preview (`npx -p @next-native/core@npm:@next-native/core-preview@… next-native create`): installed
+  // under its own name, so the app's dependency is an alias of it, not @next-native/core (404 on the registry)
+  fs.writeFileSync(path.join(installed, 'package.json'), '{"name":"@next-native/core-preview","version":"0.1.0-alpha.2"}');
+  assert.equal(nextNativeSpec(path.join(dir, 'app'), {}, installed), 'npm:@next-native/core-preview@^0.1.0-alpha.2');
+});
+
+test('app identity from the folder name', () => {
+  assert.deepEqual(appIdentity('/x/my-app'), { name: 'My App', id: 'com.example.myapp' });
+  assert.deepEqual(appIdentity('/x/2048_game'), { name: '2048 Game', id: 'com.example.game' });
+  assert.deepEqual(appIdentity('/x/___'), { name: 'My App', id: 'com.example.app' });
+});

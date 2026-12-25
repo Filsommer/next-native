@@ -1,0 +1,31 @@
+<!-- Chrome 159.0.8154.112 (chrome-oracle.mjs). Row sizing must use the same stretched width as placement. The first item fits
+     both children at its max-width, but only one per line in the actual column. -->
+<div id="nn_subgrid_wrap" style="display: grid; width: 200px; grid-template-columns: 100px 100px;">
+  <div style="display: grid; grid-row: span 2; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); align-items: start;">
+    <div style="max-width: 180px; flex-direction: row; flex-wrap: wrap; margin-top: 14px;">
+      <div style="width: 70px; height: 20px;"></div>
+      <div style="width: 70px; height: 20px;"></div>
+    </div>
+    <div style="margin-top: 8px; height: 18px;"></div>
+  </div>
+  <div style="display: grid; grid-row: span 2; grid-template-rows: subgrid; grid-template-columns: 100px; align-items: start;">
+    <div style="height: 20px;"></div>
+    <div style="height: 10px;"></div>
+  </div>
+</div>
+
+<!-- Deduct inline margins before clamping. The percentage cap exceeds the
+     available space, whereas the smaller fixed cap already forces wrapping. -->
+<div id="nn_subgrid_wrap_margin" style="display: grid; width: 150px; grid-template-columns: 150px;">
+  <div style="display: grid; grid-row: span 3; grid-template-rows: subgrid; grid-template-columns: 1fr; align-items: start;">
+    <div style="max-width: 120%; margin: 0 10px; flex-direction: row; flex-wrap: wrap;">
+      <div style="width: 70px; height: 20px;"></div>
+      <div style="width: 70px; height: 20px;"></div>
+    </div>
+    <div style="max-width: 100px; flex-direction: row; flex-wrap: wrap;">
+      <div style="width: 70px; height: 20px;"></div>
+      <div style="width: 70px; height: 20px;"></div>
+    </div>
+    <div style="height: 10px;"></div>
+  </div>
+</div>

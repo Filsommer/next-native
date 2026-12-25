@@ -1,0 +1,120 @@
+<!-- flex-grown-input-height-fix: a percentage flex basis in a column whose height comes from its content while it is
+     sized (Flexbox §7.2.3 `content`, §9.2.3 E, §9.8) though heightBasis says afterLayout / definite: a column stretched
+     in an auto row, a flex-1 column of an auto column, a max-h dialog body, a grid item's column (Chrome 157: the item's
+     content, 32; MAIN 22). An absolutely positioned child keeps its height (flex does not apply, §4.1). The skeptic's
+     fixtures (nn_sk_*) plus grid, taller-sibling and three-level cases.
+     The column's own max-height (_column_max_height_*) stays off: LIMITS. -->
+
+<div id="nn_sk_basis_abs_child" style="width: 300px;">
+  <div style="height: 40px;"></div>
+  <div style="position: absolute; top: 0px; left: 0px; width: 50px; flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+    <div style="height: 32px;"></div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_row_stretch" style="width: 300px; flex-direction: row;">
+  <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%;">
+    <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+      <div style="height: 32px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_row_start" style="width: 300px; flex-direction: row; align-items: flex-start;">
+  <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%;">
+    <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+      <div style="height: 32px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_nested_column" style="width: 300px;">
+  <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%;">
+    <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+      <div style="height: 32px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_nested_column_max_height" style="width: 300px; max-height: 300px;">
+  <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; min-height: 0px;">
+    <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+      <div style="height: 32px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_plain_nested_column" style="width: 300px;">
+  <div>
+    <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+      <div style="height: 32px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_column_max_height_10" style="width: 300px; max-height: 10px;">
+  <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+    <div style="height: 32px;"></div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_column_max_height_26" style="width: 300px; max-height: 26px;">
+  <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+    <div style="height: 32px;"></div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_row_item" style="width: 300px; flex-direction: row;">
+  <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+    <div style="height: 32px;"></div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_row_stretch_two" style="width: 300px; flex-direction: row;">
+  <div style="width: 100px;">
+    <div style="flex-grow: 1; flex-basis: 0%; height: 100px;"><div style="height: 20px;"></div></div>
+    <div style="flex-grow: 1; flex-basis: 0%; height: 10px;"><div style="height: 40px;"></div></div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_grid_stretch" style="width: 300px; display: grid; grid-template-columns: 1fr;">
+  <div>
+    <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+      <div style="height: 32px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_grid_start" style="width: 300px; display: grid; grid-template-columns: 1fr;">
+  <div style="align-self: start;">
+    <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+      <div style="height: 32px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_row_stretch_tall" style="width: 300px; flex-direction: row;">
+  <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%;">
+    <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+      <div style="height: 32px;"></div>
+    </div>
+  </div>
+  <div style="width: 50px; height: 50px;"></div>
+</div>
+
+<div id="nn_sk_basis_nested_three" style="width: 300px;">
+  <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%;">
+    <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%;">
+      <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; height: 22px;">
+        <div style="height: 32px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="nn_sk_basis_definite_two" style="width: 300px; height: 100px;">
+  <div style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%;">
+    <div style="flex-grow: 1; flex-basis: 0%; height: 22px;"><div style="height: 32px;"></div></div>
+    <div style="flex-grow: 1; flex-basis: 0%; height: 10px;"><div style="height: 20px;"></div></div>
+  </div>
+</div>

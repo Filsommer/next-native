@@ -1,0 +1,6 @@
+{
+  "name": "next-native-go-shell",
+  "private": true,
+  "type": "module",
+  "description": "Next Native Go's shell: the debug build of no app, started on Go's home. Build it with build.ts."
+}

@@ -1,0 +1,43 @@
+# Yoga's fixtures (gentest, laid out by Chrome) through both runtimes: every fixture whose runtime boxes differ from
+# Chrome's by more than 1 px (compare.py's lines; "swift " / "kotlin ": only that twin, a fixture of twin.txt). run.sh
+# fails on a new, changed or vanished line: fix the runtime, or run.sh --update and say why in the commit.
+# Causes:
+#  contentMin (NNYoga.apply: the column automatic minimum, an open question): flex_shrink_to_zero,
+#    flex_basis_flex_shrink_column, flex_grow_within_constrained_max_column, align_content_flex_start_with_flex,
+#    align_content_stretch_column, wrapped_column_max_height_flex
+#  a percentage flex basis in a column (flex-grown-input-height-fix; LIMITS): the column's own max-height does not shrink
+#    the item to min(content, height) (nn_sk_basis_column_max_height_10 / _26); two 0%-basis items of a flexed column in a
+#    definite column split by their heights (nn_sk_basis_definite_two: contentMin, SPEC's open part)
+#  Yoga's own (fail in YogaUpstream too): min_height, min_width, percentage_flex_basis_cross_min_height,
+#    row_gap_percent_wrapping_with_min_width (justify_content_overflow_row_reverse_space_around / _space_evenly: = Chrome
+#    since the vendored justifyMainAxis resolves their overflow fallback to the writing mode's start, contrarian track 5)
+#  % row-gap on an auto height: row_gap_percent_determines_parent_height
+#  NNIntrinsic.autoMinWidth's percentage branch: percent_of_min_main_multiple (twin.txt for the relayout)
+#  page artifact (the fixture's static root in flow): static_position_static_root
+#  next-native's own fixtures (fixtures/, root_scroll = the root's scroll extent): an rtl row-reverse scroller counts
+#    its overflow past the left edge (NNBox contentLeft: any rtl scroller), Chrome's scroll origin is the flex main start
+#    (the left there): nn_safe_justify_center_row_reverse_rtl_overflow (not a safe-alignment difference; tw-safe-alignment)
+again align_content_flex_start_with_flex: root_child0 height chrome 40 runtime 37; root_child1 top chrome 40 runtime 37; root_child1 height chrome 40 runtime 47; root_child2 top chrome 80 runtime 84; root_child3 top chrome 80 runtime 84; root_child3 height chrome 40 runtime 36
+again align_content_stretch_column: root_child1 height chrome 0 runtime 50; root_child2 top chrome 50 runtime 100; root_child3 left chrome 0 runtime 50; root_child3 top chrome 100 runtime 0; root_child4 top chrome 0 runtime 50
+again flex_basis_flex_shrink_column: root_child0 height chrome 50 runtime 100; root_child1 top chrome 50 runtime 100
+again flex_grow_within_constrained_max_column: root_child0 height chrome 50 runtime 100; root_child1 top chrome 50 runtime 100
+again flex_shrink_to_zero: root_child1 height chrome 0 runtime 50; root_child2 top chrome 50 runtime 100
+again nn_safe_justify_center_row_reverse_rtl_overflow: root_scroll width chrome 300 runtime 400
+again nn_sk_basis_column_max_height_10: root_child0 height chrome 22 runtime 32
+again nn_sk_basis_column_max_height_26: root_child0 height chrome 26 runtime 32
+again nn_sk_basis_definite_two: root_child0_child0 height chrome 50 runtime 56; root_child0_child1 top chrome 50 runtime 56; root_child0_child1 height chrome 50 runtime 44
+again row_gap_percent_wrapping_with_min_width: root width chrome 300 runtime 700; root height chrome 300 runtime 200; root_child1 left chrome 130 runtime 170; root_child2 left chrome 0 runtime 340; root_child2 top chrome 100 runtime 0; root_child3 left chrome 130 runtime 510; root_child3 top chrome 100 runtime 0; root_child4 top chrome 200 runtime 100
+again static_position_static_root: root_child0 width chrome 50 runtime 410; root_child0 height chrome 150 runtime 15000
+again wrapped_column_max_height_flex: root_child0 left chrome 300 runtime 250; root_child0 height chrome 180 runtime 200; root_child1 left chrome 250 runtime 200; root_child1 top chrome 200 runtime 220; root_child1 height chrome 180 runtime 260; root_child2 left chrome 300 runtime 420; root_child2 top chrome 400 runtime 200
+settled align_content_flex_start_with_flex: root_child0 height chrome 40 runtime 37; root_child1 top chrome 40 runtime 37; root_child1 height chrome 40 runtime 47; root_child2 top chrome 80 runtime 84; root_child3 top chrome 80 runtime 84; root_child3 height chrome 40 runtime 36
+settled align_content_stretch_column: root_child1 height chrome 0 runtime 50; root_child2 top chrome 50 runtime 100; root_child3 left chrome 0 runtime 50; root_child3 top chrome 100 runtime 0; root_child4 top chrome 0 runtime 50
+settled flex_basis_flex_shrink_column: root_child0 height chrome 50 runtime 100; root_child1 top chrome 50 runtime 100
+settled flex_grow_within_constrained_max_column: root_child0 height chrome 50 runtime 100; root_child1 top chrome 50 runtime 100
+settled flex_shrink_to_zero: root_child1 height chrome 0 runtime 50; root_child2 top chrome 50 runtime 100
+settled nn_safe_justify_center_row_reverse_rtl_overflow: root_scroll width chrome 300 runtime 400
+settled nn_sk_basis_column_max_height_10: root_child0 height chrome 22 runtime 32
+settled nn_sk_basis_column_max_height_26: root_child0 height chrome 26 runtime 32
+settled nn_sk_basis_definite_two: root_child0_child0 height chrome 50 runtime 56; root_child0_child1 top chrome 50 runtime 56; root_child0_child1 height chrome 50 runtime 44
+settled row_gap_percent_wrapping_with_min_width: root width chrome 300 runtime 700; root height chrome 300 runtime 200; root_child1 left chrome 130 runtime 170; root_child2 left chrome 0 runtime 340; root_child2 top chrome 100 runtime 0; root_child3 left chrome 130 runtime 510; root_child3 top chrome 100 runtime 0; root_child4 top chrome 200 runtime 100
+settled static_position_static_root: root_child0 width chrome 50 runtime 410; root_child0 height chrome 150 runtime 15000
+settled wrapped_column_max_height_flex: root_child0 left chrome 300 runtime 250; root_child0 height chrome 180 runtime 200; root_child1 left chrome 250 runtime 200; root_child1 top chrome 200 runtime 220; root_child1 height chrome 180 runtime 260; root_child2 left chrome 300 runtime 420; root_child2 top chrome 400 runtime 200

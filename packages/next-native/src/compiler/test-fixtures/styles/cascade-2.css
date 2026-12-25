@@ -1,0 +1,84 @@
+/* wpt-cascade-2: CSS nesting with relations, cascade layers and revert-layer, custom properties at computed-value time,
+   attribute flags and :has() lists. Expectations: headless Chrome,
+   walked by ios/Tests/Style (HTMLBatch.swift cascadeChecks) and android/tests/kotlin (CssNextTests.kt). */
+
+/* ---- CSS Nesting 1 (base-ui-docs G11: components/Link.css, Code.css) ---- */
+.Link { text-decoration: underline; .LinkArrowLine { opacity: 0; } }
+.Code { color: rgb(0, 0, 255); p &[data-inline] { letter-spacing: 2px; } }
+.card {
+  color: rgb(1, 1, 1);
+  &.active { color: rgb(2, 2, 2); }
+  > .title { color: rgb(3, 3, 3); }
+  .dark & { color: rgb(4, 4, 4); }
+  @media (min-width: 600px) { padding-top: 7px; }
+  & + .card { margin-top: 5px; }
+  &:not(.active) .body { padding-left: 6px; }
+}
+.list, .grid { .item { padding-left: 3px; } }
+.outer .inner {
+  .leaf { color: rgb(5, 5, 5); }
+  .wrap & { color: rgb(6, 6, 6); }
+}
+.deep { .mid { .tip { color: rgb(7, 7, 7); } } }
+.nd { color: rgb(8, 8, 8); @media (min-width: 600px) { color: rgb(9, 9, 9); } padding-top: 1px; }
+
+/* ---- Cascade layers (CSS Cascade 5 §6.4) ---- */
+@layer base, components, utilities;
+@layer utilities { .lu { color: rgb(10, 10, 10); } }
+@layer components { .lu { color: rgb(11, 11, 11); padding-top: 1px; } .lc { padding-top: 2px !important; } }
+.lu { padding-top: 3px; }
+@layer utilities { .lc { padding-top: 4px !important; } }
+.li { padding-top: 5px !important; }
+@layer base { .li { padding-top: 6px !important; } }
+@layer base { .rv { color: rgb(20, 20, 20); } .rv2 { color: rgb(22, 22, 22); } }
+@layer components { .rv { color: rgb(21, 21, 21); } .rv2 { color: revert-layer; } }
+.rv { color: revert-layer; }
+@layer x { @layer y { .nl { color: rgb(30, 30, 30); } } .nl { color: rgb(31, 31, 31); } }
+@layer a.b { .nd2 { color: rgb(32, 32, 32); } }
+@layer a { .nd2 { color: rgb(33, 33, 33); } }
+@layer components { .nest-l { color: rgb(34, 34, 34); .kid { color: rgb(35, 35, 35); } } }
+.nest-l .kid { padding-top: 8px; }
+
+/* ---- Custom properties at computed-value time (CSS Variables 1) ---- */
+.vb { --a: rgb(0, 128, 0); --b: rgb(0, 100, 0); color: rgb(220, 20, 60); }
+.vk { color: rgb(255, 165, 0); --a: inherit; color: var(--a); }
+.vk2 { --x: var(--b); --b: inherit; color: var(--x); }
+.vu { --u: unset; color: var(--u, rgb(0, 128, 0)); }
+.vi { --a: initial; color: var(--a, rgb(0, 0, 128)); }
+.vc { --c: var(--c, red); color: var(--c, rgb(0, 128, 0)); }
+.vc2 { --p: var(--q, red); --q: var(--p, red); color: var(--p, rgb(0, 128, 1)); }
+.vbad { color: rgb(255, 0, 0); --d: 10px; color: var(--d); }
+.vbad2 { padding-top: 9px; --e: red; padding-top: var(--e); }
+/* revert / revert-layer as a custom property's value (wpt-cascade-2 fix): revert rolls back to the user agent, which
+   sets no custom property (inherits); revert-layer to the earlier layers' declarations (else inherits) */
+.vrp { --vr: rgb(0, 0, 200); --rc: rgb(0, 0, 201); }
+.vr { --vr: revert; color: var(--vr, rgb(255, 0, 1)); }
+.vrl { --vr: revert-layer; color: var(--vr, rgb(255, 0, 2)); }
+@layer l1 { .rl { --rc: rgb(0, 128, 2); } .rl3 { --rc: rgb(0, 128, 3); } }
+@layer l2 { .rl { --rc: revert-layer; } .rl3 { --rc: revert-layer; } .rl4 { --rc: revert-layer; } }
+@layer l3 { .rl3 { --rc: revert-layer; } }
+.rl, .rl3, .rl4, .rlk { color: var(--rc, rgb(255, 0, 3)); }
+.rl.rlv { --rc: revert; }
+/* the same keywords on a :root var no other rule sets: the parent's value is :root's (resolved at build time); initial
+   is the guaranteed-invalid value, which its descendants inherit */
+:root { --vg: rgb(0, 0, 202); }
+.vgk { --vg: inherit; color: var(--vg, rgb(255, 0, 4)); }
+.vgu { --vg: unset; color: var(--vg, rgb(255, 0, 5)); }
+.vgr { --vg: revert; color: var(--vg, rgb(255, 0, 6)); }
+.vgl { --vg: revert-layer; color: var(--vg, rgb(255, 0, 7)); }
+.vgi { --vg: initial; color: var(--vg, rgb(0, 128, 4)); }
+.vgc { color: var(--vg, rgb(255, 0, 8)); }
+/* one rule sets the var: resolved at build time */
+:root { --vh: rgb(0, 0, 203); --vj: rgb(0, 0, 204); }
+.vhk { --vh: inherit; color: var(--vh, rgb(255, 0, 9)); }
+.vjr { --vj: revert; color: var(--vj, rgb(255, 0, 10)); }
+
+/* ---- Selectors ---- */
+[data-k="AbC" i] { color: rgb(40, 40, 40); }
+.ci:not([data-m^="x" i]) { color: rgb(41, 41, 41); }
+.np:not(:has(:is(.a, .b))) { color: rgb(42, 42, 42); }
+.hp:has(:is(.a, .b)) { color: rgb(43, 43, 43); }
+.ns-c { color: rgb(1, 2, 3); }
+.ns:not(:disabled) { color: rgb(45, 45, 45); }
+.dr:dir(rtl) { color: rgb(46, 46, 46); }
+.dl:dir(ltr) { padding-top: 3px; }

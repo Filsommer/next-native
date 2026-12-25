@@ -1,0 +1,21 @@
+{
+ "name": "docs.tree",
+ "request": "GET /docs/routing/dynamic-segments?tab=params&_rsc=oz-_Q2BhlE850NaL",
+ "headers": {
+  "rsc": "1",
+  "next-router-prefetch": "1",
+  "next-router-segment-prefetch": "/_tree",
+  "next-url": "/blog"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "x-nextjs-postponed": "2",
+  "x-nextjs-prerender": "1",
+  "x-nextjs-cache": "HIT"
+ },
+ "bytes": 528,
+ "ms": 3,
+ "marker": null
+}

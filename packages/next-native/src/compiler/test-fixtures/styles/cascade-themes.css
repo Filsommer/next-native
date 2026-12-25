@@ -1,0 +1,37 @@
+/* corpus-cascade-themes: selectors filed under an ancestor's class, several relations, theme presets and root vars
+   only the runtime knows (ios/Tests/Style/HTMLBatch.swift cascadeChecks, android/tests/kotlin/CssNextTests.kt). */
+:root { --primary: #000000; --font-sans: ui-sans-serif, system-ui, sans-serif; --d: var(--fc); --gap: 4px }
+:root[data-theme-preset=tangerine] { --primary: #ff6600; --ring: var(--primary) }
+.dark:root[data-theme-preset=tangerine] { --primary: #ffaa00 }
+@media (min-width: 600px) { :root { --gap: 12px } }
+.dark { --primary: #eeeeee }
+html { font-family: var(--d, Georgia) }
+.v_variable { --font-sans: "Courier New" }
+.fc_variable { --fc: "Courier New" }
+.font-sans { font-family: var(--font-sans) }
+.ff { font-family: var(--d, Arial) }
+.bg-primary { background-color: var(--primary) }
+.ring { color: var(--ring, #123456) }
+.gap { padding-top: var(--gap) }
+.theme-blue .theme-container { --primary: #0000ff }
+:is(.\*\*\:data-\[slot\=sep\]\:h-4 *)[data-slot=sep] { height: 16px }
+:is(.\*\*\:text-sm *) { font-size: 14px }
+.katex * { color: #ff0000 }
+.a ~ .b * { color: #00ff00 }
+.y:is(.group *):is(.marked *) { color: #0000ff }
+[data-slot=tip] .x:is(.marked *) { color: #ff00ff }
+.h:has(> a, > button) { color: #00ffff }
+.n:not(:has(> a, > button)) { color: #808080 }
+button { font-family: inherit }
+.c0-root { --c0-default: var(--c0-font); font-family: var(--c0-default, Verdana) }
+.c0-vars { --c0-font: "Courier New" }
+:root { --radius: 10px; --radius-sm: calc(var(--radius) - 4px) }
+:root[data-theme-preset=tangerine] { --radius: 14px }
+.theme-big { --radius: 20px; --avatar: calc(var(--radius) * 2) }
+.r-sm { border-top-left-radius: var(--radius-sm) }
+.r { border-top-left-radius: var(--radius) }
+.r-avatar { border-top-left-radius: var(--avatar, 1px) }
+:root { --deco: #ff0000 }
+.deco-blue { --deco: #0000ff }
+.fs { font: italic 14px/21px var(--font-sans) }
+.td { text-decoration: underline dotted var(--deco) }

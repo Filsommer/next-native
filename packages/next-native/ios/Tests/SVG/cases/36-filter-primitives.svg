@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160">
+<defs>
+<!-- feTurbulence (fractalNoise, stitched) as alpha, feMorphology (dilate/erode), feConvolveMatrix (edge detect),
+     feDisplacementMap by a flood, feTile, feDiffuseLighting / feSpecularLighting with distant / point / spot lights -->
+<filter id="turb" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 .1  0 0 0 0 .3  0 0 0 0 .7  1 0 0 0 0"/></filter>
+<filter id="dil" x="-30%" y="-30%" width="160%" height="160%"><feMorphology operator="dilate" radius="4"/></filter>
+<filter id="ero"><feMorphology operator="erode" radius="3 1"/></filter>
+<filter id="conv" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="-1 -1 -1 -1 8 -1 -1 -1 -1" preserveAlpha="true"/></filter>
+<filter id="disp" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feFlood flood-color="rgb(100%, 50%, 0%)" result="m"/><feDisplacementMap in="SourceGraphic" in2="m" scale="20" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="tile" x="0" y="0" width="1" height="1"><feFlood x="0" y="0" width="10" height="10" flood-color="#f97316" result="a"/><feOffset dx="0" result="a2" in="a"/><feTile in="a2"/></filter>
+<filter id="diff" color-interpolation-filters="sRGB"><feDiffuseLighting surfaceScale="4" diffuseConstant="1" lighting-color="#fde68a"><feDistantLight azimuth="45" elevation="40"/></feDiffuseLighting></filter>
+<filter id="spec" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/><feSpecularLighting in="b" surfaceScale="5" specularConstant="1.2" specularExponent="15" lighting-color="#fff"><fePointLight x="160" y="100" z="60"/></feSpecularLighting><feComposite in2="SourceAlpha" operator="in"/></filter>
+<filter id="spot" color-interpolation-filters="sRGB"><feDiffuseLighting surfaceScale="1" lighting-color="#38bdf8"><feSpotLight x="210" y="90" z="50" pointsAtX="210" pointsAtY="130" pointsAtZ="0" specularExponent="2" limitingConeAngle="40"/></feDiffuseLighting></filter>
+</defs>
+<rect x="5" y="5" width="70" height="45" filter="url(#turb)"/>
+<rect x="95" y="15" width="30" height="25" fill="#16a34a" filter="url(#dil)"/>
+<rect x="160" y="5" width="70" height="45" fill="#7c3aed" filter="url(#ero)"/>
+<g filter="url(#conv)"><rect x="5" y="60" width="40" height="40" fill="#0ea5e9"/><circle cx="60" cy="80" r="15" fill="#e11d48"/></g>
+<rect x="90" y="60" width="40" height="40" fill="#22c55e" filter="url(#disp)"/>
+<rect x="140" y="60" width="90" height="35" filter="url(#tile)"/>
+<rect x="5" y="110" width="70" height="45" fill="#000" filter="url(#diff)"/>
+<circle cx="130" cy="130" r="25" fill="#4f46e5" filter="url(#spec)"/>
+<rect x="170" y="105" width="65" height="50" filter="url(#spot)"/>
+</svg>

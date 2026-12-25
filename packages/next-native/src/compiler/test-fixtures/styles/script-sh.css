@@ -1,0 +1,30 @@
+/* skeptic: a shorthand reading a global var beside a longhand of it in the same rule, both orders */
+:root { --bw: 2px; --c: #171717; --sp: 4px; }
+.b1 { border: var(--bw) solid #ff0000; border-top-width: 5px; }
+.b2 { border-top-width: 5px; border: var(--bw) solid #ff0000; }
+.b3 { border-style: solid; border-color: var(--c); border-top-color: #0000ff; }
+.b4 { border-style: solid; border-top-color: #0000ff; border-color: var(--c); }
+.b5 { border: 1px solid var(--c); border-bottom-width: 0; }
+.b6 { border: 1px solid var(--c); border-top-color: #0000ff; }
+.b7 { border-top-color: #0000ff; border: 1px solid var(--c); }
+.p1 { padding: var(--sp); padding-left: 7px; }
+.p2 { padding-left: 7px; padding: var(--sp); }
+.p3 { padding: var(--sp); padding-inline: 7px; }
+.p4 { padding: 9px; padding-left: var(--sp); }
+.p5 { padding-left: var(--sp); padding: 9px; }
+.m1 { margin-top: 1px; margin: var(--sp) 0; }
+.m2 { margin: var(--sp) 0; margin-top: 1px; }
+.bg1 { background: var(--c); background-color: #0000ff; }
+.bg2 { background-color: #0000ff; background: var(--c); }
+.r1 { border-radius: var(--sp); border-top-left-radius: 9px; }
+.r2 { border-top-left-radius: 9px; border-radius: var(--sp); }
+.g1 { display: flex; gap: var(--sp); row-gap: 9px; }
+.g2 { display: flex; row-gap: 9px; gap: var(--sp); }
+.i1 { position: absolute; inset: var(--sp); top: 9px; }
+.i2 { position: absolute; top: 9px; inset: var(--sp); }
+.o1 { outline: var(--bw) solid #ff0000; outline-width: 9px; }
+.o2 { outline-width: 9px; outline: var(--bw) solid #ff0000; }
+.f1 { display: flex; flex: 1 1 var(--sp); flex-basis: 9px; }
+.f2 { display: flex; flex-basis: 9px; flex: 1 1 var(--sp); }
+.bx { margin-inline: var(--sp); margin-left: 9px; }
+.by { margin-left: 9px; margin-inline: var(--sp); }

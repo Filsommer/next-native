@@ -1,0 +1,22 @@
+{
+ "name": "blog-first-steps.runtime-shell",
+ "request": "GET /blog/first-steps?_rsc=K7GUzN9pYjIowCS2",
+ "headers": {
+  "rsc": "1",
+  "next-router-prefetch": "3",
+  "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+  "next-url": "/blog"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "s-maxage=3600, stale-while-revalidate=82800",
+  "x-nextjs-prerender": "1, 1",
+  "x-nextjs-stale-time": "300",
+  "x-nextjs-cache": "HIT"
+ },
+ "bytes": 7297,
+ "ms": 4,
+ "marker": "#"
+}

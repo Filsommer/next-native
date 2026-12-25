@@ -1,0 +1,270 @@
+
+SOURCE
+  JSX  [app/table/static/page.tsx:37:17](app/table/static/page.tsx:37:17)
+  StaticTables  server
+     defined  [app/table/static/page.tsx:34:23](app/table/static/page.tsx:34:23)
+
+ELEMENT
+  <td class="p-2 align-middle">
+  server component (Flight payload)
+
+STYLES
+
+  [hidden]:where(:not([hidden="until-found"]))  1b2miyhe-aim2._.css:737:3
+    inactive: selector does not match
+    display: none;
+
+  .align-middle  1b2miyhe-aim2._.css:3085:3
+    vertical-align: middle;
+
+  .p-2  1b2miyhe-aim2._.css:2817:3
+    padding: 8px;
+
+  @supports (color: color-mix(in lab, red, red))
+  [data-slot]  1b2miyhe-aim2._.css:747:5
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    border-color: rgb(255 255 255 / 0.102);
+    outline-color: rgb(115 115 115 / 0.502);
+
+  @supports (color: color-mix(in lab, red, red))
+  [data-slot]  1b2miyhe-aim2._.css:747:5
+    inactive: selector does not match
+    border-color: #e5e5e5;
+    outline-color: rgb(161 161 161 / 0.502);
+
+  ::file-selector-button  1b2miyhe-aim2._.css:725:3
+    inactive: control-thumb: ::after
+    appearance: button;
+
+  ::-webkit-calendar-picker-indicator  1b2miyhe-aim2._.css:713:3
+    inactive: control-thumb: ::after
+    line-height: 1;
+
+  ::file-selector-button  1b2miyhe-aim2._.css:636:3
+    inactive: control-thumb: ::after
+    border-radius: 0;
+    background-color: rgb(0 0 0 / 0);
+    color: inherit;
+    font-family: inherit;
+    font-feature-settings: inherit;
+    font-size: inherit;
+    font-size-adjust: inherit;
+    font-stretch: inherit;
+    font-style: inherit;
+    font-variation-settings: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    margin-right: 4px;
+    opacity: 1;
+
+  ::file-selector-button  1b2miyhe-aim2._.css:504:3
+    inactive: control-thumb: ::after
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  ::backdrop  1b2miyhe-aim2._.css:497:3
+    inactive: backdrop: ::after
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  :before  1b2miyhe-aim2._.css:497:3
+    inactive: before: ::before
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  :after  1b2miyhe-aim2._.css:497:3
+    inactive: after: ::after
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  *  1b2miyhe-aim2._.css:497:3
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    ~~padding: 0;~~
+    box-sizing: border-box;
+
+  [popover]:not(:popover-open):not(dialog[open])  ua.css:72:1  user agent
+    inactive: selector does not match
+    display: none;
+
+  :popover-open::backdrop  ua.css:74:1  user agent
+    inactive: backdrop: ::after
+    background-color: rgb(0 0 0 / 0);
+    pointer-events: none;
+
+  [popover]  ua.css:71:1  user agent
+    inactive: selector does not match
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 3px;
+    margin: auto;
+    padding: 0.25em;
+    overflow: auto;
+    background-color: light-dark(#ffffff, #121212);
+    bottom: 0;
+    color: light-dark(#000000, #ffffff);
+    height: fit-content;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: fit-content;
+
+  [dir=auto i]  ua.css:22:1  user agent
+    inactive: selector does not match
+    unicode-bidi: isolate;
+
+  [dir=rtl i]  ua.css:22:1  user agent
+    inactive: selector does not match
+    unicode-bidi: isolate;
+
+  [dir=ltr i]  ua.css:22:1  user agent
+    inactive: selector does not match
+    unicode-bidi: isolate;
+
+  ::backdrop  ua.css:69:1  user agent
+    inactive: backdrop: ::after
+    bottom: 0;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+
+  td  ua.css:62:1  user agent
+    ~~padding: 1px;~~
+    display: table-cell;
+    ~~vertical-align: inherit;~~
+
+  Inherited from <table.w-full.caption-bottom.text-sm>
+
+  .text-sm  1b2miyhe-aim2._.css:3142:3
+    font-size: 14px;
+    line-height: 1.429;
+
+  .caption-bottom  1b2miyhe-aim2._.css:1587:3
+    caption-side: bottom;
+
+  table  1b2miyhe-aim2._.css:574:3
+    border-collapse: collapse;
+    text-indent: 0;
+    text-indent-lines: normal;
+
+  table  ua.css:55:1  user agent
+    ~~border-collapse: separate;~~
+    border-spacing (x): 2px;
+    border-spacing (y): 2px;
+
+  Inherited from <div.flex.flex-col.gap-8>
+
+  .text-zinc-950  1b2miyhe-aim2._.css:3455:3
+    color: #09090b;
+
+  .font-sans  1b2miyhe-aim2._.css:3113:3
+    font-family: Geist;
+
+  Inherited from <body.min-h-full.flex.flex-col>
+
+  body  1b2miyhe-aim2._.css:7149:1
+    color: #171717;
+
+  body  1b2miyhe-aim2._.css:7149:1
+    font-family: Arial,Helvetica;
+
+  Inherited from <html.geist_a71539c9-module__T19VSG__variable.geist_mono_8d43a2aa-module__8Li5zG__variable.h-full>
+
+  .geist_mono_8d43a2aa-module__8Li5zG__variable  1b2miyhe-aim2._.css:134:1
+    --font-geist-mono: "Geist Mono", "Geist Mono Fallback";
+
+  .geist_a71539c9-module__T19VSG__variable  1b2miyhe-aim2._.css:61:1
+    --font-geist-sans: "Geist", "Geist Fallback";
+
+  html  1b2miyhe-aim2._.css:511:3
+    font-family: var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+    font-feature-settings: var(--default-font-feature-settings,normal);
+    font-variation-settings: var(--default-font-variation-settings,normal);
+    line-height: 1.5;
+    tab-size: 4;
+
+  html  ua.css:12:1  user agent
+    color: light-dark(#000000, #ffffff);
+    ~~font-family: standard;
+    line-height: normal;~~
+
+BOX MODEL
+  margin   0 0 0 0
+  border   0.5 0 0.5 0
+  padding  8.3 8 8 8
+  content  114.3 × 20.3 at (113.3, 197.8)
+
+NATIVE
+  box: text
+
+COMPUTED
+  display: table-cell
+  box-sizing: border-box
+  padding-top: 8px
+  padding-right: 8px
+  padding-bottom: 8px
+  padding-left: 8px
+  border-top-width: 0
+  border-right-width: 0
+  border-bottom-width: 0
+  border-left-width: 0
+  border-top-style: solid
+  border-right-style: solid
+  border-bottom-style: solid
+  border-left-style: solid
+  border-top-color: #09090b
+  border-right-color: #09090b
+  border-bottom-color: #09090b
+  border-left-color: #09090b
+  outline-color: #09090b
+  color: #09090b
+  font-family: Geist
+  font-size: 14px
+  line-height: 1.429
+  text-decoration-color: #09090b
+  border-collapse: collapse
+  border-spacing (x): 2px
+  border-spacing (y): 2px
+  vertical-align: middle
+  caption-side: bottom
+  tab-size: 4
+  content-language: en

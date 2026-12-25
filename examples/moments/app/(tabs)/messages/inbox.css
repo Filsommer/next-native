@@ -1,0 +1,266 @@
+.dm-inbox,
+.dm-chat {
+  height: calc(100dvh - env(safe-area-inset-top) - 76px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  color: #f5f5f5;
+}
+.dm-inbox h1 {
+  font-size: 24px;
+  letter-spacing: -0.6px;
+}
+.dm-inbox h2,
+.dm-chat h2 {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+}
+.dm-heading,
+.dm-subhead {
+  justify-content: space-between;
+  padding: 0 16px;
+}
+.dm-heading {
+  height: 62px;
+  padding-right: 10px;
+}
+.dm-subhead {
+  height: 48px;
+}
+.dm-subhead button {
+  color: #a6aeb9;
+  font-size: 14px;
+  font-weight: 600;
+  height: 42px;
+}
+.dm-subhead button[aria-pressed="true"] {
+  color: #8caaff;
+}
+.dm-search {
+  gap: 9px;
+  height: 40px;
+  border-radius: 22px;
+  padding-left: 15px;
+  margin: 0 16px 10px;
+  background: #232831;
+  color: #a6aeb9;
+}
+.dm-search input,
+.dm-compose textarea {
+  flex: 1;
+  min-width: 0;
+  color: #f5f5f5;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  border: 0;
+  outline: none;
+  padding: 0;
+}
+.dm-search input {
+  height: 40px;
+}
+.dm-search input::placeholder,
+.dm-compose textarea::placeholder {
+  color: #a6aeb9;
+}
+.dm-search:focus-within,
+.dm-compose:focus-within {
+  outline: 1px solid #53617b;
+}
+.dm-notes {
+  display: flex;
+  padding: 0 12px;
+  gap: 5px;
+  overflow-x: auto;
+}
+.dm-note {
+  flex: none;
+  width: 96px;
+  height: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 37px;
+  gap: 6px;
+  position: relative;
+  font-size: 13px;
+  color: #b6bcc5;
+}
+.dm-thought {
+  position: absolute;
+  top: 10px;
+  z-index: 1;
+  padding: 9px 10px;
+  font-size: 12px;
+  line-height: 15px;
+  border-radius: 15px;
+  background: #2b3038;
+  color: #f5f5f5;
+  white-space: nowrap;
+}
+.dm-thought::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  position: absolute;
+  bottom: -5px;
+  left: 16px;
+  border-radius: 50%;
+  background: #2b3038;
+}
+.dm-person {
+  text-align: left;
+  width: 100%;
+  gap: 13px;
+  padding: 9px 16px;
+}
+.dm-person:active {
+  background: #20252c;
+}
+.dm-info {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+}
+.dm-preview {
+  gap: 5px;
+  color: #a6aeb9;
+  margin-top: 4px;
+  font-size: 14px;
+}
+.dm-ellipsis {
+  max-width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-time {
+  flex: none;
+  color: #a6aeb9;
+  font-weight: 400;
+}
+.dm-new .dm-info,
+.dm-new .dm-preview {
+  font-weight: 600;
+  color: #f5f5f5;
+}
+.dm-dot {
+  background: #439bff;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.dm-draft {
+  color: #ff8394;
+}
+.dm-empty {
+  text-align: center;
+  padding: 48px 16px;
+  color: #a6aeb9;
+}
+
+.dm-chat {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dm-chat-header {
+  flex: none;
+  gap: 10px;
+  height: 64px;
+  padding-left: 5px;
+  border-bottom: 1px solid #272b32;
+}
+.dm-meta {
+  color: #a6aeb9;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.dm-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 0 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dm-scroll > * {
+  flex: none;
+}
+.dm-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 30px 0;
+}
+.dm-intro h2 {
+  margin-top: 12px;
+}
+.dm-intro p {
+  margin-top: 22px;
+}
+.dm-incoming {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.dm-bubble {
+  background: #272d35;
+  padding: 10px 15px;
+  border-radius: 22px;
+  max-width: 78%;
+  font-size: 15px;
+  line-height: 21px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dm-mine {
+  align-self: flex-end;
+  background: #5854e8;
+  color: white;
+}
+.dm-photo {
+  align-self: flex-end;
+  border-radius: 18px;
+  width: 178px;
+  height: 218px;
+  object-fit: cover;
+}
+.dm-compose {
+  flex: none;
+  padding: 4px 5px 4px 17px;
+  gap: 6px;
+  margin: 6px 12px;
+  border-radius: 25px;
+  background: #232831;
+}
+.dm-compose textarea {
+  resize: none;
+  field-sizing: content;
+  min-height: 24px;
+  line-height: 22px;
+  max-height: 110px;
+}
+.dm-compose .dm-send {
+  background: #5655ec;
+  border-radius: 50%;
+  color: white;
+}
+@media (min-width: 900px) {
+  .dm-inbox,
+  .dm-chat {
+    height: 100dvh;
+  }
+  .dm-heading {
+    height: 78px;
+  }
+  .dm-compose {
+    margin: 12px 16px 20px;
+  }
+  .dm-person:hover {
+    background: #191f27;
+  }
+}

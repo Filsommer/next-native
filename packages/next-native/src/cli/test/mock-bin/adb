@@ -1,0 +1,47 @@
+#!/bin/bash
+# Mock adb for: a Redmi that is connected, unlocked, 120 Hz. State in $MOCK_STATE.
+# MOCK_REDMI_ABSENT=1: not connected; MOCK_REDMI_LOCKED=1: lock screen up.
+S=${MOCK_STATE:?}; mkdir -p "$S"; echo "adb $*" >> "$S/calls.log"
+[ "$1" = -s ] && shift 2
+[ "${MOCK_REDMI_ABSENT:-0}" = 1 ] && { echo "error: device not found" >&2; exit 1; }
+pkgs() { cat "$S/android-pkgs" 2>/dev/null; }
+case "$1" in
+  get-state) echo device ;;
+  install) pkg=dev.nextnative.kit.$(basename "${@: -1}" .apk | tr 'A-Z' 'a-z' | sed 's/^kit//; s/-arm64-v8a//'); echo "$pkg" >> "$S/android-pkgs"; echo Success ;;
+  uninstall) grep -qx "$2" "$S/android-pkgs" 2>/dev/null || { echo "Failure [DELETE_FAILED_INTERNAL_ERROR]"; exit 1; }
+             grep -vx "$2" "$S/android-pkgs" > "$S/p.tmp"; mv "$S/p.tmp" "$S/android-pkgs"; echo Success ;;
+  shell) shift; case "$*" in
+    "dumpsys deviceidle") echo "  mScreenOn=true mScreenLocked=$([ "${MOCK_REDMI_LOCKED:-0}" = 1 ] && echo true || echo false)" ;;
+    "dumpsys power") echo "  mWakefulness=Awake" ;;
+    "dumpsys window") echo "  mDreamingLockscreen=false" ;;
+    "getprop ro.product.model") echo "23049PCD8G" ;;
+    "getprop ro.build.version.release") echo "15" ;;
+    "cmd package resolve-activity --brief "*) p=${*: -1}; pkgs | grep -qx "$p" && printf 'priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=true\n%s/dev.nextnative.MainActivity\n' "$p" || echo "No activity found" ;;
+    "am force-stop "*) ;;
+    "am start -W -n "*) printf 'Starting: Intent { cmp=%s }\nStatus: ok\nLaunchState: COLD\nTotalTime: %s\nWaitTime: %s\nComplete\n' "$5" $((400 + RANDOM % 50)) 460 ;;
+    "dumpsys display") echo "  mActiveRenderFrameRate=120.0" ; echo "    renderFrameRate 120.0" ;;
+    "dumpsys gfxinfo "*" reset") : > "$S/gfx-reset" ;;
+    "dumpsys gfxinfo "*) cat <<'G'
+Applications Graphics Acceleration Info:
+** Graphics info for pid 12345 [dev.nextnative.kit.shop] **
+Stats since: 123456789ns
+Total frames rendered: 1800
+Janky frames: 27 (1.50%)
+Janky frames (legacy): 40 (2.22%)
+50th percentile: 5ms
+90th percentile: 7ms
+95th percentile: 8ms
+99th percentile: 14ms
+Number Missed Vsync: 3
+Number High input latency: 0
+Number Slow UI thread: 9
+Number Slow bitmap uploads: 0
+Number Slow issue draw commands: 2
+Number Frame deadline missed: 27
+G
+    ;;
+    "pm list packages"*) pkgs | sed 's/^/package:/' ;;
+    *) echo "mock adb: unhandled shell $*" >&2; exit 1 ;;
+  esac ;;
+  *) echo "mock adb: unhandled $*" >&2; exit 1 ;;
+esac

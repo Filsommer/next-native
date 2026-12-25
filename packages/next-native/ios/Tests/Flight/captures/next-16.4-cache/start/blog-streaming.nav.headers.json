@@ -1,0 +1,16 @@
+{
+ "name": "blog-streaming.nav",
+ "request": "GET /blog/streaming?_rsc=",
+ "headers": {
+  "rsc": "1"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+ },
+ "bytes": 12959,
+ "ms": 637,
+ "marker": null
+}

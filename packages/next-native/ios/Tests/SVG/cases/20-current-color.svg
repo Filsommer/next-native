@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" color="darkviolet">
+  <rect x="10" y="10" width="50" height="50" fill="currentColor"/>
+  <g color="forestgreen"><rect x="70" y="10" width="50" height="50" fill="currentColor"/><circle cx="155" cy="35" r="25" fill="none" stroke="currentColor" stroke-width="6" style="color: orangered"/></g>
+  <rect x="10" y="80" width="50" height="50" fill="red" display="none"/>
+  <g visibility="hidden"><rect x="70" y="80" width="50" height="50" fill="red"/><rect x="130" y="80" width="50" height="50" fill="dodgerblue" visibility="visible"/></g>
+</svg>

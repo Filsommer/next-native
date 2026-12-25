@@ -1,0 +1,24 @@
+{
+ "chrome": "Google Chrome 158.0.8127.108",
+ "reactDom": "19.3.1",
+ "log": [
+  "list: childList ul[list]  - + -li[a] _ li[b] | childList ul[list]  - +li[a] - li[b] li[c]",
+  "own b: attributes li[b] data-x - + - _ _",
+  "list: attributes li[b] data-x - + - _ _",
+  "own c: attributes li[c] data-x - + - _ _",
+  "list: attributes li[c] data-x - + - _ _",
+  "list: childList ul[list]  - + -li[c] li[a] li[d]",
+  "own c: attributes li[c] data-x \"before\" + - _ _",
+  "sec: childList section[sec]  - + -div[panel] _ i[tail]",
+  "list: attributes ul[list] data-n - + - _ _",
+  "a: attributes ul[list] data-n - + - _ _",
+  "list: attributes ul[list] data-n - + - _ _",
+  "a: attributes ul[list] data-n - + - _ _",
+  "t: attributes ul[list] data-n - + - _ _",
+  "t taken: attributes ul[list] data-n - + - _ _",
+  "list: attributes ul[list] data-n - + - _ _",
+  "a: attributes ul[list] data-n - + - _ _",
+  "end",
+  "own b: attributes li[b] data-x \"moved\" + - _ _"
+ ]
+}

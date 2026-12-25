@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Illustrator-style export -->
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 width="200px" height="150px" viewBox="0 0 200 150" style="enable-background:new 0 0 200 150;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:#E94E1B;}
+	.st1{fill:none;stroke:#1D1D1B;stroke-width:4;stroke-miterlimit:10;}
+	.st2{fill:url(#SVGID_1_);}
+</style>
+<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="110" y1="20" x2="190" y2="130">
+	<stop  offset="0" style="stop-color:#FFDD00"/>
+	<stop  offset="1" style="stop-color:#00A19A"/>
+</linearGradient>
+<path class="st0" d="M20,20h70v70H20V20z"/>
+<circle class="st1" cx="55" cy="110" r="25"/>
+<rect x="110" y="20" class="st2" width="80" height="110"/>
+<![CDATA[ignored]]>
+</svg>

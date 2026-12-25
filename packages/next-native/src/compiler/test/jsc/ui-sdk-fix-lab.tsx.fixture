@@ -1,0 +1,175 @@
+"use client";
+// The second lab island of ui-sdk.test.ts / jsc/ui-sdk-fix.js: the doc examples the ui-sdk-shim skeptic found broken
+// natively (OverlayHost + confirm(), detached triggers, SelectList's function children, @ui-sdk/core controllers,
+// required controls in forms, <form method="dialog"> in popups, onPayloadChange), cut down to what the checks read.
+import { useState } from "react";
+import { confirm } from "@ui-sdk/react/alert-dialog";
+import { OverlayHost } from "@ui-sdk/react/overlays";
+import { Select, SelectContent, SelectItem, SelectList, SelectTrigger, SelectValue, createSelectController } from "@ui-sdk/react/select";
+import { Tooltip, TooltipContent, TooltipTrigger, createTooltipController } from "@ui-sdk/react/tooltip";
+import { Switch, SwitchThumb, createSwitchController as shimSwitchController } from "@ui-sdk/react/switch";
+import { Checkbox, CheckboxGroup } from "@ui-sdk/react/checkbox";
+import { Accordion, AccordionItem, AccordionPanel, AccordionTrigger } from "@ui-sdk/react/accordion";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
+import { Radio, RadioGroup } from "@ui-sdk/react/radio";
+import { Field, FieldError, FieldLabel } from "@ui-sdk/react/field";
+import { Dialog, DialogContent, DialogTrigger } from "@ui-sdk/react/dialog";
+import { Popover, PopoverContent, PopoverTrigger, createPopoverController } from "@ui-sdk/react/popover";
+import { Menu, MenuContent, MenuContextTrigger, MenuItem } from "@ui-sdk/react/menu";
+import { createSwitchController } from "@ui-sdk/core/switch";
+import { createCheckboxController, createCheckboxGroupController } from "@ui-sdk/core/checkbox";
+import { createAccordionController } from "@ui-sdk/core/accordion";
+import { createTabsController } from "@ui-sdk/core/tabs";
+import { createDialogController } from "@ui-sdk/core/dialog";
+
+const status = createSelectController<string>();
+const statuses = [{ value: "todo", label: "Todo" }, { value: "done", label: "Done" }];
+const many = Array.from({ length: 50 }, (_, i) => ({ value: `item-${i}`, label: `Item ${i}` }));
+
+export function OverlayHostItem() {
+  const [log, setLog] = useState("none");
+
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+      {/* 1. OverlayHost + confirm() */}
+      <button type="button" onClick={async () => setLog((await confirm({ title: "Archive?", confirmLabel: "Archive" })) ? "archived" : "kept")}>Archive Project</button>
+      <OverlayHost />
+    </div>
+  );
+}
+
+export function DetachedItem() {
+  const [log, setLog] = useState("none");
+  const [tip] = useState(() => createTooltipController<string>());
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+      {/* 2. detached triggers */}
+      <button type="button" onClick={async () => { const r = await status.open(); setLog(`closed ${r.reason} ${status.getValue() ?? "nothing"}`); }}>Open and Wait</button>
+      <button type="button" onClick={() => setLog(`set ${status.setValue("done")}`)}>Mark Done</button>
+      <button type="button" onClick={() => setLog(`clear ${status.clear()}`)}>Clear Status</button>
+      <button type="button" onClick={() => setLog(`value ${status.getValue()}`)}>Read Status</button>
+      <SelectTrigger controller={status} data-testid="detached-select"><SelectValue /></SelectTrigger>
+      <Select controller={status} items={statuses} placeholder="Select a status">
+        <SelectContent>{statuses.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent>
+      </Select>
+      {["Bold", "Italic"].map((f) => <TooltipTrigger key={f} controller={tip} payload={f} aria-label={f}>{f[0]}</TooltipTrigger>)}
+      <Tooltip controller={tip}><TooltipContent<string>>{(s) => `tip ${s.payload}`}</TooltipContent></Tooltip>
+    </div>
+  );
+}
+
+export function ListItem() {
+  const [log, setLog] = useState("none");
+
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+      {/* 3. SelectList's function children */}
+      <Select items={many} placeholder="Item">
+        <SelectTrigger data-testid="virtual-select"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          <SelectList data-testid="virtual-list">{(state) => (state.items as typeof many).slice(0, 5).map((it, i) => (
+            <SelectItem key={it.value} value={it.value} index={i}>{it.label}</SelectItem>))}</SelectList>
+        </SelectContent>
+      </Select>
+    </div>
+  );
+}
+
+export function ControllersItem() {
+  const [log, setLog] = useState("none");
+  const [wifi] = useState(() => createSwitchController());
+  const [own] = useState(() => shimSwitchController());
+  const [updates] = useState(() => createCheckboxController());
+  const [toppings] = useState(() => createCheckboxGroupController());
+  const [weeks] = useState(() => createAccordionController());
+  const [tabs] = useState(() => createTabsController());
+  const [dialog] = useState(() => createDialogController());
+  const [checked, setChecked] = useState(true);
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+      {/* 4. controllers from @ui-sdk/core (and the shim's own create…Controller) */}
+      <button type="button" onClick={() => wifi.toggle()}>Toggle Wifi</button>
+      <Switch checked={checked} onCheckedChange={(next, d) => { setChecked(next); setLog(`${next ? "On" : "Off"} (${d.reason})`); }} controller={wifi} data-testid="wifi"><SwitchThumb /></Switch>
+      <button type="button" onClick={() => setLog(`own ${own.setChecked(true)}`)}>Own Switch</button>
+      <Switch controller={own} data-testid="own" />
+      <button type="button" onClick={() => updates.toggle()}>Toggle Updates</button>
+      <Checkbox controller={updates} onCheckedChange={(next, d) => setLog(`checkbox ${next} ${d.reason}`)} data-testid="updates" />
+      <button type="button" onClick={() => setLog(`group ${toppings.setValue(["b"])}`)}>Set Toppings</button>
+      <CheckboxGroup controller={toppings}><Checkbox value="a" /><Checkbox value="b" data-testid="topping-b" /></CheckboxGroup>
+      <button type="button" onClick={() => setLog(`all ${weeks.openAll()}`)}>Expand all</button>
+      <Accordion multiple controller={weeks}>
+        {["w1", "w2"].map((w) => <AccordionItem key={w} value={w}><AccordionTrigger>{w}</AccordionTrigger><AccordionPanel>{`panel ${w}`}</AccordionPanel></AccordionItem>)}
+      </Accordion>
+      <button type="button" onClick={() => setLog(`tab ${tabs.select("t2")}`)}>Select t2</button>
+      <Tabs controller={tabs} defaultValue="t1"><TabsList><TabsTab value="t1">T1</TabsTab><TabsTab value="t2">T2</TabsTab></TabsList><TabsPanel value="t2">second tab</TabsPanel></Tabs>
+      <button type="button" onClick={async () => { const r = await dialog.open(); setLog(`core dialog ${r.reason}`); }}>Core Dialog</button>
+      <Dialog controller={dialog}><DialogContent>core dialog content</DialogContent></Dialog>
+    </div>
+  );
+}
+
+export function RequiredItem() {
+  const [log, setLog] = useState("none");
+
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+      {/* 5. required controls take part in the form's validity */}
+      <form data-testid="required-form" onSubmit={(e) => { e.preventDefault(); setLog("submitted"); }}>
+        <Field data-testid="terms-field"><Checkbox name="terms" value="yes" required data-testid="terms" /><FieldLabel>Terms</FieldLabel><FieldError match="valueMissing">Tick it</FieldError></Field>
+        <Field><Switch name="two-factor" required data-testid="two-factor" /></Field>
+        <Field><RadioGroup name="updates" required><Radio value="email">Email</Radio><Radio value="sms">SMS</Radio></RadioGroup></Field>
+        <Field name="country"><FieldLabel data-testid="country-label">Country</FieldLabel>
+          <Select required items={statuses}><SelectTrigger data-testid="country"><SelectValue /></SelectTrigger><SelectContent>{statuses.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}</SelectContent></Select>
+        </Field>
+        <CheckboxGroup required name="toppings"><Checkbox value="x" data-testid="topping-x" /></CheckboxGroup>
+        <button type="submit">Create Account</button>
+      </form>
+    </div>
+  );
+}
+
+export function FormItem() {
+  const [log, setLog] = useState("none");
+  const [popover] = useState(() => createPopoverController<{ name: string }>());
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+      {/* 6. <form method="dialog"> closes its popup; 7. onPayloadChange */}
+      <Dialog onOpenChange={(open, d) => { if (!open) setLog(d.returnValue ? `saved as ${d.returnValue}` : "discarded"); }}>
+        <DialogTrigger>New Article</DialogTrigger>
+        <DialogContent>
+          <form method="dialog" data-testid="article-form" onSubmit={() => {}}>
+            <button type="submit" value="draft">Save Draft</button>
+            <button type="submit" formMethod="post" value="nope">Post</button>
+          </form>
+        </DialogContent>
+      </Dialog>
+      {["Hollis", "Wren"].map((n) => <PopoverTrigger key={n} controller={popover} payload={{ name: n }} aria-label={`Edit ${n}`}>Edit</PopoverTrigger>)}
+      <button type="button" onClick={() => popover.open({ payload: { name: "Kofi" } })}>Edit Kofi</button>
+      <Popover controller={popover} onPayloadChange={(p) => setLog(`editing ${(p as { name: string } | undefined)?.name}`)}>
+        <PopoverContent<{ name: string }>>{(s) => <form method="dialog" data-testid="member-form"><button type="submit" value="save">Save {s.payload?.name}</button></form>}</PopoverContent>
+      </Popover>
+    </div>
+  );
+}
+
+
+// 8. shadcn's UI SDK ContextMenuTrigger wraps MenuContextTrigger in the app's own component: still a context menu
+function WrappedTrigger(props: { children: React.ReactNode }) {
+  return <MenuContextTrigger className="select-none">{props.children}</MenuContextTrigger>;
+}
+export function ContextItem() {
+  return (
+    <Menu>
+      <WrappedTrigger>Long press here</WrappedTrigger>
+      <MenuContent>
+        <MenuItem>Back</MenuItem>
+      </MenuContent>
+    </Menu>
+  );
+}

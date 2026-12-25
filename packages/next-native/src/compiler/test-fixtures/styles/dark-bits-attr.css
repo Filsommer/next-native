@@ -1,0 +1,17 @@
+/* dark-scheme-bits-split: a light theme on another attribute than the dark theme's (`[data-theme=light]` beside
+   `.dark`, both after the media block) with the utilities of dark-bits-class.css. Chrome 157: `<html data-theme=light>`
+   is light in OS dark (it beats the media block), the media-only utilities still on. */
+:root { --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --surface: #141414; } }
+.dark { --surface: #141414; }
+[data-theme=light] { --surface: #ffffff; }
+.s { background-color: var(--surface); }
+.m { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .m { background-color: #ff0000; } }
+.c { background-color: #0000ff; }
+.c:where(.dark, .dark *) { background-color: #00ff00; }
+.t { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .t { background-color: #ff0000; } }
+.t:where(.dark, .dark *) { background-color: #ff0000; }
+.mv { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .mv { background-color: var(--surface); } }

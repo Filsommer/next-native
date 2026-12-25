@@ -1,0 +1,53 @@
+"use client";
+// React Aria's DOM-free names beside a React Aria Components Button (compiler/react-aria.ts DOM_FREE): the per-entry
+// imports; react-aria-free-barrel.tsx.fixture has the same from the bare `react-aria` barrel.
+import { useState, type ReactNode } from "react";
+import { Button } from "react-aria-components";
+import { useFilter } from "react-aria/useFilter";
+import { mergeProps } from "react-aria/mergeProps";
+import { mergeRefs } from "react-aria/mergeRefs";
+import { chain } from "react-aria/chain";
+import { filterDOMProps } from "react-aria/filterDOMProps";
+import { useObjectRef } from "react-aria/useObjectRef";
+import { useId } from "react-aria/useId";
+import { I18nProvider, useLocale, isRTL } from "react-aria/I18nProvider";
+import { SSRProvider, useIsSSR } from "react-aria/SSRProvider";
+import { useDateFormatter } from "react-aria/useDateFormatter";
+import { useNumberFormatter } from "react-aria/useNumberFormatter";
+import { useCollator } from "react-aria/useCollator";
+import { useListFormatter } from "react-aria/useListFormatter";
+import { useLocalizedStringFormatter } from "react-aria/useLocalizedStringFormatter";
+import { VisuallyHidden, useVisuallyHidden } from "react-aria/VisuallyHidden";
+const strings = { "en-US": { hi: "Hello {name}" }, "de-DE": { hi: "Hallo {name}" } };
+function Inner() {
+  const [pressed, setPressed] = useState("");
+  const f = useFilter({ sensitivity: "base" });
+  const { locale, direction } = useLocale();
+  const date = useDateFormatter({ dateStyle: "long", timeZone: "UTC" });
+  const number = useNumberFormatter({ style: "currency", currency: "EUR" });
+  const collator = useCollator({ numeric: true });
+  const list = useListFormatter({ type: "conjunction" });
+  const t = useLocalizedStringFormatter(strings as never) as { format(k: string, v?: object): string };
+  const ssr = useIsSSR();
+  const id = useId();
+  const ref = useObjectRef<HTMLButtonElement>(null);
+  const { visuallyHiddenProps } = useVisuallyHidden();
+  const out: Record<string, ReactNode> = {
+    filter: String(f.contains("Café au lait", "cafe")), locale: `${locale} ${direction} ${isRTL("ar-EG")}`, date: date.format(new Date(0)),
+    number: number.format(1234.5), collator: ["a10", "a2"].sort(collator.compare).join(","), list: list.format(["a", "b", "c"]),
+    message: t.format("hi"), ssr: String(ssr), id: id ? "id" : "none", dom: Object.keys(filterDOMProps({ id: "x", onFoo: 1 } as never)).join(),
+  };
+  return (
+    <div>
+      {Object.entries(out).map(([k, v]) => <p key={k} data-testid={k}>{v}</p>)}
+      <Button ref={mergeRefs(ref, () => {}) as never} data-testid="press" {...(mergeProps({ onPress: chain(() => setPressed((p) => p + "a")) }, { onPress: () => setPressed((p) => p + "b") }) as object)}>
+        Press<VisuallyHidden data-testid="vh" elementType="span"> hidden text</VisuallyHidden>
+      </Button>
+      <a href="#main" data-testid="skip" {...(useSkip() as object)}>Skip</a>
+      <span {...(visuallyHiddenProps as object)} data-testid="vh2">x</span>
+      <p data-testid="pressed">{pressed}</p>
+    </div>
+  );
+}
+function useSkip() { return useVisuallyHidden({ isFocusable: true }).visuallyHiddenProps; }
+export default function Lab() { return <SSRProvider><I18nProvider locale="de-DE"><Inner /></I18nProvider></SSRProvider>; }

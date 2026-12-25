@@ -1,0 +1,2 @@
+body { margin: 0; font-family: var(--font-geist-sans), system-ui, sans-serif; }
+.card { padding: 16px; border-radius: 12px; background: #f4f4f5; }

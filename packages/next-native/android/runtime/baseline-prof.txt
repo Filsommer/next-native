@@ -1,0 +1,63 @@
+# ART baseline profile rules of the next-native Android runtime (human-readable profile format, the format of AGP's
+# src/main/baseline-prof.txt: https://developer.android.com/topic/performance/baselineprofiles/manually-create-measure).
+# build-direct.mjs compiles them into every release APK (assets/dexopt/baseline.prof + .profm, the AAB's
+# BUNDLE-METADATA, and <apk>.dm beside the APK) the way AGP does: wildcards expanded against the program jars
+# (scripts/profgen/NNProfgen.java expand), names rewritten by R8 (--art-profile), then the binary profile (profgen).
+#: which installs use it, and what it buys.
+#
+# Flags: H hot (compile ahead of time), S run at startup, P run after startup; `L…;` = the class goes into the app
+# image (loaded and initialised at startup). `**` matches any run of characters, `*` within a name segment.
+#
+# Review rule: whole packages for what runs on a cold launch up to the first frame and on a first navigation (each
+# package is small; a method listed and never run costs only its compiled code in the odex); left out: web/ (web
+# islands' WebView, only on screens with one) and the debug/test layers (dev/, automation/, testing/: not in release).
+# Refresh: `node --apk <release apk>` launches the app, dumps what the
+# JIT profiled and lists the classes no rule covers.
+
+# --- launch: Application, activity, bundle, nn-core's launch thread, the probe ----------------------------------------
+HSPLdev/nextnative/runtime/**;->**(**)**
+Ldev/nextnative/runtime/**;
+HSPLdev/nextnative/app/**;->**(**)**
+Ldev/nextnative/app/**;
+HSPLdev/nextnative/bench/**;->**(**)**
+Ldev/nextnative/bench/**;
+HSPLdev/nextnative/ota/**;->**(**)**
+Ldev/nextnative/ota/**;
+HSPLdev/nextnative/modules/**;->**(**)**
+Ldev/nextnative/modules/**;
+
+# --- Flight reader: chunk table, tokenizer, JSON reader, tree builder, the module map -------------------------------
+HSPLdev/nextnative/flight/**;->**(**)**
+Ldev/nextnative/flight/**;
+
+# --- styles: the style table, selectors, cascade/resolution, values, colors, inline styles ----------------------------
+HSPLdev/nextnative/style/**;->**(**)**
+Ldev/nextnative/style/**;
+
+# --- DOM, model, layout bridge (Yoga over JNI), text measurement ----------------------------------------------------
+HSPLdev/nextnative/model/**;->**(**)**
+Ldev/nextnative/model/**;
+HSPLdev/nextnative/dom/**;->**(**)**
+Ldev/nextnative/dom/**;
+HSPLdev/nextnative/layout/**;->**(**)**
+Ldev/nextnative/layout/**;
+HSPLdev/nextnative/text/**;->**(**)**
+Ldev/nextnative/text/**;
+
+# --- view mounting and painting --------------------------------------------------------------------------------------
+HSPLdev/nextnative/render/**;->**(**)**
+Ldev/nextnative/render/**;
+
+# --- navigation: routes, prefetch, route streams, intercepts --------------------------------------------------------
+HSPLdev/nextnative/nav/**;->**(**)**
+Ldev/nextnative/nav/**;
+
+# --- the launch screen's islands (Kotlin side of the JS host) and form controls --------------------------------------
+HSPLdev/nextnative/js/**;->**(**)**
+Ldev/nextnative/js/**;
+HSPLdev/nextnative/forms/**;->**(**)**
+Ldev/nextnative/forms/**;
+
+# --- what R8 keeps of kotlin-stdlib (collections, text, ranges: called from every package above) ---------------------
+HSPLkotlin/**;->**(**)**
+Lkotlin/**;

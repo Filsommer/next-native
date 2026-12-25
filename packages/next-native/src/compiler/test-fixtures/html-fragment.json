@@ -1,0 +1,27 @@
+{
+  "about": "dangerouslySetInnerHTML vectors for NNHTMLFragment (Swift: ios/Tests/Flight/main.swift, Kotlin: android/tests/kotlin/ImageSourceTests.kt). An element is {tag, props, children}, a text node a string.",
+  "cases": [
+    { "html": "<p>a</p><h2>b</h2>", "out": [{ "tag": "p", "props": {}, "children": ["a"] }, { "tag": "h2", "props": {}, "children": ["b"] }] },
+    { "html": "<p>One<p>Two<ul><li>x<li>y</ul>", "out": [{ "tag": "p", "props": {}, "children": ["One"] }, { "tag": "p", "props": {}, "children": ["Two"] },
+      { "tag": "ul", "props": {}, "children": [{ "tag": "li", "props": {}, "children": ["x"] }, { "tag": "li", "props": {}, "children": ["y"] }] }] },
+    { "html": "<div class=\"prose x\" data-id=7 hidden><a href='/s?a=1&amp;b=2'>Tom &amp; Jerry&nbsp;&#169;&#x2014;</a><br/><img src=/a.png alt=\"\"></div>",
+      "out": [{ "tag": "div", "props": { "className": "prose x", "data-id": "7", "hidden": true }, "children": [
+        { "tag": "a", "props": { "href": "/s?a=1&b=2" }, "children": ["Tom & Jerry ©—"] }, { "tag": "br", "props": {}, "children": [] },
+        { "tag": "img", "props": { "src": "/a.png", "alt": "" }, "children": [] }] }] },
+    { "html": "<p style=\"color: red; -webkit-line-clamp: 2; --gap: 4px; background-color:#fff\">s</p>",
+      "out": [{ "tag": "p", "props": { "style": { "color": "red", "WebkitLineClamp": "2", "--gap": "4px", "backgroundColor": "#fff" } }, "children": ["s"] }] },
+    { "html": "<h2>T</h2>\n<!-- c -->\n<script>alert(1)</script><style>p{}</style><p><strong>a</strong> <em>b</em></p>\n",
+      "out": [{ "tag": "h2", "props": {}, "children": ["T"] }, { "tag": "p", "props": {}, "children": [{ "tag": "strong", "props": {}, "children": ["a"] }, " ", { "tag": "em", "props": {}, "children": ["b"] }] }] },
+    { "html": "<pre>a\n  b</pre>x < y &unknown; </span>z", "out": [{ "tag": "pre", "props": {}, "children": ["a\n  b"] }, "x < y &unknown; z"] },
+    { "html": "<table><tr><td colspan=2>c</td></tr></table>", "out": [{ "tag": "table", "props": {}, "children": [{ "tag": "tr", "props": {}, "children": [{ "tag": "td", "props": { "colSpan": "2" }, "children": ["c"] }] }] }] },
+    { "html": "<nn-web module=\"[project]/components/rich.tsx\" export=\"default\" props='{\"x\":1}'></nn-web><NN-Overlay open>o</nn-overlay><nn-toaster></nn-toaster>",
+      "out": [{ "tag": "x-nn-web", "props": { "module": "[project]/components/rich.tsx", "export": "default", "props": "{\"x\":1}" }, "children": [] },
+        { "tag": "x-nn-overlay", "props": { "open": true }, "children": ["o"] }, { "tag": "x-nn-toaster", "props": {}, "children": [] }] },
+    { "html": "<svg width='17' height='24' viewBox='0 0 17 24'><defs><linearGradient id='g' gradientUnits='userSpaceOnUse'></linearGradient></defs><path stroke-width='2' fill-rule='evenodd' class='a' data-k='v' d='M0 0'/><foreignObject><div tabindex='1'></div></foreignObject></svg><div viewbox='x'></div>",
+      "out": [{ "tag": "svg", "props": { "width": "17", "height": "24", "viewBox": "0 0 17 24" }, "children": [
+        { "tag": "defs", "props": {}, "children": [{ "tag": "linearGradient", "props": { "id": "g", "gradientUnits": "userSpaceOnUse" }, "children": [] }] },
+        { "tag": "path", "props": { "strokeWidth": "2", "fillRule": "evenodd", "className": "a", "data-k": "v", "d": "M0 0" }, "children": [] },
+        { "tag": "foreignObject", "props": {}, "children": [{ "tag": "div", "props": { "tabIndex": "1" }, "children": [] }] }] },
+        { "tag": "div", "props": { "viewbox": "x" }, "children": [] }] }
+  ]
+}

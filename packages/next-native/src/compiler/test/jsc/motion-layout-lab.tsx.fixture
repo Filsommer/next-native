@@ -1,0 +1,56 @@
+"use client";
+// motion-layout.js's lab: the shim's `$layout` prop.
+import { useState } from "react";
+import { AnimatePresence, LayoutGroup, Reorder, arc, motion } from "motion/react";
+
+function Toggle() {
+  const [on, set] = useState(false);
+  return (
+    <button data-testid="toggle" onClick={() => set(!on)} style={{ display: "flex", justifyContent: on ? "flex-start" : "flex-end" }}>
+      <motion.div data-testid="handle" layout transition={{ type: "spring", visualDuration: 0.2, bounce: 0.2 }} />
+    </button>
+  );
+}
+function Dep() {
+  const [n, setN] = useState(0);
+  const [dep, setDep] = useState(0);
+  return (
+    <div>
+      <button data-testid="dep-render" onClick={() => setN(n + 1)}>{n}</button>
+      <button data-testid="dep-change" onClick={() => setDep(dep + 1)} />
+      <motion.div data-testid="dep" layout="position" layoutDependency={dep} transition={{ layout: { duration: 0.6, ease: "easeOut" }, opacity: { duration: 0.1 } }} />
+    </div>
+  );
+}
+function Acc({ n }: { n: number }) {
+  const [open, set] = useState(false);
+  return <motion.div layout data-testid={"acc-" + n} onClick={() => set(!open)} style={{ borderRadius: 10 }}>{open && <p />}</motion.div>;
+}
+function Shared() {
+  const [open, set] = useState(false);
+  return (
+    <div>
+      <motion.button data-testid="trigger" layoutId="modal" onClick={() => set(true)} onLayoutAnimationStart={() => {}} />
+      <AnimatePresence>
+        {open && (
+          <motion.div key="m" data-testid="modal" layoutId="modal" transition={{ type: "spring", stiffness: 300, damping: 30 }}>
+            <button data-testid="close" onClick={() => set(false)} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+export default function Lab() {
+  return (
+    <div>
+      <Toggle />
+      <Dep />
+      <LayoutGroup id="g"><Acc n={1} /><Acc n={2} /><motion.div data-testid="nsid" layoutId="x" /></LayoutGroup>
+      <Shared />
+      <motion.div data-testid="arc" layout transition={{ layout: { path: arc({ strength: 0.3 }) } }} />
+      <motion.svg data-testid="svg" layout />
+      <Reorder.Group values={[1]} onReorder={() => {}} data-testid="rg"><Reorder.Item value={1} data-testid="ri" /></Reorder.Group>
+    </div>
+  );
+}

@@ -1,0 +1,219 @@
+/*
+ * next-native utilities: `@import "@next-native/core/tailwind.css";` after `@import "tailwindcss";`.
+ * Each one only sets a custom property that the native runtime reads, so browsers render the same page, and Tailwind
+ * variants apply as usual, for example `dark:native-blur`.
+ * Behavior belongs in component props, data-native-* or next-native.config.json.
+ */
+
+/* --native-material: the surface behind an element. Default `none`: the element's own CSS, with `backdrop-blur-*`
+   drawn as the browser draws it. Nothing becomes Liquid Glass by itself: `native-glass` / `native-glass-clear` ask
+   for it (tinted by the element's background), `native-blur` for the system's blur material. */
+@utility native-glass {
+  --native-material: glass;
+}
+@utility native-glass-clear {
+  --native-material: glass-clear;
+}
+@utility native-blur {
+  --native-material: blur;
+}
+@utility native-material-none {
+  --native-material: none;
+}
+
+/*
+ * --native-tabbar-transition: how a tab's content replaces another's when a tab is chosen (on a TabBar.Root, the system
+ * bar or the app's markup; the bar itself stays still). `none` (`native-tabbar-transition-none`): at once, as UIKit's tab
+ * bar controller; `fade` (`-fade`): Material 3's fade-through (the old content fades out, the new one fades in growing
+ * from 92 %); `slide` (`-slide`): the contents move sideways by the tabs' order, like a pager. Defaults: iOS `none`,
+ * Android `fade` (Material's choice for a navigation bar). Variants work (`ios:native-tabbar-transition-slide`);
+ * browsers ignore it.
+ */
+@utility native-tabbar-transition-none {
+  --native-tabbar-transition: none;
+}
+@utility native-tabbar-transition-fade {
+  --native-tabbar-transition: fade;
+}
+@utility native-tabbar-transition-slide {
+  --native-tabbar-transition: slide;
+}
+
+/* --native-segment-transition animates swapped content. Set data-native-back-swipe on the layout for gestures. */
+@utility native-segment-transition-slide {
+  --native-segment-transition: slide;
+}
+@utility native-segment-transition-fade {
+  --native-segment-transition: fade;
+}
+@utility native-segment-transition-none {
+  --native-segment-transition: none;
+}
+
+/*
+ * --native-scroll-edge: the edge effect of the page's scroll view where content scrolls under the status bar (iOS 26's
+ * scroll edge effect at the page's top edge; SPEC §10.5; not yet under the page's own sticky or fixed top bars, nor in
+ * inner scroll containers). Opt-in: by default content scrolls under the status bar unchanged, as in Safari. `soft`
+ * blurs and fades it, `hard` gives it an opaque edge, `none` turns it off. Set it on <html> or <body> (it inherits;
+ * variants work: `dark:native-edge-hard`). Browsers ignore it.
+ */
+@utility native-edge-soft {
+  --native-scroll-edge: soft;
+}
+@utility native-edge-hard {
+  --native-scroll-edge: hard;
+}
+@utility native-edge-none {
+  --native-scroll-edge: none;
+}
+
+/* --native-look paints switches and sliders. Use data-native-control for system widgets. */
+@utility native-look-platform {
+  --native-look: platform;
+}
+@utility native-look-web {
+  --native-look: web;
+}
+/*
+ * Platform variants (SPEC §10.0 item 3, level 1): `ios:`, `android:` and `native:` (either app). The native shell sets
+ * `data-nn-platform="ios" | "android"` on the root element; browsers never have it, so these variants are inert on the
+ * web (`hidden native:flex` shows something only in the app, `native:hidden` hides a "get the app" banner there).
+ * Natively they are global condition atoms that combine with every other variant (`ios:dark:bg-black`,
+ * `md:native:hidden`). For styling only: logic that differs per platform reads `@next-native/core/platform`.
+ */
+@custom-variant ios (&:where([data-nn-platform="ios"], [data-nn-platform="ios"] *));
+@custom-variant android (&:where([data-nn-platform="android"], [data-nn-platform="android"] *));
+@custom-variant native (&:where([data-nn-platform], [data-nn-platform] *));
+
+/* Form factor for device-specific hints. Use width variants for layout. */
+@custom-variant phone (&:where([data-nn-device="phone"], [data-nn-device="phone"] *));
+@custom-variant tablet (&:where([data-nn-device="tablet"], [data-nn-device="tablet"] *));
+@custom-variant foldable (&:where([data-nn-device="foldable"], [data-nn-device="foldable"] *));
+@custom-variant desktop (&:where([data-nn-device="desktop"], [data-nn-device="desktop"] *));
+
+/*
+ * The glass variant (SPEC §10.0 item 3): `glass:` applies where `native-glass` / `native-glass-clear` render as real
+ * Liquid Glass, i.e. on iOS 26 and later unless Reduce Transparency is on (glass is a solid fill then; the attribute
+ * follows the setting). The iOS shell sets `data-nn-glass` on the root element there; never on older
+ * iOS, Android or the web (nor in web islands, which do not draw native materials). Style what the glass needs on top
+ * of the default look: `bg-zinc-900 text-white native-glass glass:bg-white/40 glass:text-zinc-900` is a dark pill
+ * everywhere and a light lens with dark text where glass is drawn. `not-glass:` is the default look only.
+ */
+@custom-variant glass (&:where([data-nn-glass], [data-nn-glass] *));
+
+/*
+ * --native-ripple: Android's Material ripple on a pressed link, button or clickable element, as an Android Button's
+ * touch feedback (SPEC §17.6). Opt-in: browsers do not ripple. `native-ripple` ripples in the element's text color
+ * (currentColor), `native-ripple-none` turns it off below; `[--native-ripple:#2563eb]` picks a color. It inherits:
+ * on <body> it opts every button in. iOS and browsers ignore it.
+ */
+@utility native-ripple {
+  --native-ripple: auto;
+}
+@utility native-ripple-none {
+  --native-ripple: none;
+}
+
+
+/* Deprecated for one minor release. Keep class output for existing apps. See docs/guides/native-api-migration.md. */
+/* data-native-overlay on the popup */
+@utility native-system {
+  --native-presentation: system;
+}
+/* Keep @apply native-menu valid during migration. Tailwind rejects empty utilities. */
+@utility native-menu {
+  --native-legacy-menu: initial;
+}
+@utility native-sheet {
+  --native-presentation: sheet;
+}
+@utility native-popover {
+  --native-presentation: popover;
+}
+@utility native-modal {
+  --native-presentation: modal;
+}
+@utility native-callout {
+  --native-presentation: callout;
+}
+@utility native-inline {
+  --native-presentation: inline;
+}
+
+/* TabBar.Root look and minimize */
+@utility native-tabbar {
+  --native-tabbar: system;
+}
+
+@utility native-tabbar-sidebar {
+  --native-tabbar: sidebar;
+}
+
+@utility native-tabbar-minimize {
+  --native-tabbar-minimize: on-scroll-down;
+}
+@utility native-tabbar-minimize-up {
+  --native-tabbar-minimize: on-scroll-up;
+}
+@utility native-tabbar-minimize-auto {
+  --native-tabbar-minimize: automatic;
+}
+@utility native-tabbar-minimize-none {
+  --native-tabbar-minimize: never;
+}
+
+/* data-native-picker-style on a platform field */
+@utility native-picker-compact {
+  --native-picker-style: compact;
+}
+@utility native-picker-inline {
+  --native-picker-style: inline;
+}
+@utility native-picker-wheels {
+  --native-picker-style: wheels;
+}
+
+/* data-native-haptic or @next-native/core/haptics */
+@utility native-haptic {
+  --native-haptic: light;
+}
+@utility native-haptic-medium {
+  --native-haptic: medium;
+}
+@utility native-haptic-heavy {
+  --native-haptic: heavy;
+}
+@utility native-haptic-soft {
+  --native-haptic: soft;
+}
+@utility native-haptic-rigid {
+  --native-haptic: rigid;
+}
+@utility native-haptic-selection {
+  --native-haptic: selection;
+}
+@utility native-haptic-success {
+  --native-haptic: success;
+}
+@utility native-haptic-warning {
+  --native-haptic: warning;
+}
+@utility native-haptic-error {
+  --native-haptic: error;
+}
+@utility native-haptic-none {
+  --native-haptic: none;
+}
+
+/* PullToRefresh from @next-native/core/refresh */
+@utility native-refresh {
+  --native-refresh: auto;
+}
+
+/* config virtualList and data-native-virtual-list */
+@utility native-virtual-list {
+  --native-virtual-list: on;
+}
+@utility native-virtual-list-off {
+  --native-virtual-list: off;
+}

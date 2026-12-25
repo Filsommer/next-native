@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120" viewBox="0 0 200 120">
+  <style>.bad { transform: scale(invalid); } .bad2 { transform: rotate(45deg) nonsense; }</style>
+  <g class="bad" transform="translate(20 10) rotate(20)"><rect width="60" height="40" fill="green"/></g>
+  <rect class="bad2" x="120" y="20" width="50" height="50" fill="teal" transform="skewX(15)"/>
+</svg>

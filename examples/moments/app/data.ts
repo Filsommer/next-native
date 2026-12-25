@@ -1,0 +1,161 @@
+export type Post = {
+  id: string;
+  user: number;
+  photos: string[];
+  place: string;
+  caption: string;
+  likes: number;
+  time: string;
+  video?: string;
+};
+export const posts: Post[] = [
+  {
+    id: "riviera",
+    user: 1,
+    photos: ["beach", "village", "coast"],
+    place: "Positano, Italy",
+    caption: "A slow afternoon on the Amalfi coast. We stayed until the last umbrella closed. 🍋",
+    likes: 2841,
+    time: "12m",
+  },
+  {
+    id: "ice",
+    user: 2,
+    photos: ["falls"],
+    video: "/falls.mp4",
+    place: "Gullfoss, Iceland",
+    caption: "The sound of the falls from the lower path.",
+    likes: 907,
+    time: "38m",
+  },
+  {
+    id: "surfer",
+    user: 4,
+    photos: ["tide", "wave"],
+    place: "Ericeira, Portugal",
+    caption: "One more before breakfast.",
+    likes: 1260,
+    time: "1h",
+  },
+  {
+    id: "kyoto",
+    user: 3,
+    photos: ["kyoto", "sushi", "city"],
+    place: "Kyoto, Japan",
+    caption: "Last light in Higashiyama. We took the long way home.",
+    likes: 892,
+    time: "2h",
+  },
+  {
+    id: "pup",
+    user: 10,
+    photos: ["dog"],
+    place: "Lisbon, Portugal",
+    caption: "The face of someone who already had two breakfasts.",
+    likes: 432,
+    time: "3h",
+  },
+  {
+    id: "quiet",
+    user: 5,
+    photos: ["garden"],
+    video: "/garden.mp4",
+    place: "The garden",
+    caption: "Nine seconds in the shade.",
+    likes: 134,
+    time: "5h",
+  },
+  {
+    id: "mountains",
+    user: 6,
+    photos: ["lake", "alps"],
+    place: "Lago di Braies",
+    caption: "First boat out. Worth the early alarm.",
+    likes: 284,
+    time: "6h",
+  },
+  {
+    id: "cafe",
+    user: 7,
+    photos: ["coffee"],
+    place: "Berlin, Germany",
+    caption: "I could watch this all morning.",
+    likes: 612,
+    time: "7h",
+  },
+  {
+    id: "training",
+    user: 0,
+    photos: ["run"],
+    place: "Berlin, Germany",
+    caption: "Before the rest of the city wakes up.",
+    likes: 127,
+    time: "1d",
+  },
+  {
+    id: "sea",
+    user: 0,
+    photos: ["coast"],
+    place: "Oia, Greece",
+    caption: "Blue hour.",
+    likes: 184,
+    time: "4d",
+  },
+  {
+    id: "trail",
+    user: 0,
+    photos: ["alps"],
+    place: "Dolomites",
+    caption: "The fog finally lifted.",
+    likes: 239,
+    time: "6d",
+  },
+];
+export const stories = [
+  "run",
+  "village",
+  "falls",
+  "kyoto",
+  "tide",
+  "garden",
+  "lake",
+  "coffee",
+  "city",
+  "sushi",
+  "dog",
+  "alps",
+];
+export const library = [
+  "village",
+  "beach",
+  "tide",
+  "lake",
+  "coffee",
+  "alps",
+  "dog",
+  "kyoto",
+  "coast",
+  "wave",
+  "city",
+  "run",
+  "sushi",
+];
+
+// The offline compiler can include complete public URLs in the native build.
+export const pictures: Record<string, string> = {
+  alps: "/alps.jpg",
+  beach: "/beach.jpg",
+  city: "/city.jpg",
+  coast: "/coast.jpg",
+  coffee: "/coffee.jpg",
+  dog: "/dog.jpg",
+  falls: "/falls.jpg",
+  garden: "/garden.jpg",
+  kyoto: "/kyoto.jpg",
+  lake: "/lake.jpg",
+  run: "/run.jpg",
+  sushi: "/sushi.jpg",
+  tide: "/tide.jpg",
+  village: "/village.jpg",
+  wave: "/wave.jpg",
+};

@@ -1,0 +1,19 @@
+4:"$Sreact.fragment"
+7:X
+8:X
+8:300
+3:[["children",{"s":{"n":"category","t":"d","k":null,"s":[]},"h":49160,"d":{"r":["$","$4","c",{"children":[null,"$L5"]}],"p":"$@6","v":"$7","s":"$8"}}]]
+2:[["children",{"s":"instant-loading","h":49160,"c":"$Q3"}]]
+1:[["children",{"s":"(main)","h":49176,"c":"$Q2"}]]
+b:X
+0:{"t":{"t":{"s":"","h":49176,"c":"$Q1"}},"a":"$@9","u":"$@a","b":"seNWn_swSRTPJekD","r":"$b"}
+c:"/_next/static/chunks/0wj0noag-9_fs.js"
+d:I[39756,["$c"],"default"]
+e:I[37457,["$c"],"default"]
+7:T8,category8:C
+b:C
+7:C
+5:["$","div",null,{"data-instant-loading-layout":"true","children":[["$","div",null,{"data-layout-category":"electronics","children":"Category: electronics"}],["$","$Ld",null,{"parallelRouterKey":"children","template":["$","$Le",null,{}]}]]}]
+a:false
+9:400
+6:"$undefined"

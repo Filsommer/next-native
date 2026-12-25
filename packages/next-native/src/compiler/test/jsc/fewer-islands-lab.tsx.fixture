@@ -1,0 +1,90 @@
+"use client";
+// fewer-web-islands: what made shadcn's HoverCard, Menubar, NavigationMenu,
+// InputOTP, Command (cmdk), Calendar (react-day-picker) and Questionnaire web islands, written as they use it.
+import { useRef, useState } from "react";
+import { PreviewCard } from "@base-ui/react/preview-card";
+import { Menubar } from "@base-ui/react/menubar";
+import { Menu } from "@base-ui/react/menu";
+import { NavigationMenu } from "@base-ui/react/navigation-menu";
+import { OTPInput, OTPInputContext, REGEXP_ONLY_DIGITS } from "input-otp";
+import { useContext } from "react";
+
+function Slot({ index }: { index: number }) {
+  const ctx = useContext(OTPInputContext);
+  const s = ctx.slots[index];
+  return <div data-slot="otp" data-active={s.isActive}>{s.char}{s.hasFakeCaret ? "|" : ""}</div>;
+}
+
+// cmdk's sort: the items in score order by moving them to their list's end; then the first is selected
+function Sorter() {
+  const list = useRef<HTMLDivElement>(null);
+  const [first, setFirst] = useState("none");
+  const [extra, setExtra] = useState(false);
+  const sort = () => {
+    const items = Array.from(list.current!.querySelectorAll("[data-item]")) as HTMLElement[];
+    items.sort((a, b) => a.getAttribute("data-item")!.localeCompare(b.getAttribute("data-item")!)).forEach((i) => list.current!.appendChild(i));
+    setFirst(list.current!.querySelector("[data-item]")!.getAttribute("data-item")!);
+  };
+  // react-day-picker / @shadcn/react: an element's position among others
+  const order = () => {
+    const [a, b] = Array.from(list.current!.querySelectorAll("[data-item]"));
+    return a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? "following" : "preceding";
+  };
+  return (
+    <div>
+      <div ref={list} data-testid="list">
+        <div data-item="b">b</div><div data-item="c">c</div><div data-item="a">a</div>
+        {extra ? <div data-item="0">0</div> : null}
+      </div>
+      <button onClick={sort}>Sort</button>
+      <button onClick={() => setExtra(true)}>Add</button>
+      <p data-testid="first">first:{first}</p>
+      <button onClick={() => setFirst(order())}>Order</button>
+      <button onClick={() => setFirst(String(list.current!.querySelectorAll('[data-item]:not([data-item="a"], [data-item="0"])').length))}>Not</button>
+      <button onClick={() => setFirst(String(document.activeElement?.hasAttribute("data-otp-input")) + ":" + document.activeElement?.tagName)}>Active</button>
+    </div>
+  );
+}
+
+export default function Lab() {
+  const [log, setLog] = useState("none");
+  const [code, setCode] = useState("");
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+      <PreviewCard.Root onOpenChange={(open, d) => setLog("card " + open + " " + d.reason)}>
+        <PreviewCard.Trigger href="/u/next" className="card-trigger">@nextjs</PreviewCard.Trigger>
+        <PreviewCard.Portal><PreviewCard.Positioner side="bottom" sideOffset={4}>
+          <PreviewCard.Popup className="card">The React Framework</PreviewCard.Popup>
+        </PreviewCard.Positioner></PreviewCard.Portal>
+      </PreviewCard.Root>
+      <Menubar className="bar">
+        <Menu.Root>
+          <Menu.Trigger>File</Menu.Trigger>
+          <Menu.Portal><Menu.Positioner><Menu.Popup><Menu.Item onClick={() => setLog("new tab")}>New tab</Menu.Item></Menu.Popup></Menu.Positioner></Menu.Portal>
+        </Menu.Root>
+      </Menubar>
+      <NavigationMenu.Root className="nav" onValueChange={(v) => setLog("nav " + v)}>
+        <NavigationMenu.List>
+          <NavigationMenu.Item value="start">
+            <NavigationMenu.Trigger>Getting started<NavigationMenu.Icon>v</NavigationMenu.Icon></NavigationMenu.Trigger>
+            <NavigationMenu.Content className="content"><NavigationMenu.Link href="#intro">Introduction</NavigationMenu.Link></NavigationMenu.Content>
+          </NavigationMenu.Item>
+          <NavigationMenu.Item value="more">
+            <NavigationMenu.Trigger>More</NavigationMenu.Trigger>
+            <NavigationMenu.Content><NavigationMenu.Link href="#faq" closeOnClick>FAQ</NavigationMenu.Link></NavigationMenu.Content>
+          </NavigationMenu.Item>
+          <NavigationMenu.Item><NavigationMenu.Link href="/docs" active>Docs</NavigationMenu.Link></NavigationMenu.Item>
+        </NavigationMenu.List>
+        <NavigationMenu.Portal><NavigationMenu.Positioner sideOffset={8} align="start">
+          <NavigationMenu.Popup className="nav-popup"><NavigationMenu.Viewport className="nav-viewport" /></NavigationMenu.Popup>
+        </NavigationMenu.Positioner></NavigationMenu.Portal>
+      </NavigationMenu.Root>
+      <OTPInput maxLength={4} pattern={REGEXP_ONLY_DIGITS} value={code} onChange={setCode} onComplete={(v) => setLog("otp " + v)}
+        containerClassName="otp" data-otp-input="">
+        <Slot index={0} /><Slot index={1} /><Slot index={2} /><Slot index={3} />
+      </OTPInput>
+      <Sorter />
+    </div>
+  );
+}

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- @next-native/push on Android: joins the shell's manifest beside firebase-messaging's own (its .aar's manifest, merged
+     by the build: FirebaseInstanceIdReceiver, FirebaseMessagingService, the registrars, FirebaseInitProvider, the
+     permissions POST_NOTIFICATIONS / WAKE_LOCK / c2dm RECEIVE / INTERNET / ACCESS_NETWORK_STATE). Checked by hand against
+     firebase-messaging 26.0.2's. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <application>
+    <!-- the module's FirebaseMessagingService: above firebase-messaging's own (priority -500) -->
+    <service android:name="dev.nextnative.push.PushService" android:exported="false">
+      <intent-filter>
+        <action android:name="com.google.firebase.MESSAGING_EVENT" />
+      </intent-filter>
+    </service>
+    <!-- a notification's tap (FCM's click_action, set by PushService, and the module's own): not exported, so no other
+         app or web page reaches it (MainActivity is exported and BROWSABLE: taps no longer go there) -->
+    <activity android:name="dev.nextnative.push.PushTapActivity" android:exported="false" android:noHistory="true"
+        android:excludeFromRecents="true" android:taskAffinity="" android:theme="@android:style/Theme.NoDisplay">
+      <intent-filter>
+        <action android:name="dev.nextnative.push.TAP" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+    </activity>
+    <!-- background notifications FCM shows itself: the module's channel and icon -->
+    <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="default" />
+    <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/nn_push_icon" />
+    <!-- no token, no Firebase network call until the app subscribes (pushManager.subscribe() turns it on) -->
+    <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+  </application>
+</manifest>

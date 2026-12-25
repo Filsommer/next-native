@@ -1,0 +1,248 @@
+{
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__167ttahed98pj._.js:66:263": {
+  "file": "app/layout.tsx",
+  "line1": 22,
+  "column1": 5,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__167ttahed98pj._.js:65:1": {
+  "file": "app/layout.tsx",
+  "line1": 20,
+  "column1": 16,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__167ttahed98pj._.js:69:270": {
+  "file": "app/layout.tsx",
+  "line1": 26,
+  "column1": 7,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:81:263": {
+  "file": "app/page.tsx",
+  "line1": 11,
+  "column1": 5,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:80:1": {
+  "file": "app/page.tsx",
+  "line1": 9,
+  "column1": 16,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:83:270": {
+  "file": "app/page.tsx",
+  "line1": 12,
+  "column1": 7,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:86:268": {
+  "file": "app/page.tsx",
+  "line1": 13,
+  "column1": 9,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:98:268": {
+  "file": "app/page.tsx",
+  "line1": 21,
+  "column1": 9,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:101:276": {
+  "file": "app/page.tsx",
+  "line1": 22,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:106:284": {
+  "file": "app/page.tsx",
+  "line1": 24,
+  "column1": 13,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:122:276": {
+  "file": "app/page.tsx",
+  "line1": 29,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:127:284": {
+  "file": "app/page.tsx",
+  "line1": 31,
+  "column1": 13,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:139:284": {
+  "file": "app/page.tsx",
+  "line1": 38,
+  "column1": 13,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:162:268": {
+  "file": "app/page.tsx",
+  "line1": 47,
+  "column1": 9,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:165:276": {
+  "file": "app/page.tsx",
+  "line1": 48,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:171:284": {
+  "file": "app/page.tsx",
+  "line1": 54,
+  "column1": 13,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:189:276": {
+  "file": "app/page.tsx",
+  "line1": 63,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:206:268": {
+  "file": "app/page.tsx",
+  "line1": 72,
+  "column1": 9,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:209:276": {
+  "file": "app/page.tsx",
+  "line1": 73,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:214:276": {
+  "file": "app/page.tsx",
+  "line1": 74,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:219:276": {
+  "file": "app/page.tsx",
+  "line1": 75,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:228:276": {
+  "file": "app/page.tsx",
+  "line1": 78,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:237:276": {
+  "file": "app/page.tsx",
+  "line1": 81,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:246:276": {
+  "file": "app/page.tsx",
+  "line1": 84,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:255:276": {
+  "file": "app/page.tsx",
+  "line1": 87,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:264:276": {
+  "file": "app/page.tsx",
+  "line1": 90,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:273:276": {
+  "file": "app/page.tsx",
+  "line1": 93,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:282:276": {
+  "file": "app/page.tsx",
+  "line1": 96,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:291:276": {
+  "file": "app/page.tsx",
+  "line1": 99,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:300:276": {
+  "file": "app/page.tsx",
+  "line1": 102,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:309:276": {
+  "file": "app/page.tsx",
+  "line1": 105,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:318:276": {
+  "file": "app/page.tsx",
+  "line1": 108,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:327:276": {
+  "file": "app/page.tsx",
+  "line1": 111,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:336:276": {
+  "file": "app/page.tsx",
+  "line1": 114,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:345:276": {
+  "file": "app/page.tsx",
+  "line1": 117,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:354:276": {
+  "file": "app/page.tsx",
+  "line1": 120,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:363:276": {
+  "file": "app/page.tsx",
+  "line1": 123,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:372:276": {
+  "file": "app/page.tsx",
+  "line1": 126,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:381:276": {
+  "file": "app/page.tsx",
+  "line1": 129,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:391:276": {
+  "file": "app/page.tsx",
+  "line1": 132,
+  "column1": 11,
+  "ignored": false
+ },
+ "/Users/dev/next-native/apps/demo/.next/dev/server/chunks/ssr/[root-of-the-server]__0z9oxkypntfm1._.js:400:276": {
+  "file": "app/page.tsx",
+  "line1": 135,
+  "column1": 11,
+  "ignored": false
+ }
+}

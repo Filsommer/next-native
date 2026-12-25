@@ -1,0 +1,20 @@
+{
+  "_": "navigator.share's files staged by both twins (ios/Runtime/JS/Web/NNShareFiles.swift, android model/NNShareFiles.kt): each File.name's place below nn-share, and Android's intent type (Chrome's SharedFileCollator.commonMimeType). web/share.js refuses unsafe names before natives see them: those rows are the natives' own defence.",
+  "paths": [
+    { "names": ["photo.jpg"], "paths": ["0/photo.jpg"] },
+    { "names": ["a.png", "a.png", "report.pdf"], "paths": ["0/a.png", "1/a.png", "2/report.pdf"] },
+    { "names": ["Ünïcødé 写真.webp"], "paths": ["0/Ünïcødé 写真.webp"] },
+    { "names": ["../x.pdf", "a/b.txt", "c\\d.txt", "e:f.txt"], "paths": ["0/_x.pdf", "1/a_b.txt", "2/c_d.txt", "3/e_f.txt"] },
+    { "names": ["  .hidden.txt ", "...", "", "a\u0000b.png", "\tclip.webm"], "paths": ["0/hidden.txt", "1/file", "2/file", "3/a_b.png", "4/_clip.webm"] }
+  ],
+  "types": [
+    { "types": ["image/png"], "type": "image/png" },
+    { "types": ["image/png", "image/png"], "type": "image/png" },
+    { "types": ["image/png", "image/jpeg", "image/webp"], "type": "image/*" },
+    { "types": ["image/png", "application/pdf"], "type": "*/*" },
+    { "types": ["text/csv", "text/plain"], "type": "text/*" },
+    { "types": ["video/webm"], "type": "video/webm" },
+    { "types": ["bogus"], "type": "*/*" },
+    { "types": [], "type": "*/*" }
+  ]
+}

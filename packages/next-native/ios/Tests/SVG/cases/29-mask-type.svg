@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
+  <style>.am { mask-type: alpha; }</style>
+  <mask id="ma" style="mask-type: alpha" x="0" y="0" width="180" height="180"><circle cx="90" cy="90" r="90" fill="black"/></mask>
+  <mask id="mc" class="am" x="200" y="0" width="180" height="180"><circle cx="290" cy="90" r="60" fill="black" fill-opacity="0.5"/></mask>
+  <g mask="url(#ma)"><rect width="180" height="180" fill="#0070f3"/><rect x="60" y="40" width="20" height="100" fill="white"/></g>
+  <g mask="url(#mc)"><rect x="200" width="180" height="180" fill="#e11"/></g>
+</svg>

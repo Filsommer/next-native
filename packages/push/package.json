@@ -1,0 +1,82 @@
+{
+  "name": "@next-native/push",
+  "version": "1.0.0",
+  "description": "Push notifications for next-native apps: the client (permission, subscription, foreground, tap → route, badge) and a self-hosted sender for your own Next.js backend (APNs over HTTP/2, FCM HTTP v1).",
+  "keywords": [
+    "next",
+    "nextjs",
+    "next-native",
+    "push-notifications",
+    "apns",
+    "fcm",
+    "ios",
+    "android"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/Filsommer/next-native/tree/main/packages/push#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Filsommer/next-native.git",
+    "directory": "packages/push"
+  },
+  "bugs": {
+    "url": "https://github.com/Filsommer/next-native/issues"
+  },
+  "type": "module",
+  "exports": {
+    "./client": {
+      "types": "./src/client.d.ts",
+      "next-native": "./src/client.native.js",
+      "default": "./src/client.web.js"
+    },
+    "./server": {
+      "types": "./src/server/index.d.ts",
+      "default": "./src/server/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "next-native-push": "./src/cli.js"
+  },
+  "files": [
+    "src",
+    "native",
+    "README.md",
+    "LICENSE",
+    "!**/*.log",
+    "!**/.DS_Store"
+  ],
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "peerDependencies": {
+    "@next-native/core": "^1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@next-native/core": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "prepack": "node scripts/pack.mjs prepack",
+    "postpack": "node scripts/pack.mjs postpack",
+    "prepublishOnly": "node scripts/pack.mjs prepublishOnly"
+  },
+  "next-native": {
+    "abi": 1,
+    "ios": {
+      "sources": "native/ios",
+      "entitlements": {
+        "aps-environment": "development"
+      }
+    },
+    "android": {
+      "sources": "native/android",
+      "manifest": "native/android/AndroidManifest.xml",
+      "resources": "native/android/res",
+      "proguard": "native/android/rules.pro",
+      "maven": "native/android/artifacts.json"
+    }
+  }
+}

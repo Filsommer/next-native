@@ -1,0 +1,21 @@
+{
+ "name": "blog-missing.segment",
+ "request": "GET /blog/no-such-post?_rsc=gIAB2TkNpNZOZpkT",
+ "headers": {
+  "rsc": "1",
+  "next-router-prefetch": "1",
+  "next-router-segment-prefetch": "/blog/$d$slug/__PAGE__",
+  "next-url": "/blog"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "x-nextjs-postponed": "2",
+  "x-nextjs-prerender": "1",
+  "x-nextjs-cache": "MISS"
+ },
+ "bytes": 4854,
+ "ms": 4,
+ "marker": null
+}

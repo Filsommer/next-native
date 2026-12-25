@@ -1,0 +1,18 @@
+2:"/_next/static/chunks/1tq6ppe__m8m-.js"
+3:"LoadingBoundaryProvider"
+4:I[39756,["$2"],"$3"]
+5:"$Sreact.fragment"
+6:I[39756,["$2"],"default"]
+7:I[37457,["$2"],"default"]
+9:X
+9:C
+a:X
+a:300
+a:C
+1:[["children",{"s":{"n":"rootParam","t":"d","k":null,"s":["cached-root-params","in-page-loading-boundary","instant-loading","metadata","metadata-no-params","navigation-reuse","optional-catchall","optional-catchall-enumeration","optional-catchall-enumeration-index","optional-catchall-has","optional-catchall-has-index","optional-catchall-index","page-reuse","private-cached-root-params","root-params","runtime-prefetch","runtime-prefetch-all-vary","runtime-prefetch-layout-split","runtime-prefetch-metadata","runtime-prefetch-no-vary","runtime-prefetch-search-params","search-params"]},"h":49172,"d":{"r":["$","$L4",null,{"loading":[["$","div","l",{"data-loading":"true","children":"Loading root param page..."}],[],null],"children":["$","$5","c",{"children":[null,["$","html",null,{"children":["$","body",null,{"children":["$","div",null,{"data-root-params-layout":"true","children":[["$","div",null,{"data-root-param":"aaa","children":"Root param layout - param: aaa"}],["$","$L6",null,{"parallelRouterKey":"children","template":["$","$L7",null,{}]}]]}]}]}]]}]}],"p":"$@8","v":"$9","s":"$a"}}]]
+d:X
+d:T9,rootParamd:C
+0:{"t":{"t":{"s":"","h":49176,"c":"$Q1"}},"a":"$@b","u":"$@c","b":"eZ_KIpx2LQDt3SZh","r":"$d"}
+c:false
+b:null
+8:"$undefined"

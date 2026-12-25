@@ -1,0 +1,58 @@
+#!/bin/bash
+# Mock xcrun (devicectl + xctrace) for: an iPhone 17 Pro, connected, unlocked, Developer Mode on.
+# MOCK_IPHONE_ABSENT=1 / MOCK_IPHONE_LOCKED=1 / MOCK_IPHONE_DEVMODE_OFF=1. State in $MOCK_STATE.
+# MOCK_IPHONE_TUNNEL=down: listed paired + tunnelState disconnected until a `device …` command opens the tunnel
+# (what devicectl does after the phone slept); MOCK_IPHONE_WAKE=locked|untrusted|hang|silent makes that open fail
+# (silent: exits 0, tunnel stays down). MOCK_IPHONE_TRANSPORT (wired), MOCK_IPHONE_PAIRING (paired).
+S=${MOCK_STATE:?}; mkdir -p "$S"; echo "xcrun $*" >> "$S/calls.log"
+tool=$1; shift
+if [ "$tool" = xctrace ]; then
+  if [ "$1" = export ]; then # two hitches of the Animation Hitches table
+    echo '<?xml version="1.0"?><trace-query-result><node><row><start-time id="1" fmt="00:01.000">1000000000</start-time><duration id="2" fmt="25 ms">25000000</duration><process id="3" fmt="KitShop (1234)"/><string id="4" fmt="x"/><string id="5" fmt="Expensive commit"/></row><row><start-time id="6" fmt="00:03.000">3000000000</start-time><duration id="7" fmt="12 ms">12000000</duration><process ref="3"/><string ref="4"/><string ref="5"/></row></node></trace-query-result>'
+    exit 0
+  fi
+  [ "$1" = record ] || { echo "mock xctrace: unhandled $*" >&2; exit 1; }
+  while [ $# -gt 0 ]; do [ "$1" = --output ] && mkdir -p "$2"; shift; done; exit 0
+fi
+[ "$tool" = devicectl ] || { echo "mock xcrun: unhandled $tool" >&2; exit 1; }
+OUT=""; ARGS=()
+while [ $# -gt 0 ]; do case $1 in --quiet) ;; --json-output) OUT=$2; shift ;; *) ARGS+=("$1") ;; esac; shift; done
+set -- "${ARGS[@]}"
+if [ "$1" = device ] && [ "${MOCK_IPHONE_TUNNEL:-up}" = down ] && [ ! -e "$S/tunnel" ]; then
+  case ${MOCK_IPHONE_WAKE:-} in
+    locked) printf 'ERROR: The device is locked. (com.apple.dt.CoreDeviceError error 4 (0x04))\n         BSErrorCodeDescription = Locked\n' >&2; exit 1 ;;
+    untrusted) echo 'ERROR: The device is not paired with this host. (com.apple.dt.CoreDeviceError error 2 (0x02))' >&2; exit 1 ;;
+    hang) exec sleep 30 ;;
+    silent) ;;
+    *) touch "$S/tunnel" ;;
+  esac
+fi
+res() { [ -z "$OUT" ] || printf '{"info":{"outcome":"success"},"result":%s}\n' "$1" > "$OUT"; } # exits 0 without --json-output too (devicectl does)
+arg() { local k=$1; shift; while [ $# -gt 0 ]; do [ "$1" = "$k" ] && { echo "$2"; return; }; shift; done; }
+case "$1 $2" in
+  "list devices")
+    [ "${MOCK_IPHONE_ABSENT:-0}" = 1 ] && { res '{"devices":[]}'; exit 0; }
+    dev=$([ "${MOCK_IPHONE_DEVMODE_OFF:-0}" = 1 ] && echo disabled || echo enabled)
+    tun=connected; [ "${MOCK_IPHONE_TUNNEL:-up}" = down ] && [ ! -e "$S/tunnel" ] && tun=disconnected
+    res '{"devices":[{"identifier":"1A2B3C4D-0000-4000-8000-000000000001","connectionProperties":{"tunnelState":"'$tun'","transportType":"'${MOCK_IPHONE_TRANSPORT:-wired}'","pairingState":"'${MOCK_IPHONE_PAIRING:-paired}'"},"deviceProperties":{"name":"iPhone","osVersionNumber":"27.0","developerModeStatus":"'$dev'"},"hardwareProperties":{"udid":"00008150-000A0B0C0D0E0F10","platform":"iOS","reality":"physical","marketingName":"iPhone 17 Pro"}}]}' ;;
+  "device info")
+    case $3 in
+      lockState) res "{\"passcodeRequired\":$([ "${MOCK_IPHONE_LOCKED:-0}" = 1 ] && echo true || echo false),\"unlockedSinceBoot\":true}" ;;
+      details) res '{"deviceProperties":{"name":"iPhone"}}' ;;
+      apps) res "{\"apps\":[$(sed 's/.*/{"bundleIdentifier":"&"}/' "$S/ios-apps" 2>/dev/null | paste -sd, -)]}" ;;
+    esac ;;
+  "device install") app=$(basename "${@: -1}" .app); id=dev.nextnative.kit.$(echo "${app#Kit}" | tr 'A-Z' 'a-z'); echo "$id" >> "$S/ios-apps"; res '{}' ;;
+  "device uninstall") id=${@: -1}; grep -vx "$id" "$S/ios-apps" > "$S/a.tmp" 2>/dev/null; mv "$S/a.tmp" "$S/ios-apps"; res '{}' ;;
+  "device process")
+    case $3 in
+      launch) pid=$((1000 + RANDOM % 9000)); echo "$pid" > "$S/last-pid"; res "{\"process\":{\"processIdentifier\":$pid}}" ;;
+      terminate) res '{}' ;;
+    esac ;;
+  "device copy")
+    dest=$(arg --destination "$@"); src=$(arg --source "$@"); pid=$(cat "$S/last-pid")
+    case $src in
+      Documents/nn-bench.json) printf '{"pid":%s,"processStartToContentMs":%s,"cpuMsAtContent":%s}\n' "$pid" $((300 + RANDOM % 40)) 210 > "$dest" ;;
+      Documents/nn-launch.json) printf '{"loadStart":12.0,"bundleReady":95.5,"rendered":180.2,"contentReady":290.0}\n' > "$dest" ;;
+    esac; res '{}' ;;
+  *) echo "mock devicectl: unhandled $*" >&2; exit 1 ;;
+esac

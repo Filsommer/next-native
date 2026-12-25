@@ -1,0 +1,13 @@
+{
+  "name": "Next Native Go",
+  "ios": { "bundleId": "dev.nextnative.go", "teamId": "ABCDE12345", "minIOS": "17.0" },
+  "android": { "applicationId": "dev.nextnative.go" },
+  "devAppName": false,
+  "devIconBadge": false,
+  "permissions": {
+    "camera": "Scan the QR code of a next-native go session, and take photos in the apps you try.",
+    "location": "The app you are trying asks for your position.",
+    "microphone": "The app you are trying records audio.",
+    "motion": "The app you are trying reads the phone's motion."
+  }
+}

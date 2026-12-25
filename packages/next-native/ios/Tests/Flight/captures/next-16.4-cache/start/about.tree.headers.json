@@ -1,0 +1,22 @@
+{
+ "name": "about.tree",
+ "request": "GET /about?_rsc=5CB68i4pnAekjehf",
+ "headers": {
+  "rsc": "1",
+  "next-router-prefetch": "1",
+  "next-router-segment-prefetch": "/_tree",
+  "next-url": "/"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "s-maxage=31536000",
+  "x-nextjs-postponed": "2",
+  "x-nextjs-prerender": "1",
+  "x-nextjs-cache": "HIT"
+ },
+ "bytes": 448,
+ "ms": 2,
+ "marker": null
+}

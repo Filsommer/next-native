@@ -1,0 +1,18 @@
+3:"$Sreact.fragment"
+4:"/_next/static/chunks/1tq6ppe__m8m-.js"
+5:I[97367,["$4"],"OutletBoundary"]
+6:"$Sreact.suspense"
+9:X
+9:C
+a:X
+a:300
+a:C
+2:[["children",{"s":"__PAGE__","h":49152,"d":{"r":["$","$3","c",{"children":[["$","div",null,{"id":"root-params-page","children":["$","div",null,{"data-root-param-content":"true","children":"Root param page content - param: aaa"}]}],null,["$","$L5",null,{"children":["$","$6",null,{"name":"Next.MetadataOutlet","children":"$@7"}]}]]}],"p":"$@8","v":"$9","s":"$a"}}]]
+1:[["children",{"s":{"n":"rootParam","t":"d","k":null,"s":["cached-root-params","in-page-loading-boundary","instant-loading","metadata","metadata-no-params","navigation-reuse","optional-catchall","optional-catchall-enumeration","optional-catchall-enumeration-index","optional-catchall-has","optional-catchall-has-index","optional-catchall-index","page-reuse","private-cached-root-params","root-params","runtime-prefetch","runtime-prefetch-all-vary","runtime-prefetch-layout-split","runtime-prefetch-metadata","runtime-prefetch-no-vary","runtime-prefetch-search-params","search-params"]},"h":49172,"c":"$Q2"}]]
+d:X
+d:T9,rootParamd:C
+0:{"t":{"t":{"s":"","h":49176,"c":"$Q1"}},"a":"$@b","u":"$@c","b":"eZ_KIpx2LQDt3SZh","r":"$d"}
+7:null
+c:false
+b:null
+8:"$undefined"

@@ -1,0 +1,37 @@
+{
+  "name": "Shop",
+  "ios": {
+    "bundleId": "dev.nextnative.shop",
+    "minIOS": "17.0"
+  },
+  "serverUrl": "http://localhost:3911",
+  "android": {
+    "cleartextHosts": [
+      "localhost"
+    ]
+  },
+  "initialRoute": "/",
+  "presentation": "system",
+  "bench": {
+    "screens": {
+      "/": "home",
+      "/category/[slug]": {
+        "key": "category",
+        "ready": "complete"
+      },
+      "/product/[id]": "product",
+      "/product/[id]/reviews": {
+        "key": "reviews",
+        "ready": "complete"
+      },
+      "/search": {
+        "key": "search",
+        "ready": "islands"
+      }
+    },
+    "overlays": {
+      "[data-slot=drawer-popup]": "cartSheet",
+      "[data-slot=sheet-content]": "filtersSheet"
+    }
+  }
+}

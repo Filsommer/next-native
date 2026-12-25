@@ -1,0 +1,17 @@
+/* dark-scheme-bits-split: the Shop's theme order (`:root, :root.light` before the media block, a `.dark` block with the
+   media block's tokens: darkSystem + lightRoot) with a media-only utility (.m), a class-variant one (.c), Tailwind's
+   `@custom-variant dark` twins (.t) and a media-only one reading a token (.mv). Chrome 157: the media query reads the
+   system, the selectors <html>'s class (host-dom/DarkBits.kt, the DOM suite's dark-scheme-bits-split block). */
+:root, :root.light { --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --surface: #141414; } }
+.dark { --surface: #141414; }
+.s { background-color: var(--surface); }
+.m { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .m { background-color: #ff0000; } }
+.c { background-color: #0000ff; }
+.c:where(.dark, .dark *) { background-color: #00ff00; }
+.t { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .t { background-color: #ff0000; } }
+.t:where(.dark, .dark *) { background-color: #ff0000; }
+.mv { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .mv { background-color: var(--surface); } }

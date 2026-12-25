@@ -1,0 +1,97 @@
+"use client";
+// The motion shim's drag (src/compiler/test/jsc/motion-drag.js): a photo dragged down to close (its y, a scale and a
+// backdrop's opacity mapped from it), a puck whose moves JS follows (onDrag), a box kept in a ref's box, a handle's
+// useDragControls, a card whose onDragEnd animates its value back (no constraints), one whose onDragEnd jumps it back, one whose
+// onDragEnd sets it back, one whose onDragTransitionEnd does; a Reorder list of three 50 px items (twelve-transitions), a
+// Reorder grid (axis xy) of four 50 px items in two columns (reorder-drag-fix); a comments sheet whose y its enter
+// animates too, dragged by a handle (motion-drag-controls-follow); a card with an entrance dragged twice, one whose state
+// animates y after a drag, a sheet resting at y "0%" (motion-drag-controls-follow fix: one value per axis, as Motion).
+import { animate, AnimatePresence, motion, Reorder, useDragControls, useMotionValue, useMotionValueEvent, useTransform } from "motion/react";
+import { useRef, useState } from "react";
+
+export default function Lab() {
+  const y = useMotionValue(0);
+  const scale = useTransform(y, [0, 400], [1, 0.75]);
+  const fade = useTransform(y, [0, 300], [1, 0]);
+  const [log, setLog] = useState<string[]>([]);
+  const [moves, setMoves] = useState(0);
+  const heard = useMotionValue(0);
+  const [seen, setSeen] = useState(0);
+  useMotionValueEvent(heard, "change", (v) => setSeen(v));
+  const area = useRef<HTMLDivElement>(null);
+  const controls = useDragControls();
+  const fy = useMotionValue(0);
+  const [flung, setFlung] = useState<string[]>([]);
+  const jy = useMotionValue(0);
+  const [jumped, setJumped] = useState<string[]>([]);
+  const sy = useMotionValue(0);
+  const sx = useMotionValue(0);
+  const [setBack, setSetBack] = useState<string[]>([]);
+  const ey = useMotionValue(0);
+  const [order, setOrder] = useState(["a", "b", "c"]);
+  const [cells, setCells] = useState(["a", "b", "c", "d"]);
+  const sheetControls = useDragControls();
+  const [ended, setEnded] = useState("");
+  const [sheetOpen, setSheetOpen] = useState(true);
+  const [down, setDown] = useState(false);
+  const pctControls = useDragControls();
+  return (
+    <div>
+      <motion.div data-testid="backdrop" style={{ opacity: fade }} />
+      <motion.div
+        data-testid="photo"
+        drag="y"
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: 0.1, bottom: 1 }}
+        whileDrag={{ opacity: 0.9 }}
+        style={{ y, scale }}
+        onDragStart={() => setLog((l) => [...l, "start"])}
+        onDragEnd={(_, info) => setLog((l) => [...l, `end ${info.offset.y} ${info.velocity.y} ${y.get()}`])}
+        onDragTransitionEnd={() => setLog((l) => [...l, `settle ${y.get()}`])}
+      />
+      <motion.div data-testid="puck" drag="x" onDrag={(_, info) => setMoves((n) => n + info.delta.x)} />
+      <motion.div data-testid="heard" drag="y" style={{ y: heard }} />
+      <div ref={area} data-testid="area">
+        <motion.div data-testid="box" drag dragConstraints={area} dragElastic={false} dragMomentum={false} dragTransition={{ bounceStiffness: 600 }} />
+      </div>
+      <div data-testid="handle" onPointerDown={(e) => controls.start(e)} />
+      <motion.div data-testid="sheet" drag="y" dragControls={controls} dragListener={false} dragSnapToOrigin />
+      <motion.div data-testid="fling" drag="y" style={{ y: fy }}
+        onDragEnd={() => { animate(fy, 0, { duration: 0.2 }).then(() => setFlung((l) => [...l, `back ${fy.get()}`])); }}
+        onDragTransitionEnd={() => setFlung((l) => [...l, `settle ${fy.get()}`])} />
+      <p data-testid="flung">{flung.join("|")}</p>
+      <motion.div data-testid="jumper" drag="y" style={{ y: jy }} onDragEnd={() => jy.jump(0)}
+        onDragTransitionEnd={() => setJumped((l) => [...l, `settle ${jy.get()}`])} />
+      <p data-testid="jumped">{jumped.join("|")}</p>
+      <motion.div data-testid="setter" drag style={{ x: sx, y: sy }} onDragEnd={() => sy.set(0)}
+        onDragTransitionEnd={() => setSetBack((l) => [...l, `settle ${sx.get()} ${sy.get()}`])} />
+      <p data-testid="setback">{setBack.join("|")}</p>
+      <motion.div data-testid="ender" drag="y" style={{ y: ey }} onDragTransitionEnd={() => ey.set(0)} />
+      <p data-testid="log">{log.join("|")}</p>
+      <p data-testid="moves">{moves}</p>
+      <p data-testid="seen">{seen}</p>
+      <Reorder.Group axis="y" values={order} onReorder={setOrder} data-testid="rgroup">
+        {order.map((v) => <Reorder.Item key={v} value={v} data-testid={`ri-${v}`} />)}
+      </Reorder.Group>
+      <p data-testid="order">{order.join("")}</p>
+      <Reorder.Group axis="xy" values={cells} onReorder={setCells} data-testid="ggroup">
+        {cells.map((v) => <Reorder.Item key={v} value={v} data-testid={`gi-${v}`} />)}
+      </Reorder.Group>
+      <p data-testid="cells">{cells.join("")}</p>
+      <AnimatePresence>
+        {sheetOpen && <motion.div data-testid="csheet" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%" }}
+          drag="y" dragListener={false} dragControls={sheetControls} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 1 }}
+          onDragEnd={(_, i) => { setEnded(`${i.offset.y} ${i.velocity.y}`); if (i.offset.y > 200) setSheetOpen(false); }}>
+          <header data-testid="cgrip" onPointerDown={(e) => sheetControls.start(e)} />
+        </motion.div>}
+      </AnimatePresence>
+      <p data-testid="ended">{ended}</p>
+      <button data-testid="reopen-csheet" onClick={() => setSheetOpen(true)} />
+      <motion.div data-testid="free" drag="y" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} />
+      <motion.div data-testid="tog" drag="y" animate={{ y: down ? 200 : 0 }} transition={{ duration: 0.6, ease: "linear" }} />
+      <button data-testid="tog-btn" onClick={() => setDown((v) => !v)} />
+      <motion.div data-testid="pct" initial={{ y: "100%" }} animate={{ y: "0%" }} drag="y" dragListener={false} dragControls={pctControls}
+        dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 1 }} />
+    </div>
+  );
+}

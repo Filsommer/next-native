@@ -1,0 +1,39 @@
+"use client";
+// next-script-strategies: next/script's strategies and callbacks in a client component (test/jsc/next-script.js)
+import Script from "next/script";
+import { useState } from "react";
+
+const log = (...a: unknown[]) => { ((globalThis as any).__log ||= []).push(a.map(String).join(":")); };
+const src = (code: string) => "data:text/javascript," + encodeURIComponent(code);
+const B = src("__log.push('run:b'); var __fromB = 1;");
+// a page's server-rendered <Script>: native mounts the shim with its props (FlightTreeBuilder nextScript)
+export { default as ServerScript } from "next/script";
+
+function Remounted() {
+  return (
+    <>
+      <Script id="inline-a" onReady={() => log("ready", "inline-a")}>{"__log.push('run:inline-a')"}</Script>
+      <Script src={B} onReady={() => log("ready", "b")} onLoad={() => log("load", "b")} />
+    </>
+  );
+}
+
+export default function Lab() {
+  const [shown, setShown] = useState(true);
+  return (
+    <div>
+      <button onClick={() => setShown((s) => !s)}>toggle</button>
+      {shown && <Remounted />}
+      <Script src={B} id="dup" onLoad={(e: unknown) => log("load", "dup", String(e))} onReady={() => log("ready", "dup")} />
+      <Script id="cs" data-domain="park-ui.com" dangerouslySetInnerHTML={{ __html: "__log.push('cs:' + document.currentScript.getAttribute('data-domain') + ':' + document.currentScript.dataset + ':' + document.currentScript.dataset.domain + ':' + document.title + ':' + typeof document)" }} />
+      <Script src={src("__log.push('run:needs-dom'); document.createElement('iframe');")} onLoad={function (this: any, e: any) { log("load", "needs-dom", e.type, e.target === this, this.getAttribute("data-nscript")); }} onError={() => log("error", "needs-dom")} />
+      <Script src="ftp://example.invalid/missing.js" onLoad={() => log("load", "missing")} onError={(e: any) => log("error", "missing", e.type)} />
+      <Script src={src("__log.push('run:sri')")} integrity="sha384-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" onError={() => log("error", "sri")} />
+      <Script id="plain" type="text/plain" onReady={() => log("ready", "plain")}>{"__log.push('run:plain')"}</Script>
+      <Script id="mod" type="module" src={src("__log.push('run:mod')")} onLoad={() => log("load", "mod")} onError={() => log("error", "mod")} />
+      <Script id="lazy" strategy="lazyOnload" onReady={() => log("ready", "lazy")}>{"__log.push('run:lazy')"}</Script>
+      <Script id="worker" strategy="worker">{"__log.push('run:worker')"}</Script>
+      <Script id="nameless-key" dangerouslySetInnerHTML={{ __html: "var o = {document: 1}; __log.push('key:' + Object.keys(o)[0] + ':' + ('x'.length ? document.nodeType : 0))" }} />
+    </div>
+  );
+}

@@ -1,0 +1,20 @@
+{
+ "about": "Whether a binary adopts a deployment by its Next: supported = the embedded manifest's nextSupported (compiler/next-version.ts binaryNext; null: a binary before the check), version = the deployment manifest's next (null: not recorded). compiler/next-version.ts readsNext, Swift NNRuntime.readsNext and Kotlin NNABI.readsNext run these.",
+ "cases": [
+  { "supported": ["16.4", "16.5"], "version": "16.5.0", "reads": true, "why": "the newest supported minor" },
+  { "supported": ["16.4", "16.5"], "version": "16.5.9", "reads": true, "why": "a patch inside a supported minor" },
+  { "supported": ["16.4", "16.5"], "version": "16.4.6", "reads": true, "why": "the older supported minor" },
+  { "supported": ["16.4", "16.5"], "version": "16.6.0", "reads": false, "why": "the next minor" },
+  { "supported": ["16.4", "16.5"], "version": "16.3.2", "reads": false, "why": "a minor before the window" },
+  { "supported": ["16.4", "16.5"], "version": "17.0.0", "reads": false, "why": "the next major" },
+  { "supported": ["16.4", "16.5"], "version": "16.5.1-canary.3", "reads": false, "why": "a prerelease: cut from the next minor's branch" },
+  { "supported": ["16.4", "16.5"], "version": "16.5.0+build.7", "reads": true, "why": "build metadata is not a prerelease" },
+  { "supported": ["16.4", "16.5", "16.6.0-canary.1"], "version": "16.6.0-canary.1", "reads": true, "why": "the binary's own prerelease (--allow-unsupported-next)" },
+  { "supported": ["16.4", "16.5", "16.6.0-canary.1"], "version": "16.6.0-canary.2", "reads": false, "why": "another prerelease of it" },
+  { "supported": ["16.4", "16.5", "15.5"], "version": "15.5.12", "reads": true, "why": "a patch of the binary's own minor outside the window" },
+  { "supported": null, "version": "16.6.0", "reads": true, "why": "a binary before the check reads any" },
+  { "supported": ["16.4", "16.5"], "version": null, "reads": true, "why": "a deployment that records no Next" },
+  { "supported": ["16.4", "16.5"], "version": "", "reads": true, "why": "an empty version: not recorded" },
+  { "supported": ["16.4", "16.5"], "version": "canary", "reads": true, "why": "no major and minor: not known" }
+ ]
+}

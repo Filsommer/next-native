@@ -1,0 +1,141 @@
+"use client";
+// The lab island of radix.test.ts / jsc/radix.js: Radix primitives as shadcn's components use them.
+import { useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import * as Select from "@radix-ui/react-select";
+import * as Checkbox from "@radix-ui/react-checkbox";
+import * as Switch from "@radix-ui/react-switch";
+import * as RadioGroup from "@radix-ui/react-radio-group";
+import * as ToggleGroup from "@radix-ui/react-toggle-group";
+import * as Tooltip from "@radix-ui/react-tooltip";
+import * as HoverCard from "@radix-ui/react-hover-card";
+import * as ScrollArea from "@radix-ui/react-scroll-area";
+import * as Slider from "@radix-ui/react-slider";
+import { Tabs, Accordion, Popover } from "radix-ui";
+
+export default function Lab() {
+  const [log, setLog] = useState("none");
+  const [keep, setKeep] = useState(false);
+  const [checked, setChecked] = useState<boolean | "indeterminate">("indeterminate");
+  const [rename, setRename] = useState(false);
+  const [notify, setNotify] = useState(false);
+  const [size, setSize] = useState("m");
+  return (
+    <div>
+      <p data-testid="log">log:{log}</p>
+      <Dialog.Root onOpenChange={(open: boolean, extra?: unknown) => setLog("dialog " + open + " " + typeof extra)}>
+        <Dialog.Trigger asChild><a className="t">Open dialog</a></Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Overlay className="ov" />
+          <Dialog.Content className="content" data-side="right" onPointerDownOutside={(e: Event) => { if (keep) e.preventDefault(); }}>
+            <Dialog.Title>Title</Dialog.Title>
+            <Dialog.Close>Close</Dialog.Close>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <button onClick={() => setKeep(true)}>Keep open</button>
+      <Dialog.Root>
+        <Dialog.Trigger onClick={(e: Event) => e.preventDefault()}>Blocked</Dialog.Trigger>
+        <Dialog.Overlay className="page-ov" />
+        <Dialog.Content>Inline</Dialog.Content>
+      </Dialog.Root>
+      <Dialog.Root open={rename} onOpenChange={setRename}>
+        <Dialog.Content><input defaultValue="Porto" /></Dialog.Content>
+      </Dialog.Root>
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger>Open menu</DropdownMenu.Trigger>
+        <DropdownMenu.Portal>
+          <DropdownMenu.Content sideOffset={4} align="end">
+            <DropdownMenu.Item onSelect={() => setRename(true)}>Rename</DropdownMenu.Item>
+            <DropdownMenu.Label>Account</DropdownMenu.Label>
+            <DropdownMenu.Item onSelect={() => setLog("item")}>Profile</DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={(e: Event) => { e.preventDefault(); setLog("kept"); }}>Stay</DropdownMenu.Item>
+            <DropdownMenu.CheckboxItem checked={notify} onCheckedChange={setNotify}>
+              <DropdownMenu.ItemIndicator>✓</DropdownMenu.ItemIndicator>Notify
+            </DropdownMenu.CheckboxItem>
+            <DropdownMenu.Separator />
+            <DropdownMenu.RadioGroup value={size} onValueChange={setSize}>
+              <DropdownMenu.RadioItem value="s">Small</DropdownMenu.RadioItem>
+              <DropdownMenu.RadioItem value="m">Medium</DropdownMenu.RadioItem>
+            </DropdownMenu.RadioGroup>
+            <DropdownMenu.Sub>
+              <DropdownMenu.SubTrigger>More</DropdownMenu.SubTrigger>
+              <DropdownMenu.SubContent><DropdownMenu.Item onSelect={() => setLog("deep")}>Deep</DropdownMenu.Item></DropdownMenu.SubContent>
+            </DropdownMenu.Sub>
+          </DropdownMenu.Content>
+        </DropdownMenu.Portal>
+      </DropdownMenu.Root>
+      <form>
+        <Select.Root name="fruit" onValueChange={(v: string) => setLog("select " + v)}>
+          <Select.Trigger className="st"><Select.Value placeholder="Pick a fruit" /><Select.Icon /></Select.Trigger>
+          <Select.Portal>
+            <Select.Content position="popper">
+              <Select.Viewport>
+                <Select.Item value="apple"><Select.ItemText>Apple</Select.ItemText><Select.ItemIndicator>✓</Select.ItemIndicator></Select.Item>
+                <Select.Item value="banana"><Select.ItemText>Banana</Select.ItemText></Select.Item>
+              </Select.Viewport>
+            </Select.Content>
+          </Select.Portal>
+        </Select.Root>
+        <Checkbox.Root checked={checked} onCheckedChange={setChecked} name="agree"><Checkbox.Indicator>✓</Checkbox.Indicator></Checkbox.Root>
+        <Switch.Root defaultChecked><Switch.Thumb /></Switch.Root>
+        <RadioGroup.Root defaultValue="a" name="plan">
+          <RadioGroup.Item value="a">A<RadioGroup.Indicator /></RadioGroup.Item>
+          <RadioGroup.Item value="b">B<RadioGroup.Indicator /></RadioGroup.Item>
+        </RadioGroup.Root>
+      </form>
+      <ToggleGroup.Root type="single" defaultValue="left">
+        <ToggleGroup.Item value="left">Left</ToggleGroup.Item>
+        <ToggleGroup.Item value="right">Right</ToggleGroup.Item>
+      </ToggleGroup.Root>
+      <Tabs.Root defaultValue="one">
+        <Tabs.List><Tabs.Trigger value="one">One</Tabs.Trigger><Tabs.Trigger value="two">Two</Tabs.Trigger></Tabs.List>
+        <Tabs.Content value="one">Panel one</Tabs.Content>
+        <Tabs.Content value="two">Panel two</Tabs.Content>
+        <Tabs.Content value="three" forceMount>Panel three</Tabs.Content>
+      </Tabs.Root>
+      <Accordion.Root type="single" collapsible defaultValue="q1">
+        <Accordion.Item value="q1"><Accordion.Header><Accordion.Trigger>Q1</Accordion.Trigger></Accordion.Header><Accordion.Content>Answer one</Accordion.Content></Accordion.Item>
+        <Accordion.Item value="q2"><Accordion.Header><Accordion.Trigger>Q2</Accordion.Trigger></Accordion.Header><Accordion.Content>Answer two</Accordion.Content></Accordion.Item>
+        <Accordion.Item value="q3"><Accordion.Header><Accordion.Trigger>Q3</Accordion.Trigger></Accordion.Header><Accordion.Content forceMount>Answer three</Accordion.Content></Accordion.Item>
+      </Accordion.Root>
+      <Tooltip.Provider>
+        <Tooltip.Root>
+          <Tooltip.Trigger asChild><button onClick={() => setLog("tip trigger")}>Hover me</button></Tooltip.Trigger>
+          <Tooltip.Portal><Tooltip.Content sideOffset={4}>Tip<Tooltip.Arrow /></Tooltip.Content></Tooltip.Portal>
+        </Tooltip.Root>
+      </Tooltip.Provider>
+      <HoverCard.Root onOpenChange={(o) => setLog("card " + o)}>
+        <HoverCard.Trigger asChild><a href="/u/next" className="card-trigger">@nextjs</a></HoverCard.Trigger>
+        <HoverCard.Portal><HoverCard.Content className="card">Card</HoverCard.Content></HoverCard.Portal>
+      </HoverCard.Root>
+      <ScrollArea.Root className="sa">
+        <ScrollArea.Viewport className="vp">Long list</ScrollArea.Viewport>
+        <ScrollArea.Scrollbar orientation="vertical"><ScrollArea.Thumb /></ScrollArea.Scrollbar>
+      </ScrollArea.Root>
+      <ScrollArea.Root className="sa2">
+        <ScrollArea.Viewport className="vp2" disableImplicitContentElement>
+          <ScrollArea.Content className="sc" style={{ padding: 4 }}>Rows</ScrollArea.Content>
+        </ScrollArea.Viewport>
+        <ScrollArea.Scrollbar orientation="horizontal" />
+      </ScrollArea.Root>
+      <Slider.Root defaultValue={[30]} min={-100} max={100} step={1} onValueCommit={(v: number[]) => setLog("slider " + v.join(","))}>
+        <Slider.Track><Slider.Range origin={0} /></Slider.Track>
+        <Slider.Thumb />
+      </Slider.Root>
+      <Slider.Root defaultValue={[20, 80]} data-testid="range">
+        <Slider.Track><Slider.Range origin={0} /></Slider.Track>
+        <Slider.Thumb /><Slider.Thumb aria-label="Top" />
+      </Slider.Root>
+      <Slider.Root defaultValue={[10, 50, 90]} data-testid="triple">
+        <Slider.Track><Slider.Range /></Slider.Track>
+        {[0, 1, 2].map((i) => <Slider.Thumb key={i} />)}
+      </Slider.Root>
+      <Popover.Root>
+        <Popover.Trigger>Open popover</Popover.Trigger>
+        <Popover.Portal><Popover.Content side="top">Pop</Popover.Content></Popover.Portal>
+      </Popover.Root>
+    </div>
+  );
+}

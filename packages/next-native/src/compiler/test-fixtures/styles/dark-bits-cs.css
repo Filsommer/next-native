@@ -1,0 +1,17 @@
+/* dsbs-fix-2: theme blocks carrying color-scheme beside their tokens, next to the system media block (the second
+   skeptic's cs.css). Chrome 158: the class wins over the media block both ways (host-dom/DarkBits.kt, the DOM suite's
+   dark-scheme-bits-split block). */
+:root { --surface: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { --surface: #141414; } }
+.dark { --surface: #141414; color-scheme: dark; }
+.light { --surface: #ffffff; color-scheme: light; }
+.s { background-color: var(--surface); }
+.m { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .m { background-color: #ff0000; } }
+.c { background-color: #0000ff; }
+.c:where(.dark, .dark *) { background-color: #00ff00; }
+.t { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .t { background-color: #ff0000; } }
+.t:where(.dark, .dark *) { background-color: #ff0000; }
+.mv { background-color: #0000ff; }
+@media (prefers-color-scheme: dark) { .mv { background-color: var(--surface); } }

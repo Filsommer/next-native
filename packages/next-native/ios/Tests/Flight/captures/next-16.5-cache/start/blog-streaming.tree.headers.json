@@ -1,0 +1,22 @@
+{
+ "name": "blog-streaming.tree",
+ "request": "GET /blog/streaming?_rsc=oz-_Q2BhlE850NaL",
+ "headers": {
+  "rsc": "1",
+  "next-router-prefetch": "1",
+  "next-router-segment-prefetch": "/_tree",
+  "next-url": "/blog"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "s-maxage=3600, stale-while-revalidate=82800",
+  "x-nextjs-postponed": "2",
+  "x-nextjs-prerender": "1",
+  "x-nextjs-cache": "HIT"
+ },
+ "bytes": 606,
+ "ms": 11,
+ "marker": null
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64">
+  <filter id="f" color-interpolation-filters="sRGB">
+    <feFlood flood-color="#580000" flood-opacity="0.6" result="s"/>
+    <feFlood flood-color="#f60000" flood-opacity="0.5" result="b"/>
+    <feBlend in="s" in2="b" mode="normal"/>
+    <feComponentTransfer><feFuncR type="discrete" tableValues="0 1"/></feComponentTransfer>
+  </filter>
+  <rect width="64" height="64" filter="url(#f)"/>
+</svg>

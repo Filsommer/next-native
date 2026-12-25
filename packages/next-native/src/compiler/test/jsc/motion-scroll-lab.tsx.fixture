@@ -1,0 +1,101 @@
+"use client";
+// The motion shim's useScroll graphs native draws (src/compiler/test/jsc/motion-scroll.js; motion-scroll-ui-thread):
+// a parallax hero and a fading header from the page's scroll, a card's progress through the viewport (target, offset,
+// an eased unclamped map, chained), a spring-smoothed progress bar, a container's scroll, and what stays JS's (a
+// function transform, a key a state animates); string units and rotate (motion-scroll-units-rotate).
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useSpring, useTransform } from "motion/react";
+import { useRef, useState } from "react";
+
+const easeOut = (p: number) => 1 - (1 - p) * (1 - p);
+
+function Page() {
+  const { scrollY, scrollYProgress } = useScroll();
+  const hero = useTransform(scrollYProgress, [0, 1], [0, -100]);
+  const fade = useTransform(scrollY, [0, 200], [1, 0]);
+  const bar = useSpring(scrollYProgress, { stiffness: 300, damping: 30, restDelta: 0.001 });
+  const rotate = useTransform(scrollY, (v: number) => v / 10);
+  return (
+    <>
+      <motion.div data-testid="hero" style={{ y: hero }} />
+      <motion.header data-testid="header" style={{ opacity: fade }} />
+      <motion.div data-testid="bar" style={{ scaleX: bar, originX: 0 }} />
+      <motion.div data-testid="spin" style={{ rotate, y: hero }} />
+      <motion.div data-testid="stated" style={{ opacity: fade }} animate={{ opacity: 0.5 }} />
+    </>
+  );
+}
+
+function Card() {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center", 0.5] });
+  const lift = useTransform(scrollYProgress, [0, 1], [80, 0], { clamp: false, ease: easeOut });
+  const scale = useTransform(useTransform(scrollYProgress, [1, 0], [0, 1]), [0, 1], [1, 0.9]);
+  return <motion.div data-testid="card" ref={ref} style={{ y: lift, scale }} />;
+}
+
+function Box() {
+  const box = useRef(null);
+  const { scrollY } = useScroll({ container: box });
+  const x = useTransform(scrollY, [0, 300], [0, 120]);
+  return <div data-testid="box" ref={box} style={{ overflowY: "auto", height: 100 }}><motion.div data-testid="mover" style={{ x }} /></div>;
+}
+
+// motion-scroll-units-rotate: string units and rotate (native's when the unit is one across the range)
+function Units() {
+  const { scrollY, scrollYProgress } = useScroll();
+  const pct = useTransform(scrollY, [0, 1000], ["0%", "-50%"]);
+  const vh = useTransform(scrollY, [0, 1000], ["0vh", "20vh"]);
+  const into = useTransform(scrollY, [0, 1000], ["0px", "50%"]);
+  const mixed = useTransform(scrollY, [0, 500, 1000], ["0px", "50%", "10px"]);
+  const spin = useTransform(scrollYProgress, [0, 1], [0, 360]);
+  const turn = useTransform(scrollY, [0, 1000], ["0turn", "0.5turn"]);
+  const odd = useTransform(scrollY, [0, 1000], ["0deg", "90deg"]);
+  const x = useMotionValue(0);
+  const tilt = useTransform(x, [-200, 200], [-30, 30]);
+  // a drag's rotate in turn whose root rests away from 0 (motion-scroll-units-rotate skeptic §3.1)
+  const rest = useMotionValue(100);
+  const turnTilt = useTransform(rest, [-200, 200], ["-0.1turn", "0.1turn"]);
+  return (
+    <>
+      <motion.div data-testid="pct" style={{ y: pct }} />
+      <motion.div data-testid="vh" style={{ y: vh }} />
+      <motion.div data-testid="into" style={{ x: into }} />
+      <motion.div data-testid="mixed" style={{ x: mixed }} />
+      <motion.div data-testid="badge" style={{ rotate: spin, scale: useTransform(scrollY, [0, 1000], [1, 2]), originX: 0.25 }} />
+      <motion.div data-testid="turn" style={{ rotate: turn }} />
+      <motion.div data-testid="odd" style={{ y: odd }} />
+      <motion.div data-testid="tilt" drag="x" style={{ x, rotate: tilt }} />
+      <motion.div data-testid="turn-tilt" drag="x" dragMomentum={false} style={{ x: rest, rotate: turnTilt }} />
+      <HeardValue v={pct} />
+    </>
+  );
+}
+
+function HeardValue({ v }: { v: any }) {
+  const [, bump] = useState(0);
+  useMotionValueEvent(v, "change", () => bump((x) => x + 1));
+  return <p data-testid="pct-value">{String(v.get())}</p>;
+}
+
+function Heard({ v }: { v: any }) {
+  const [n, setN] = useState(0);
+  useMotionValueEvent(v, "change", () => setN((x) => x + 1));
+  return <p data-testid="heard">{n}</p>;
+}
+
+function Reads() {
+  const { scrollYProgress } = useScroll();
+  return <Heard v={scrollYProgress} />;
+}
+
+export default function Lab() {
+  return (
+    <div>
+      <Page />
+      <Card />
+      <Box />
+      <Reads />
+      <Units />
+    </div>
+  );
+}

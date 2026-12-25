@@ -1,0 +1,72 @@
+"use client";
+// The lab island of ui-sdk.test.ts / jsc/ui-sdk.js: UI SDK's parts as its docs' examples use them.
+import { useState } from "react";
+import { Dialog, DialogBackdrop, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@ui-sdk/react/dialog";
+import { AlertDialog, AlertDialogClose, AlertDialogContent, AlertDialogTitle, AlertDialogTrigger } from "@ui-sdk/react/alert-dialog";
+import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
+import { Menu, MenuCheckboxItem, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuItemIndicator, MenuRadioGroup, MenuRadioItem, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from "@ui-sdk/react/menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@ui-sdk/react/select";
+import { Drawer, DrawerContent, DrawerTrigger } from "@ui-sdk/react/drawer";
+import { Slider, SliderControl, SliderIndicator } from "@ui-sdk/react/slider";
+import { Toast, ToastRegion, ToastTitle, createToaster } from "@ui-sdk/react/toast";
+
+const toaster = createToaster();
+const plans = [{ value: "free", label: "Free" }, { value: "pro", label: "Pro" }];
+
+export default function Lab() {
+  const [selection, setSelection] = useState("");
+  const [editing, edit] = useState(false);
+  const [log, setLog] = useState("none");
+  return (
+    <div>
+      <Slider thumbAlignment="edge" min={-10}><SliderControl><SliderIndicator /></SliderControl></Slider>
+      <Slider thumbAlignment="edge" defaultValue={[20, 80]}><SliderControl><SliderIndicator data-testid="pair" /></SliderControl></Slider>
+      <Slider><SliderControl data-testid="center" /></Slider>
+      <p data-testid="selection">{selection}</p>
+      <p data-testid="log">log:{log}</p>
+      <Dialog onOpenChange={(open, d) => setLog(`dialog ${open} ${d.reason} ${d.returnValue ?? "-"}`)}>
+        <DialogTrigger className="t">{(s) => (s.open ? "Viewing" : "Open dialog")}</DialogTrigger>
+        <DialogBackdrop className="bd" />
+        <DialogContent className={(s) => `content ${s.presentation}`}>
+          <DialogTitle>Share link</DialogTitle>
+          <DialogClose value="save">Save</DialogClose>
+        </DialogContent>
+      </Dialog>
+      <button onClick={() => edit(true)}>Rename</button>
+      <Dialog open={editing} onOpenChange={edit}><DialogContent><input defaultValue="Porto" /></DialogContent></Dialog>
+      <Dialog presentation="sheet">
+        <DialogTrigger>Open sheet</DialogTrigger>
+        <DialogContent>Sheet body</DialogContent>
+      </Dialog>
+      <AlertDialog>
+        <AlertDialogTrigger>Delete</AlertDialogTrigger>
+        <AlertDialogContent><AlertDialogTitle>Sure?</AlertDialogTitle><AlertDialogClose value="confirm">Yes</AlertDialogClose></AlertDialogContent>
+      </AlertDialog>
+      <Popover>
+        <PopoverTrigger onClick={(e) => e.preventDefault()}>Blocked</PopoverTrigger>
+        <PopoverContent side="start" align="end" sideOffset={8}>Pop</PopoverContent>
+      </Popover>
+      <Menu onAction={(v, d) => setLog(`action ${v} ${d.source}`)} onCheckedChange={(c, d) => setLog(`checked ${d.value} ${c}`)}>
+        <MenuTrigger>Edit</MenuTrigger>
+        <MenuContent>
+          <MenuItem value="undo" shortcut="mod+z" onSelect={(event, { source }) => setSelection(source)}>Undo</MenuItem>
+          <MenuItem value="keep" onSelect={(e) => e.preventDefault()}>Keep</MenuItem>
+          <MenuCheckboxItem value="wrap">Wrap<MenuItemIndicator>✓</MenuItemIndicator></MenuCheckboxItem>
+          <MenuRadioGroup defaultValue="s"><MenuRadioItem value="s">Small</MenuRadioItem><MenuRadioItem value="l">Large</MenuRadioItem></MenuRadioGroup>
+          <MenuGroup><MenuGroupLabel>Account</MenuGroupLabel><MenuItem value="profile">Profile</MenuItem></MenuGroup>
+          <MenuSub><MenuSubTrigger>Find</MenuSubTrigger><MenuSubContent><MenuItem value="find-next">Find next</MenuItem></MenuSubContent></MenuSub>
+        </MenuContent>
+      </Menu>
+      <Select items={plans} defaultValue="pro" name="plan" onValueChange={(v) => setLog(`plan ${v}`)}>
+        <SelectTrigger><SelectValue /></SelectTrigger>
+        <SelectContent>{plans.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
+      </Select>
+      <Drawer snapPoints={["50%", 1]}>
+        <DrawerTrigger>Open drawer</DrawerTrigger>
+        <DrawerContent>Drawer body</DrawerContent>
+      </Drawer>
+      <button onClick={() => toaster("Saved", { description: "Just now" })}>Toast</button>
+      <ToastRegion toaster={toaster}>{() => <Toast><ToastTitle /></Toast>}</ToastRegion>
+    </div>
+  );
+}

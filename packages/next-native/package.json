@@ -1,0 +1,172 @@
+{
+  "name": "@next-native/core",
+  "version": "1.0.0",
+  "description": "Run a Next.js 16 App Router app as a native iOS and Android app: server components drawn with UIKit and Android Views, client components in JavaScriptCore / Hermes, web islands where a DOM is needed.",
+  "keywords": [
+    "next",
+    "nextjs",
+    "react",
+    "ios",
+    "android",
+    "native",
+    "react-server-components"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/Filsommer/next-native/tree/main/packages/next-native#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Filsommer/next-native.git",
+    "directory": "packages/next-native"
+  },
+  "bugs": {
+    "url": "https://github.com/Filsommer/next-native/issues"
+  },
+  "prebuiltBaseUrl": "https://github.com/Filsommer/next-native/releases/download",
+  "type": "module",
+  "bin": {
+    "next-native": "./bin/next-native.mjs"
+  },
+  "exports": {
+    "./alert": {
+      "next-native": "./modules/alert/index.native.ts",
+      "types": "./modules/alert/types.ts",
+      "default": "./modules/alert/index.web.ts"
+    },
+    "./app-store": {
+      "next-native": "./modules/app-store/index.native.ts",
+      "types": "./modules/app-store/types.ts",
+      "default": "./modules/app-store/index.web.ts"
+    },
+    "./auth": {
+      "next-native": "./src/auth/index.native.ts",
+      "types": "./src/auth/index.ts",
+      "default": "./src/auth/index.ts"
+    },
+    "./camera": {
+      "next-native": "./modules/camera/index.native.ts",
+      "types": "./modules/camera/types.ts",
+      "default": "./modules/camera/index.web.ts"
+    },
+    "./haptics": {
+      "next-native": "./modules/haptics/index.native.ts",
+      "types": "./modules/haptics/types.ts",
+      "default": "./modules/haptics/index.web.ts"
+    },
+    "./image": {
+      "next-native": "./modules/image/index.native.ts",
+      "types": "./modules/image/types.ts",
+      "default": "./modules/image/index.web.ts"
+    },
+    "./links": {
+      "types": "./src/links/index.ts",
+      "default": "./src/links/index.ts"
+    },
+    "./platform": {
+      "types": "./modules/platform/index.ts",
+      "android": "./modules/platform/android.ts",
+      "next-native": "./modules/platform/ios.ts",
+      "default": "./modules/platform/index.ts"
+    },
+    "./platform/server": {
+      "types": "./modules/platform/server.ts",
+      "default": "./modules/platform/server.ts"
+    },
+    "./refresh": {
+      "next-native": "./src/refresh/index.native.ts",
+      "types": "./src/refresh/index.ts",
+      "default": "./src/refresh/index.ts"
+    },
+    "./compiler": "./src/compiler/index.ts",
+    "./next": {
+      "types": "./src/next.d.ts",
+      "default": "./src/next.cjs"
+    },
+    "./secure-store": {
+      "next-native": "./modules/secure-store/index.native.ts",
+      "types": "./modules/secure-store/types.ts",
+      "default": "./modules/secure-store/index.web.ts"
+    },
+    "./shared-data": {
+      "next-native": "./modules/shared-data/index.native.ts",
+      "types": "./modules/shared-data/types.ts",
+      "default": "./modules/shared-data/index.web.ts"
+    },
+    "./splash": {
+      "next-native": "./src/splash/index.native.ts",
+      "types": "./src/splash/index.ts",
+      "default": "./src/splash/index.ts"
+    },
+    "./updates": {
+      "next-native": "./src/updates/index.native.ts",
+      "types": "./src/updates/index.ts",
+      "default": "./src/updates/index.ts"
+    },
+    "./tab-bar": {
+      "next-native": "./src/tab-bar/index.native.ts",
+      "types": "./src/tab-bar/index.ts",
+      "default": "./src/tab-bar/index.ts"
+    },
+    "./tailwind.css": "./tailwind.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "bin/next-native.mjs",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.txt",
+    "src",
+    "modules",
+    "ios",
+    "android",
+    "skill",
+    "docs",
+    "tailwind.css",
+    "stamp.json",
+    "prebuilt.json",
+    "!src/**/*.ts",
+    "!src/**/*.tsx",
+    "!modules/**/*.ts",
+    "!modules/**/*.tsx",
+    "src/**/*.d.ts",
+    "modules/**/*.d.ts",
+    "!src/**/test/**",
+    "!src/**/test-fixtures/**",
+    "!ios/Tests/**",
+    "!android/tests/**",
+    "!ios/scripts/test-*.sh",
+    "!ios/scripts/make-prebuilt.ts",
+    "!android/runtime/kotlin/dev/nextnative/testing/**",
+    "!**/*.log",
+    "!**/.DS_Store"
+  ],
+  "scripts": {
+    "test": "node --experimental-strip-types --no-warnings --test src/compiler/test/watch-gate.ts && node --experimental-strip-types --no-warnings --test src/compiler/test/*.test.ts",
+    "test:cli": "node --experimental-strip-types --no-warnings --test src/cli/test/*.test.ts",
+    "prepack": "node bin/pack.mjs prepack",
+    "postpack": "node bin/pack.mjs postpack",
+    "prepublishOnly": "node bin/pack.mjs prepublishOnly"
+  },
+  "dependencies": {
+    "lightningcss": "^1.33.0",
+    "pdfjs-dist": "5.4.624",
+    "react-reconciler": "0.34.0",
+    "react-refresh": "0.19.0",
+    "rolldown": "1.2.12",
+    "scheduler": "0.28.0",
+    "wawoff2": "^2.0.1"
+  },
+  "peerDependencies": {
+    "next": ">=16.4.5 <16.6",
+    "react": "^19.3"
+  },
+  "devDependencies": {
+    "@base-ui/react": "^1.8.0",
+    "lucide-react": "^1.52.0",
+    "motion": "^12.42.2",
+    "swr": "^2.5.1",
+    "typescript": "^5.9.3",
+    "zustand": "^5.0.15"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

@@ -1,0 +1,16 @@
+"use client";
+import { useState } from "react";
+import TextareaAutosize from "react-textarea-autosize";
+
+const heights: string[] = ((globalThis as any).__heights = []);
+const SIDES = { boxSizing: "border-box", paddingTop: "8px", paddingBottom: "8px", borderTopWidth: "1px", borderBottomWidth: "1px" } as const;
+
+// a chat input (border-box, 2 to 4 rows) and a content-box one whose maxRows is below its minRows (the package's maxRows wins)
+export default function Lab() {
+  const [value, setValue] = useState("one");
+  return <>
+    <TextareaAutosize data-testid="chat" minRows={2} maxRows={4} value={value} onChange={(e) => setValue(e.target.value)}
+      onHeightChange={(h, meta) => heights.push(h + "/" + meta.rowHeight)} style={SIDES} />
+    <TextareaAutosize data-testid="capped" minRows={3} maxRows={1} />
+  </>;
+}

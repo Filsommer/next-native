@@ -1,0 +1,23 @@
+/* CSS Transitions 2: @starting-style (top level, nested, cascade order and specificity, inside @media, on ::backdrop)
+   and transition-behavior (the property, `allow-discrete` in the shorthand). The Swift and Kotlin style tests read the
+   table (ios/Tests/Style/fixtures/starting-style.json). */
+.b { opacity: 1; transition: opacity 1s; }
+@starting-style { .b { opacity: 0; scale: 0.5; } }
+.n { opacity: 1; translate: 0 0; @starting-style { opacity: 0.2; translate: 96px 0; } }
+.spec.spec { opacity: 1; }
+@starting-style { .spec.spec { opacity: 0.5; } }
+@starting-style { .spec { opacity: 0; } }
+.late { opacity: 0.9; }
+@starting-style { .late { opacity: 0.1; } }
+.late2 { opacity: 0.7; }
+@media (min-width: 600px) { @starting-style { .m { opacity: 0.25; } } }
+.c { transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete; }
+.d { transition-behavior: allow-discrete; transition-property: opacity, display; transition-duration: .3s; }
+.e { transition: all .3s allow-discrete; }
+.f { transition: opacity 1s; }
+.g { transition: display .4s 0.1s, opacity .2s linear(0, 0.5 20%, 1) allow-discrete; }
+.h { transition-behavior: normal, allow-discrete; transition-property: display, overlay; transition-duration: 0s, 0.25s; }
+.plain { opacity: 0.8; overlay: auto; }
+dialog.dl::backdrop { background-color: #0000; transition: background-color .3s; }
+dialog.dl[open]::backdrop { background-color: #00000080; }
+@starting-style { dialog.dl[open]::backdrop { background-color: #0000; } }

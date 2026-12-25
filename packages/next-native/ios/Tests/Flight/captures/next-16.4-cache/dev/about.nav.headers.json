@@ -1,0 +1,17 @@
+{
+ "name": "about.nav",
+ "request": "GET /about?_rsc=",
+ "headers": {
+  "rsc": "1",
+  "next-hmr-refresh": "1"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "no-store"
+ },
+ "bytes": 7278,
+ "ms": 17,
+ "marker": null
+}

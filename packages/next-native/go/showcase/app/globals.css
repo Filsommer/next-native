@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import "@next-native/core/tailwind.css"; /* native-look-platform, native-picker-* */
+
+/* light and dark follow the system */
+:root {
+  --background: #f2f2f7;
+  --card: #ffffff;
+  --foreground: #111114;
+  --muted: #6e6e73;
+  --line: #e2e2e7;
+  --accent: #0a84ff;
+  --chip: #ececf1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000000;
+    --card: #1c1c1e;
+    --foreground: #f5f5f7;
+    --muted: #a0a0a5;
+    --line: #2c2c2e;
+    --accent: #0a84ff;
+    --chip: #2c2c2e;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-chip: var(--chip);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}

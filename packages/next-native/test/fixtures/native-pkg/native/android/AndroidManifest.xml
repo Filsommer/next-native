@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Joins the shell's manifest: the permission beside its own, the meta-data inside its <application>. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <application>
+    <meta-data android:name="nn.testpkg.greeting" android:resource="@string/nn_testpkg_greeting" />
+    <meta-data android:name="nn.testpkg.app" android:value="${applicationId}" />
+  </application>
+</manifest>

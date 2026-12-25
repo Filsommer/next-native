@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150">
+  <rect width="200" height="150" fill="#f4f4f4"/>
+  <svg x="10" y="10" width="80" height="60" viewBox="0 0 20 20"><circle cx="10" cy="10" r="12" fill="crimson"/></svg>
+  <svg x="110" y="10" width="80" height="60"><circle cx="40" cy="30" r="40" fill="seagreen"/></svg>
+  <svg x="10" y="80" width="180" height="60" viewBox="0 0 10 10" preserveAspectRatio="xMaxYMid meet"><rect width="10" height="10" fill="navy"/></svg>
+</svg>

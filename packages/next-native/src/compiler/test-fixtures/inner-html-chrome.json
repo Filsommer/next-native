@@ -1,0 +1,233 @@
+{
+ "chrome": "158.0.8127.89",
+ "react": "19.3.1",
+ "cases": [
+  {
+   "name": "text-escapes",
+   "outer": "<p class=\"lead\" id=\"intro\">a &amp; b &lt; c &gt; d \"q\" 's' x&nbsp;y</p>",
+   "inner": "a &amp; b &lt; c &gt; d \"q\" 's' x&nbsp;y",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"p\",{\"className\":\"lead\",\"id\":\"intro\"},2,9002,\"a & b < c > d \\\"q\\\" 's' x y\",3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"p\",null,{\"className\":\"lead\",\"id\":\"intro\",\"children\":[\"a & b < c > d \\\"q\\\" 's' x y\"]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "attribute-escapes",
+   "outer": "<div title=\"a &quot;b&quot; &amp; &lt;c&gt; 'd'\" data-x=\"n&nbsp;b\" aria-label=\"Close &lt;dialog&gt;\">x</div>",
+   "inner": "x",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"div\",{\"title\":\"a \\\"b\\\" & <c> 'd'\",\"data-x\":\"n b\",\"aria-label\":\"Close <dialog>\"},2,9002,\"x\",3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"div\",null,{\"title\":\"a \\\"b\\\" & <c> 'd'\",\"data-x\":\"n b\",\"aria-label\":\"Close <dialog>\",\"children\":[\"x\"]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "data-aria",
+   "outer": "<button type=\"button\" aria-pressed=\"true\" aria-hidden=\"false\" data-state=\"open\" data-active=\"true\" data-n=\"3\">Go</button>",
+   "inner": "Go",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"button\",{\"type\":\"button\",\"aria-pressed\":true,\"aria-hidden\":false,\"data-state\":\"open\",\"data-active\":true,\"data-n\":3},2,9002,\"Go\",3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"button\",null,{\"type\":\"button\",\"aria-pressed\":true,\"aria-hidden\":false,\"data-state\":\"open\",\"data-active\":true,\"data-n\":3,\"children\":[\"Go\"]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "class-id-order",
+   "outer": "<section id=\"s\" class=\"a b  c\" role=\"region\" tabindex=\"-1\" dir=\"rtl\" lang=\"ar\"><span>مرحبا</span></section>",
+   "inner": "<span>مرحبا</span>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"section\",{\"id\":\"s\",\"className\":\"a b  c\",\"role\":\"region\",\"tabIndex\":-1,\"dir\":\"rtl\",\"lang\":\"ar\"},1,9002,\"span\",{},2,9003,\"مرحبا\",3,9002,9003,3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"section\",null,{\"id\":\"s\",\"className\":\"a b  c\",\"role\":\"region\",\"tabIndex\":-1,\"dir\":\"rtl\",\"lang\":\"ar\",\"children\":[[\"$\",\"span\",null,{\"children\":[\"مرحبا\"]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "style-object",
+   "outer": "<div style=\"color: red; font-size: 12px; margin-top: 0px; line-height: 1.5; opacity: 0; z-index: 2; --brand: #f00; -webkit-line-clamp: 2; background-color: rgb(1, 2, 3); flex-grow: 1;\">styled</div>",
+   "inner": "styled",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"div\",{\"style\":{\"color\":\"red\",\"fontSize\":12,\"marginTop\":0,\"lineHeight\":1.5,\"opacity\":0,\"zIndex\":2,\"--brand\":\"#f00\",\"WebkitLineClamp\":2,\"backgroundColor\":\"rgb(1, 2, 3)\",\"flexGrow\":1}},2,9002,\"styled\",3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"div\",null,{\"style\":{\"color\":\"red\",\"fontSize\":12,\"marginTop\":0,\"lineHeight\":1.5,\"opacity\":0,\"zIndex\":2,\"--brand\":\"#f00\",\"WebkitLineClamp\":2,\"backgroundColor\":\"rgb(1, 2, 3)\",\"flexGrow\":1},\"children\":[\"styled\"]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "style-empty",
+   "outer": "<div><span style=\"display: none;\">hidden</span></div>",
+   "inner": "<span style=\"display: none;\">hidden</span>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"div\",{\"style\":{}},1,9002,\"span\",{\"style\":{\"display\":\"none\"}},2,9003,\"hidden\",3,9002,9003,3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"div\",null,{\"style\":{},\"children\":[[\"$\",\"span\",null,{\"style\":{\"display\":\"none\"},\"children\":[\"hidden\"]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "booleans",
+   "outer": "<form novalidate=\"\"><input disabled=\"\" required=\"\" readonly=\"\"><button formnovalidate=\"\">b</button><div hidden=\"\">h</div><details open=\"\"><summary>s</summary>body</details></form>",
+   "inner": "<input disabled=\"\" required=\"\" readonly=\"\"><button formnovalidate=\"\">b</button><div hidden=\"\">h</div><details open=\"\"><summary>s</summary>body</details>",
+   "serverOuter": "<form novalidate=\"\"><input disabled=\"\" required=\"\" readonly=\"\"><button formnovalidate=\"\">b</button><details open=\"\"><summary>s</summary>body</details></form>",
+   "serverInner": "<input disabled=\"\" required=\"\" readonly=\"\"><button formnovalidate=\"\">b</button><details open=\"\"><summary>s</summary>body</details>",
+   "serverWhy": "a server <div hidden> is not in the native tree (FlightTreeBuilder leaves it out)",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"form\",{\"noValidate\":true},1,9002,\"input\",{\"disabled\":true,\"required\":true,\"readOnly\":true,\"autoFocus\":true},3,9001,9002,1,9003,\"button\",{\"disabled\":false,\"formNoValidate\":true},2,9004,\"b\",3,9003,9004,3,9001,9003,1,9005,\"div\",{\"hidden\":true},2,9006,\"h\",3,9005,9006,3,9001,9005,1,9007,\"details\",{\"open\":true},1,9008,\"summary\",{},2,9009,\"s\",3,9008,9009,3,9007,9008,2,9010,\"body\",3,9007,9010,3,9001,9007,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"form\",null,{\"noValidate\":true,\"children\":[[\"$\",\"input\",null,{\"disabled\":true,\"required\":true,\"readOnly\":true,\"autoFocus\":true}],[\"$\",\"button\",null,{\"disabled\":false,\"formNoValidate\":true,\"children\":[\"b\"]}],[\"$\",\"div\",null,{\"hidden\":true,\"children\":[\"h\"]}],[\"$\",\"details\",null,{\"open\":true,\"children\":[[\"$\",\"summary\",null,{\"children\":[\"s\"]}],\"body\"]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "media",
+   "outer": "<video src=\"/v.mp4\" autoplay=\"\" loop=\"\" playsinline=\"\" controls=\"\" poster=\"/p.jpg\" preload=\"none\"></video>",
+   "inner": "",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"video\",{\"src\":\"/v.mp4\",\"autoPlay\":true,\"muted\":true,\"loop\":true,\"playsInline\":true,\"controls\":true,\"poster\":\"/p.jpg\",\"preload\":\"none\"},3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"video\",null,{\"src\":\"/v.mp4\",\"autoPlay\":true,\"muted\":true,\"loop\":true,\"playsInline\":true,\"controls\":true,\"poster\":\"/p.jpg\",\"preload\":\"none\"}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "input-checkbox",
+   "outer": "<input class=\"c\" id=\"agree\" type=\"checkbox\" checked=\"\" name=\"agree\">",
+   "inner": "",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"input\",{\"className\":\"c\",\"type\":\"checkbox\",\"name\":\"agree\",\"defaultChecked\":true,\"id\":\"agree\"},3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"input\",null,{\"className\":\"c\",\"type\":\"checkbox\",\"name\":\"agree\",\"defaultChecked\":true,\"id\":\"agree\"}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "input-text",
+   "outer": "<input placeholder=\"p\" maxlength=\"5\" autocomplete=\"off\" inputmode=\"numeric\" type=\"text\" value=\"v &amp; &quot;w&quot;\" name=\"q\">",
+   "inner": "",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"input\",{\"value\":\"v & \\\"w\\\"\",\"placeholder\":\"p\",\"type\":\"text\",\"maxLength\":5,\"autoComplete\":\"off\",\"inputMode\":\"numeric\",\"name\":\"q\"},3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"input\",null,{\"value\":\"v & \\\"w\\\"\",\"placeholder\":\"p\",\"type\":\"text\",\"maxLength\":5,\"autoComplete\":\"off\",\"inputMode\":\"numeric\",\"name\":\"q\"}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "input-unchecked",
+   "outer": "<input type=\"radio\" value=\"1\" name=\"r\">",
+   "inner": "",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"input\",{\"type\":\"radio\",\"name\":\"r\",\"value\":\"1\",\"checked\":false},3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"input\",null,{\"type\":\"radio\",\"name\":\"r\",\"value\":\"1\",\"checked\":false}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "textarea",
+   "outer": "<textarea rows=\"3\">hi &lt;b&gt;\nthere</textarea>",
+   "inner": "hi &lt;b&gt;\nthere",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"textarea\",{\"defaultValue\":\"hi <b>\\nthere\",\"rows\":3,\"cols\":0},3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"textarea\",null,{\"defaultValue\":\"hi <b>\\nthere\",\"rows\":3,\"cols\":0}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "label-for",
+   "outer": "<label for=\"agree\" class=\"l\">Agree</label>",
+   "inner": "Agree",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"label\",{\"htmlFor\":\"agree\",\"className\":\"l\"},2,9002,\"Agree\",3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"label\",null,{\"htmlFor\":\"agree\",\"className\":\"l\",\"children\":[\"Agree\"]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "voids",
+   "outer": "<div>a<br>b<hr class=\"sep\"><img alt=\"A &quot;pic&quot;\" width=\"10\" height=\"10\" loading=\"lazy\" srcset=\"/a.png 1x, /a@2x.png 2x\" src=\"/a.png\"><wbr>c</div>",
+   "inner": "a<br>b<hr class=\"sep\"><img alt=\"A &quot;pic&quot;\" width=\"10\" height=\"10\" loading=\"lazy\" srcset=\"/a.png 1x, /a@2x.png 2x\" src=\"/a.png\"><wbr>c",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"div\",{},2,9002,\"a\",3,9001,9002,1,9003,\"br\",{},3,9001,9003,2,9004,\"b\",3,9001,9004,1,9005,\"hr\",{\"className\":\"sep\"},3,9001,9005,1,9006,\"img\",{\"src\":\"/a.png\",\"alt\":\"A \\\"pic\\\"\",\"width\":10,\"height\":10,\"srcSet\":\"/a.png 1x, /a@2x.png 2x\",\"loading\":\"lazy\"},3,9001,9006,1,9007,\"wbr\",{},3,9001,9007,2,9008,\"c\",3,9001,9008,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"div\",null,{\"children\":[\"a\",[\"$\",\"br\",null,{}],\"b\",[\"$\",\"hr\",null,{\"className\":\"sep\"}],[\"$\",\"img\",null,{\"src\":\"/a.png\",\"alt\":\"A \\\"pic\\\"\",\"width\":10,\"height\":10,\"srcSet\":\"/a.png 1x, /a@2x.png 2x\",\"loading\":\"lazy\"}],[\"$\",\"wbr\",null,{}],\"c\"]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "links",
+   "outer": "<nav><a href=\"/x?a=1&amp;b=2\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"link\">X</a><a href=\"\">empty</a><a download=\"\" href=\"/f.csv\">f</a></nav>",
+   "inner": "<a href=\"/x?a=1&amp;b=2\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"link\">X</a><a href=\"\">empty</a><a download=\"\" href=\"/f.csv\">f</a>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"nav\",{},1,9002,\"a\",{\"href\":\"/x?a=1&b=2\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"className\":\"link\"},2,9003,\"X\",3,9002,9003,3,9001,9002,1,9004,\"a\",{\"href\":\"\"},2,9005,\"empty\",3,9004,9005,3,9001,9004,1,9006,\"a\",{\"download\":true,\"href\":\"/f.csv\"},2,9007,\"f\",3,9006,9007,3,9001,9006,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"nav\",null,{\"children\":[[\"$\",\"a\",null,{\"href\":\"/x?a=1&b=2\",\"target\":\"_blank\",\"rel\":\"noopener noreferrer\",\"className\":\"link\",\"children\":[\"X\"]}],[\"$\",\"a\",null,{\"href\":\"\",\"children\":[\"empty\"]}],[\"$\",\"a\",null,{\"download\":true,\"href\":\"/f.csv\",\"children\":[\"f\"]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "editable",
+   "outer": "<div contenteditable=\"true\" spellcheck=\"false\" draggable=\"true\">Edit <b>me</b></div>",
+   "inner": "Edit <b>me</b>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"div\",{\"contentEditable\":true,\"spellCheck\":false,\"draggable\":true,\"suppressContentEditableWarning\":true},2,9002,\"Edit \",3,9001,9002,1,9003,\"b\",{},2,9004,\"me\",3,9003,9004,3,9001,9003,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"div\",null,{\"contentEditable\":true,\"spellCheck\":false,\"draggable\":true,\"suppressContentEditableWarning\":true,\"children\":[\"Edit \",[\"$\",\"b\",null,{\"children\":[\"me\"]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "unknown-props",
+   "outer": "<div foo=\"bar\" somenumber=\"4\" x-custom=\"y\" popover=\"auto\" inert=\"\" itemscope=\"\" itemprop=\"name\">u</div>",
+   "inner": "u",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"div\",{\"foo\":\"bar\",\"unknownBool\":true,\"someNumber\":4,\"x-custom\":\"y\",\"popover\":\"auto\",\"inert\":true,\"itemScope\":true,\"itemProp\":\"name\"},2,9002,\"u\",3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"div\",null,{\"foo\":\"bar\",\"unknownBool\":true,\"someNumber\":4,\"x-custom\":\"y\",\"popover\":\"auto\",\"inert\":true,\"itemScope\":true,\"itemProp\":\"name\",\"children\":[\"u\"]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "table",
+   "outer": "<table class=\"t\"><tbody><tr><td colspan=\"2\" rowspan=\"1\">1</td><th scope=\"col\">h</th></tr></tbody></table>",
+   "inner": "<tbody><tr><td colspan=\"2\" rowspan=\"1\">1</td><th scope=\"col\">h</th></tr></tbody>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"table\",{\"className\":\"t\"},1,9002,\"tbody\",{},1,9003,\"tr\",{},1,9004,\"td\",{\"colSpan\":2,\"rowSpan\":1},2,9005,\"1\",3,9004,9005,3,9003,9004,1,9006,\"th\",{\"scope\":\"col\"},2,9007,\"h\",3,9006,9007,3,9003,9006,3,9002,9003,3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"table\",null,{\"className\":\"t\",\"children\":[[\"$\",\"tbody\",null,{\"children\":[[\"$\",\"tr\",null,{\"children\":[[\"$\",\"td\",null,{\"colSpan\":2,\"rowSpan\":1,\"children\":[\"1\"]}],[\"$\",\"th\",null,{\"scope\":\"col\",\"children\":[\"h\"]}]]}]]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "list-ol",
+   "outer": "<ol start=\"3\" reversed=\"\"><li value=\"5\">five</li><li>six</li></ol>",
+   "inner": "<li value=\"5\">five</li><li>six</li>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"ol\",{\"start\":3,\"reversed\":true},1,9002,\"li\",{\"value\":5},2,9003,\"five\",3,9002,9003,3,9001,9002,1,9004,\"li\",{},2,9005,\"six\",3,9004,9005,3,9001,9004,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"ol\",null,{\"start\":3,\"reversed\":true,\"children\":[[\"$\",\"li\",null,{\"value\":5,\"children\":[\"five\"]}],[\"$\",\"li\",null,{\"children\":[\"six\"]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "pre-whitespace",
+   "outer": "<pre>\nline 1\n  line 2\t&lt;tab&gt;</pre>",
+   "inner": "\nline 1\n  line 2\t&lt;tab&gt;",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"pre\",{},2,9002,\"\\nline 1\\n  line 2\\t<tab>\",3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"pre\",null,{\"children\":[\"\\nline 1\\n  line 2\\t<tab>\"]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "rich-text",
+   "outer": "<article class=\"prose\"><h2>Title &amp; more</h2><p>Some <strong>bold</strong>, <em>italic</em> and <code>a &lt; b</code>.</p><ul><li>one</li><li><a href=\"#two\">two</a></li></ul><blockquote>“Quote” — someone</blockquote></article>",
+   "inner": "<h2>Title &amp; more</h2><p>Some <strong>bold</strong>, <em>italic</em> and <code>a &lt; b</code>.</p><ul><li>one</li><li><a href=\"#two\">two</a></li></ul><blockquote>“Quote” — someone</blockquote>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"article\",{\"className\":\"prose\"},1,9002,\"h2\",{},2,9003,\"Title & more\",3,9002,9003,3,9001,9002,1,9004,\"p\",{},2,9005,\"Some \",3,9004,9005,1,9006,\"strong\",{},2,9007,\"bold\",3,9006,9007,3,9004,9006,2,9008,\", \",3,9004,9008,1,9009,\"em\",{},2,9010,\"italic\",3,9009,9010,3,9004,9009,2,9011,\" and \",3,9004,9011,1,9012,\"code\",{},2,9013,\"a < b\",3,9012,9013,3,9004,9012,2,9014,\".\",3,9004,9014,3,9001,9004,1,9015,\"ul\",{},1,9016,\"li\",{},2,9017,\"one\",3,9016,9017,3,9015,9016,1,9018,\"li\",{},1,9019,\"a\",{\"href\":\"#two\"},2,9020,\"two\",3,9019,9020,3,9018,9019,3,9015,9018,3,9001,9015,1,9021,\"blockquote\",{},2,9022,\"“Quote” — someone\",3,9021,9022,3,9001,9021,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"article\",null,{\"className\":\"prose\",\"children\":[[\"$\",\"h2\",null,{\"children\":[\"Title & more\"]}],[\"$\",\"p\",null,{\"children\":[\"Some \",[\"$\",\"strong\",null,{\"children\":[\"bold\"]}],\", \",[\"$\",\"em\",null,{\"children\":[\"italic\"]}],\" and \",[\"$\",\"code\",null,{\"children\":[\"a < b\"]}],\".\"]}],[\"$\",\"ul\",null,{\"children\":[[\"$\",\"li\",null,{\"children\":[\"one\"]}],[\"$\",\"li\",null,{\"children\":[[\"$\",\"a\",null,{\"href\":\"#two\",\"children\":[\"two\"]}]]}]]}],[\"$\",\"blockquote\",null,{\"children\":[\"“Quote” — someone\"]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "svg-icon",
+   "outer": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"icon\" aria-hidden=\"true\"><path d=\"M5 12h14\" fill-rule=\"evenodd\" clip-rule=\"evenodd\"></path><circle cx=\"12\" cy=\"12\" r=\"3.5\"></circle></svg>",
+   "inner": "<path d=\"M5 12h14\" fill-rule=\"evenodd\" clip-rule=\"evenodd\"></path><circle cx=\"12\" cy=\"12\" r=\"3.5\"></circle>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"svg\",{\"xmlns\":\"http://www.w3.org/2000/svg\",\"viewBox\":\"0 0 24 24\",\"width\":24,\"height\":24,\"fill\":\"none\",\"stroke\":\"currentColor\",\"strokeWidth\":2,\"strokeLinecap\":\"round\",\"strokeLinejoin\":\"round\",\"className\":\"icon\",\"aria-hidden\":\"true\"},1,9002,\"path\",{\"d\":\"M5 12h14\",\"fillRule\":\"evenodd\",\"clipRule\":\"evenodd\"},3,9001,9002,1,9003,\"circle\",{\"cx\":12,\"cy\":12,\"r\":3.5},3,9001,9003,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"svg\",null,{\"xmlns\":\"http://www.w3.org/2000/svg\",\"viewBox\":\"0 0 24 24\",\"width\":24,\"height\":24,\"fill\":\"none\",\"stroke\":\"currentColor\",\"strokeWidth\":2,\"strokeLinecap\":\"round\",\"strokeLinejoin\":\"round\",\"className\":\"icon\",\"aria-hidden\":\"true\",\"children\":[[\"$\",\"path\",null,{\"d\":\"M5 12h14\",\"fillRule\":\"evenodd\",\"clipRule\":\"evenodd\"}],[\"$\",\"circle\",null,{\"cx\":12,\"cy\":12,\"r\":3.5}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "svg-names",
+   "outer": "<svg viewBox=\"0 0 10 10\"><defs><linearGradient id=\"g\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"10\" y2=\"0\"><stop offset=\"0%\" stop-color=\"#fff\" stop-opacity=\"0.5\"></stop></linearGradient><clipPath id=\"c\"><rect width=\"10\" height=\"10\" rx=\"2\"></rect></clipPath></defs><use xlink:href=\"#g\" href=\"#g\"></use><text x=\"1\" y=\"9\" text-anchor=\"middle\" dominant-baseline=\"central\" font-size=\"4\">A&amp;B</text><foreignObject width=\"10\" height=\"10\"><div class=\"fo\" tabindex=\"0\">html</div></foreignObject></svg>",
+   "inner": "<defs><linearGradient id=\"g\" gradientUnits=\"userSpaceOnUse\" x1=\"0\" y1=\"0\" x2=\"10\" y2=\"0\"><stop offset=\"0%\" stop-color=\"#fff\" stop-opacity=\"0.5\"></stop></linearGradient><clipPath id=\"c\"><rect width=\"10\" height=\"10\" rx=\"2\"></rect></clipPath></defs><use xlink:href=\"#g\" href=\"#g\"></use><text x=\"1\" y=\"9\" text-anchor=\"middle\" dominant-baseline=\"central\" font-size=\"4\">A&amp;B</text><foreignObject width=\"10\" height=\"10\"><div class=\"fo\" tabindex=\"0\">html</div></foreignObject>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"svg\",{\"viewBox\":\"0 0 10 10\"},1,9002,\"defs\",{},1,9003,\"linearGradient\",{\"id\":\"g\",\"gradientUnits\":\"userSpaceOnUse\",\"x1\":0,\"y1\":0,\"x2\":10,\"y2\":0},1,9004,\"stop\",{\"offset\":\"0%\",\"stopColor\":\"#fff\",\"stopOpacity\":0.5},3,9003,9004,3,9002,9003,1,9005,\"clipPath\",{\"id\":\"c\"},1,9006,\"rect\",{\"width\":10,\"height\":10,\"rx\":2},3,9005,9006,3,9002,9005,3,9001,9002,1,9007,\"use\",{\"xlinkHref\":\"#g\",\"href\":\"#g\"},3,9001,9007,1,9008,\"text\",{\"x\":1,\"y\":9,\"textAnchor\":\"middle\",\"dominantBaseline\":\"central\",\"fontSize\":4},2,9009,\"A&B\",3,9008,9009,3,9001,9008,1,9010,\"foreignObject\",{\"width\":10,\"height\":10},1,9011,\"div\",{\"className\":\"fo\",\"tabIndex\":0},2,9012,\"html\",3,9011,9012,3,9010,9011,3,9001,9010,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"svg\",null,{\"viewBox\":\"0 0 10 10\",\"children\":[[\"$\",\"defs\",null,{\"children\":[[\"$\",\"linearGradient\",null,{\"id\":\"g\",\"gradientUnits\":\"userSpaceOnUse\",\"x1\":0,\"y1\":0,\"x2\":10,\"y2\":0,\"children\":[[\"$\",\"stop\",null,{\"offset\":\"0%\",\"stopColor\":\"#fff\",\"stopOpacity\":0.5}]]}],[\"$\",\"clipPath\",null,{\"id\":\"c\",\"children\":[[\"$\",\"rect\",null,{\"width\":10,\"height\":10,\"rx\":2}]]}]]}],[\"$\",\"use\",null,{\"xlinkHref\":\"#g\",\"href\":\"#g\"}],[\"$\",\"text\",null,{\"x\":1,\"y\":9,\"textAnchor\":\"middle\",\"dominantBaseline\":\"central\",\"fontSize\":4,\"children\":[\"A&B\"]}],[\"$\",\"foreignObject\",null,{\"width\":10,\"height\":10,\"children\":[[\"$\",\"div\",null,{\"className\":\"fo\",\"tabIndex\":0,\"children\":[\"html\"]}]]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "mathml",
+   "outer": "<math display=\"block\"><mrow><mi>x</mi><mo>&lt;</mo><mn>2</mn></mrow></math>",
+   "inner": "<mrow><mi>x</mi><mo>&lt;</mo><mn>2</mn></mrow>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"math\",{\"display\":\"block\"},1,9002,\"mrow\",{},1,9003,\"mi\",{},2,9004,\"x\",3,9003,9004,3,9002,9003,1,9005,\"mo\",{},2,9006,\"<\",3,9005,9006,3,9002,9005,1,9007,\"mn\",{},2,9008,\"2\",3,9007,9008,3,9002,9007,3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"math\",null,{\"display\":\"block\",\"children\":[[\"$\",\"mrow\",null,{\"children\":[[\"$\",\"mi\",null,{\"children\":[\"x\"]}],[\"$\",\"mo\",null,{\"children\":[\"<\"]}],[\"$\",\"mn\",null,{\"children\":[\"2\"]}]]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "form-attrs",
+   "outer": "<form action=\"/search\" method=\"get\" enctype=\"multipart/form-data\" accept-charset=\"utf-8\" autocomplete=\"off\"><select name=\"s\"><option value=\"a\">A</option><option value=\"b\" selected=\"\">B</option></select><select multiple=\"\" name=\"m\" size=\"2\"><option>One</option></select><output for=\"a b\" name=\"o\">0</output></form>",
+   "inner": "<select name=\"s\"><option value=\"a\">A</option><option value=\"b\" selected=\"\">B</option></select><select multiple=\"\" name=\"m\" size=\"2\"><option>One</option></select><output for=\"a b\" name=\"o\">0</output>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"form\",{\"action\":\"/search\",\"method\":\"get\",\"encType\":\"multipart/form-data\",\"acceptCharset\":\"utf-8\",\"autoComplete\":\"off\"},1,9002,\"select\",{\"name\":\"s\",\"defaultValue\":\"b\"},1,9003,\"option\",{\"value\":\"a\"},2,9004,\"A\",3,9003,9004,3,9002,9003,1,9005,\"option\",{\"value\":\"b\"},2,9006,\"B\",3,9005,9006,3,9002,9005,3,9001,9002,1,9007,\"select\",{\"name\":\"m\",\"multiple\":true,\"size\":2},1,9008,\"option\",{},2,9009,\"One\",3,9008,9009,3,9007,9008,3,9001,9007,1,9010,\"output\",{\"htmlFor\":\"a b\",\"name\":\"o\"},2,9011,\"0\",3,9010,9011,3,9001,9010,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"form\",null,{\"action\":\"/search\",\"method\":\"get\",\"encType\":\"multipart/form-data\",\"acceptCharset\":\"utf-8\",\"autoComplete\":\"off\",\"children\":[[\"$\",\"select\",null,{\"name\":\"s\",\"defaultValue\":\"b\",\"children\":[[\"$\",\"option\",null,{\"value\":\"a\",\"children\":[\"A\"]}],[\"$\",\"option\",null,{\"value\":\"b\",\"children\":[\"B\"]}]]}],[\"$\",\"select\",null,{\"name\":\"m\",\"multiple\":true,\"size\":2,\"children\":[[\"$\",\"option\",null,{\"children\":[\"One\"]}]]}],[\"$\",\"output\",null,{\"htmlFor\":\"a b\",\"name\":\"o\",\"children\":[\"0\"]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "select-default",
+   "outer": "<select name=\"s\"><optgroup label=\"G\"><option value=\"a\">A</option><option value=\"b\" selected=\"\">B</option></optgroup><option>b</option></select>",
+   "inner": "<optgroup label=\"G\"><option value=\"a\">A</option><option value=\"b\" selected=\"\">B</option></optgroup><option>b</option>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"select\",{\"name\":\"s\",\"defaultValue\":\"b\"},1,9002,\"optgroup\",{\"label\":\"G\"},1,9003,\"option\",{\"value\":\"a\"},2,9004,\"A\",3,9003,9004,3,9002,9003,1,9005,\"option\",{\"value\":\"b\"},2,9006,\"B\",3,9005,9006,3,9002,9005,3,9001,9002,1,9007,\"option\",{},2,9008,\"b\",3,9007,9008,3,9001,9007,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"select\",null,{\"name\":\"s\",\"defaultValue\":\"b\",\"children\":[[\"$\",\"optgroup\",null,{\"label\":\"G\",\"children\":[[\"$\",\"option\",null,{\"value\":\"a\",\"children\":[\"A\"]}],[\"$\",\"option\",null,{\"value\":\"b\",\"children\":[\"B\"]}]]}],[\"$\",\"option\",null,{\"children\":[\"b\"]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "option-selected-attr",
+   "outer": "<select multiple=\"\"><option value=\"a\" selected=\"\">A</option><option value=\"b\">B</option><option value=\"c\" selected=\"\">C</option></select>",
+   "inner": "<option value=\"a\" selected=\"\">A</option><option value=\"b\">B</option><option value=\"c\" selected=\"\">C</option>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"select\",{\"defaultValue\":[\"a\",\"c\"],\"multiple\":true},1,9002,\"option\",{\"value\":\"a\"},2,9003,\"A\",3,9002,9003,3,9001,9002,1,9004,\"option\",{\"value\":\"b\"},2,9005,\"B\",3,9004,9005,3,9001,9004,1,9006,\"option\",{\"value\":\"c\"},2,9007,\"C\",3,9006,9007,3,9001,9006,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"select\",null,{\"defaultValue\":[\"a\",\"c\"],\"multiple\":true,\"children\":[[\"$\",\"option\",null,{\"value\":\"a\",\"children\":[\"A\"]}],[\"$\",\"option\",null,{\"value\":\"b\",\"children\":[\"B\"]}],[\"$\",\"option\",null,{\"value\":\"c\",\"children\":[\"C\"]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "iframe-meta",
+   "outer": "<div><iframe src=\"/e\" title=\"embed\" allowfullscreen=\"\" frameborder=\"0\" sandbox=\"allow-scripts\"></iframe><progress value=\"0.5\" max=\"1\"></progress><meter value=\"2\" min=\"0\" max=\"4\"></meter></div>",
+   "inner": "<iframe src=\"/e\" title=\"embed\" allowfullscreen=\"\" frameborder=\"0\" sandbox=\"allow-scripts\"></iframe><progress value=\"0.5\" max=\"1\"></progress><meter value=\"2\" min=\"0\" max=\"4\"></meter>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"div\",{},1,9002,\"iframe\",{\"src\":\"/e\",\"title\":\"embed\",\"allowFullScreen\":true,\"frameBorder\":0,\"sandbox\":\"allow-scripts\"},3,9001,9002,1,9003,\"progress\",{\"value\":0.5,\"max\":1},3,9001,9003,1,9004,\"meter\",{\"value\":2,\"min\":0,\"max\":4},3,9001,9004,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"div\",null,{\"children\":[[\"$\",\"iframe\",null,{\"src\":\"/e\",\"title\":\"embed\",\"allowFullScreen\":true,\"frameBorder\":0,\"sandbox\":\"allow-scripts\"}],[\"$\",\"progress\",null,{\"value\":0.5,\"max\":1}],[\"$\",\"meter\",null,{\"value\":2,\"min\":0,\"max\":4}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "unicode",
+   "outer": "<p>emoji 👋🏽 cjk 漢字 rtl עברית zwj 👨‍👩‍👧 nbsp&nbsp;end</p>",
+   "inner": "emoji 👋🏽 cjk 漢字 rtl עברית zwj 👨‍👩‍👧 nbsp&nbsp;end",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"p\",{},2,9002,\"emoji 👋🏽 cjk 漢字 rtl עברית zwj 👨‍👩‍👧 nbsp end\",3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"p\",null,{\"children\":[\"emoji 👋🏽 cjk 漢字 rtl עברית zwj 👨‍👩‍👧 nbsp end\"]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "numbers",
+   "outer": "<div data-big=\"1e+21\" data-small=\"0.000001\" data-neg=\"-0.5\" data-int=\"42\" width=\"100.25\">n</div>",
+   "inner": "n",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"div\",{\"data-big\":1e+21,\"data-small\":0.000001,\"data-neg\":-0.5,\"data-int\":42,\"width\":100.25},2,9002,\"n\",3,9001,9002,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"div\",null,{\"data-big\":1e+21,\"data-small\":0.000001,\"data-neg\":-0.5,\"data-int\":42,\"width\":100.25,\"children\":[\"n\"]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "nested-empty",
+   "outer": "<div class=\"outer\"><div></div><span></span><p><i></i></p></div>",
+   "inner": "<div></div><span></span><p><i></i></p>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"div\",{\"className\":\"outer\"},1,9002,\"div\",{},3,9001,9002,1,9003,\"span\",{},2,9004,\"\",3,9003,9004,3,9001,9003,1,9005,\"p\",{},1,9006,\"i\",{},3,9005,9006,3,9001,9005,3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"div\",null,{\"className\":\"outer\",\"children\":[[\"$\",\"div\",null,{}],[\"$\",\"span\",null,{\"children\":[\"\"]}],[\"$\",\"p\",null,{\"children\":[[\"$\",\"i\",null,{}]]}]]}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  },
+  {
+   "name": "dangerously-set",
+   "outer": "<div class=\"cms\"><p>Hi <b class=\"x\">there</b> &amp; <i>you</i></p><ul><li>one</li><li data-k=\"v\">two</li></ul><img src=\"/i.png\" alt=\"i\"><br></div>",
+   "inner": "<p>Hi <b class=\"x\">there</b> &amp; <i>you</i></p><ul><li>one</li><li data-k=\"v\">two</li></ul><img src=\"/i.png\" alt=\"i\"><br>",
+   "commit": "[1,9000,\"div\",{\"id\":\"nn-case\"},1,9001,\"div\",{\"className\":\"cms\",\"dangerouslySetInnerHTML\":{\"__html\":\"<p>Hi <b class=\\\"x\\\">there</b> &amp; <i>you</i></p><ul><li>one</li><li data-k=\\\"v\\\">two</li></ul><img src=\\\"/i.png\\\" alt=\\\"i\\\"><br>\"}},3,9000,9001]",
+   "rsc": "0:{\"f\":[[[\"\",{}],[[\"$\",\"div\",null,{\"id\":\"nn-case\",\"children\":[\"$\",\"div\",null,{\"className\":\"cms\",\"dangerouslySetInnerHTML\":{\"__html\":\"<p>Hi <b class=\\\"x\\\">there</b> &amp; <i>you</i></p><ul><li>one</li><li data-k=\\\"v\\\">two</li></ul><img src=\\\"/i.png\\\" alt=\\\"i\\\"><br>\"}}]}],{},null,false,null],null,false]],\"q\":\"\",\"i\":true,\"S\":false,\"h\":null,\"b\":\"x\"}\n"
+  }
+ ]
+}

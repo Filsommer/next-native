@@ -1,0 +1,271 @@
+#!/usr/bin/env node
+// next-native-push check [--app <dir>] [--probe sandbox|production|fcm] — the sender's configuration and the app's
+// setup, without sending a notification. iOS: APNS_TEAM_ID, APNS_KEY_ID, APNS_KEY (the .p8 text) or APNS_KEY_FILE,
+// APNS_TOPIC (the app's bundle id). Android: FCM_SERVICE_ACCOUNT (the service account key's JSON, or base64) or
+// FCM_SERVICE_ACCOUNT_FILE / GOOGLE_APPLICATION_CREDENTIALS (its path). From the environment, else from the app's
+// .env.local / .env (as `next dev` does). --probe sandbox|production asks APNs about a made-up device token (a valid
+// key gets 400 BadDeviceToken, a wrong key / team 403); --probe fcm trades the service account for an access token and
+// asks FCM to validate a message to a made-up token (validate_only: 400 INVALID_ARGUMENT for the token = the account
+// may send). Both reach Apple / Google but deliver nothing (research §7.2).
+//
+// next-native-push android [--app <dir>] [--google-services <file>] — Firebase's client configuration for the Android
+// build: reads google-services.json (beside next-native.config.json), takes the client of the app's applicationId and
+// writes its values as string resources (native/android/res/values/google-services.xml; the app's package.json
+// "next-native".android.resources names the folder), from which the module builds FirebaseOptions on first use. No Gradle.
+//
+// next-native-push setup android|ios — the credential steps, printed one at a time (src/setup.js).
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ApnsSession, APNS_ORIGINS } from './server/apns.js';
+import { FcmClient, loadServiceAccount, serviceAccountJwt, verifyServiceAccountJwt } from './server/fcm.js';
+import { ID, loadKey, providerToken, verifyProviderToken } from './server/jwt.js';
+import { PACKAGE } from './name.js';
+
+const pkgVersion = () => JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version;
+
+/** KEY=value lines; "double quoted" values may span lines and use \n (a PEM in .env.local). */
+export function parseDotenv(text) {
+  const out = {};
+  const re = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*("(?:[^"\\]|\\.)*"|'[^']*'|[^\n#]*)/gm;
+  for (const m of text.matchAll(re)) {
+    let v = m[2].trim();
+    if (v.startsWith('"')) v = v.slice(1, -1).replace(/\\n/g, '\n').replace(/\\"/g, '"');
+    else if (v.startsWith("'")) v = v.slice(1, -1);
+    out[m[1]] = v;
+  }
+  return out;
+}
+
+const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
+
+/** The app's Android application id (next-native.config.json android.applicationId, else ios.bundleId), or null. */
+function applicationId(app) {
+  const file = path.join(app, 'next-native.config.json');
+  if (!fs.existsSync(file)) return null;
+  const c = readJson(file);
+  return c.android?.applicationId ?? c.ios?.bundleId ?? null;
+}
+
+const xmlEscape = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, "\\'").replace(/"/g, '\\"');
+
+/** google-services.json → the client of `appId` → string resources the module builds FirebaseOptions from
+ *  (nn_push_app_id, _sender_id, _api_key, _project_id, _storage_bucket). Not the google-services plugin's names
+ *  (google_app_id…): with those, FirebaseInitProvider would initialize Firebase at every launch
+ *  (native/android/PushModule.kt). Throws a message naming the fix. */
+export function googleServicesXml(json, appId) {
+  const info = json?.project_info;
+  if (!info?.project_id || !Array.isArray(json.client)) throw new Error('google-services.json has no project_info / client (download it again: Firebase console → Project settings → Your apps)');
+  const client = json.client.find((c) => c?.client_info?.android_client_info?.package_name === appId);
+  if (!client) {
+    const names = json.client.map((c) => c?.client_info?.android_client_info?.package_name).filter(Boolean);
+    throw new Error(`google-services.json has no Android app ${appId} (it has ${names.join(', ') || 'none'}): add the app in the Firebase console with this package name, or set android.applicationId in next-native.config.json`);
+  }
+  const values = {
+    nn_push_app_id: client.client_info.mobilesdk_app_id,
+    nn_push_sender_id: info.project_number,
+    nn_push_api_key: client.api_key?.[0]?.current_key,
+    nn_push_project_id: info.project_id,
+    nn_push_storage_bucket: info.storage_bucket,
+  };
+  const field = { nn_push_app_id: 'mobilesdk_app_id', nn_push_sender_id: 'project_number', nn_push_api_key: 'api_key' };
+  for (const k of Object.keys(field)) if (!values[k]) throw new Error(`google-services.json: the app ${appId} has no ${field[k]}`);
+  const lines = Object.entries(values).filter(([, v]) => v).map(([k, v]) => `  <string name="${k}" translatable="false">${xmlEscape(v)}</string>`);
+  return { project: info.project_id, xml: `<?xml version="1.0" encoding="utf-8"?>\n<!-- Generated by \`next-native-push android\` from google-services.json (Firebase project ${info.project_id}, app ${appId}): do not edit; run it again after replacing the file. -->\n<resources>\n${lines.join('\n')}\n</resources>\n` };
+}
+
+/** The app's resource folder for Android (its package.json "next-native".android.resources) and whether it is set. */
+function appResources(app) {
+  const pkg = readJson(path.join(app, 'package.json'));
+  const set = pkg['next-native']?.android?.resources;
+  return { dir: path.resolve(app, typeof set === 'string' ? set : 'native/android/res'), declared: typeof set === 'string', pkg };
+}
+
+/** Writes google-services.xml; adds "next-native".android.resources to the app's package.json when missing. */
+export function androidConfig({ app = process.cwd(), googleServices } = {}) {
+  const lines = [];
+  const appId = applicationId(app);
+  if (!appId) throw new Error('next-native.config.json has no android.applicationId / ios.bundleId');
+  const file = path.resolve(app, googleServices ?? 'google-services.json');
+  if (!fs.existsSync(file)) throw new Error(`${path.relative(app, file) || file} not found: download it from the Firebase console (Project settings → Your apps → the Android app ${appId})`);
+  const { project, xml } = googleServicesXml(readJson(file), appId);
+  const res = appResources(app);
+  const out = path.join(res.dir, 'values', 'google-services.xml');
+  fs.mkdirSync(path.dirname(out), { recursive: true });
+  fs.writeFileSync(out, xml);
+  lines.push(`wrote ${path.relative(app, out)} (Firebase project ${project}, app ${appId})`);
+  if (!res.declared) {
+    const pkg = res.pkg;
+    pkg['next-native'] = { ...pkg['next-native'], android: { ...pkg['next-native']?.android, resources: path.relative(app, res.dir) } };
+    fs.writeFileSync(path.join(app, 'package.json'), `${JSON.stringify(pkg, null, 2)}\n`);
+    lines.push(`package.json: "next-native": { "android": { "resources": "${path.relative(app, res.dir)}" } } (the app's own Android resources)`);
+  }
+  lines.push('rebuild the Android app (next-native build android / dev android)');
+  return lines;
+}
+
+/** Runs the checks; returns { lines: [{ ok, text }], ok }. */
+export async function check({ app = process.cwd(), env = process.env, probe, origin, fcmOrigin, tokenUri } = {}) {
+  const lines = [];
+  const ok = (text) => lines.push({ ok: true, text });
+  const bad = (text) => lines.push({ ok: false, text });
+  const warn = (text) => lines.push({ ok: true, warn: true, text });
+  const vars = { ...['.env', '.env.local'].reduce((acc, f) => {
+    const file = path.join(app, f);
+    return fs.existsSync(file) ? { ...acc, ...parseDotenv(fs.readFileSync(file, 'utf8')) } : acc;
+  }, {}), ...Object.fromEntries(Object.entries(env).filter(([k]) => k.startsWith('APNS_') || k.startsWith('FCM_') || k === 'GOOGLE_APPLICATION_CREDENTIALS')) };
+  const ios = Object.keys(vars).some((k) => k.startsWith('APNS_'));
+  const android = Object.keys(vars).some((k) => k.startsWith('FCM_') || k === 'GOOGLE_APPLICATION_CREDENTIALS');
+  if (!ios && !android) bad('no sender is configured: APNS_TEAM_ID, APNS_KEY_ID, APNS_KEY (iOS) and/or FCM_SERVICE_ACCOUNT (Android), in the environment or .env.local');
+
+  // the app
+  const pkgFile = path.join(app, 'package.json');
+  if (fs.existsSync(pkgFile)) {
+    const pkg = JSON.parse(fs.readFileSync(pkgFile, 'utf8'));
+    if (pkg.dependencies?.[PACKAGE]) ok(`app: ${PACKAGE} is a dependency (its native module joins the builds: the aps-environment entitlement on iOS, firebase-messaging on Android)`);
+    else bad(`app: ${PACKAGE} is not in package.json "dependencies": npm install ${PACKAGE} (devDependencies are not read)`);
+  }
+  let bundleId = null;
+  const configFile = path.join(app, 'next-native.config.json');
+  if (fs.existsSync(configFile)) bundleId = JSON.parse(fs.readFileSync(configFile, 'utf8')).ios?.bundleId ?? null;
+
+  await checkAndroid({ app, vars, android, probe, fcmOrigin, tokenUri, ok, bad, warn });
+  if (!ios) {
+    if (android) warn('APNs: not configured (iOS subscriptions answer NoKeyForEnvironment)');
+    return { lines, ok: lines.every((l) => l.ok) };
+  }
+
+  // the key
+  const teamId = vars.APNS_TEAM_ID;
+  const keyId = vars.APNS_KEY_ID;
+  if (!teamId) bad('APNS_TEAM_ID is not set: your Team ID (developer.apple.com/account → Membership details)');
+  else if (!ID.test(teamId)) bad(`APNS_TEAM_ID "${teamId}" is not a Team ID (10 capital letters and digits)`);
+  else ok(`APNS_TEAM_ID ${teamId}`);
+  if (!keyId) bad('APNS_KEY_ID is not set: the Key ID shown with the key (Certificates, Identifiers & Profiles → Keys)');
+  else if (!ID.test(keyId)) bad(`APNS_KEY_ID "${keyId}" is not a Key ID (10 capital letters and digits)`);
+  else ok(`APNS_KEY_ID ${keyId}`);
+  let keyText = vars.APNS_KEY;
+  if (!keyText && vars.APNS_KEY_FILE) {
+    const file = path.resolve(app, vars.APNS_KEY_FILE);
+    if (!fs.existsSync(file)) bad(`APNS_KEY_FILE ${file} does not exist`);
+    else {
+      keyText = fs.readFileSync(file, 'utf8');
+      const m = /AuthKey_([A-Z0-9]{10})\.p8$/.exec(file);
+      if (m && keyId && m[1] !== keyId) bad(`APNS_KEY_FILE is the key ${m[1]} (its file name) but APNS_KEY_ID is ${keyId}`);
+    }
+  }
+  let key = null;
+  if (!keyText) { if (!vars.APNS_KEY_FILE) bad('APNS_KEY (the .p8 file\'s text) or APNS_KEY_FILE (its path) is not set'); }
+  else {
+    try {
+      key = loadKey(keyText);
+      ok('APNS_KEY reads as an EC P-256 private key (an APNs auth key\'s type)');
+    } catch (e) { bad(e.message.replace(/^push: apns\.key/, 'APNS_KEY')); }
+  }
+  if (key && ID.test(teamId ?? '') && ID.test(keyId ?? '')) {
+    const t = providerToken({ teamId, keyId, key }, Math.floor(Date.now() / 1000));
+    verifyProviderToken(t, key);
+    ok('a provider token (ES256 JWT) signs and verifies with the key\'s public half');
+  }
+  const topic = vars.APNS_TOPIC ?? bundleId;
+  if (!topic) bad('APNS_TOPIC is not set: the app\'s bundle id (next-native.config.json ios.bundleId)');
+  else if (bundleId && topic !== bundleId) bad(`APNS_TOPIC ${topic} is not the app's bundle id ${bundleId} (next-native.config.json): APNs refuses it (DeviceTokenNotForTopic)`);
+  else ok(`topic ${topic}${vars.APNS_TOPIC ? '' : ' (the app\'s bundle id)'}`);
+
+  if (probe && probe !== 'fcm' && key && topic && lines.every((l) => l.ok)) {
+    const session = new ApnsSession({ origin: origin ?? APNS_ORIGINS[probe], timeoutMs: 10_000 });
+    try {
+      const res = await session.request(`/3/device/${'0'.repeat(64)}`, { 'apns-topic': topic, 'apns-push-type': 'alert', authorization: `bearer ${providerToken({ teamId, keyId, key }, Math.floor(Date.now() / 1000))}` }, JSON.stringify({ aps: { alert: { title: 'next-native-push check' } } }));
+      let reason;
+      try { reason = JSON.parse(res.body).reason; } catch {}
+      if (res.status === 400 && reason === 'BadDeviceToken') ok(`probe ${probe}: APNs accepted the key and topic (400 BadDeviceToken for a made-up device token, as expected)`);
+      else if (res.status === 403) bad(`probe ${probe}: APNs refused the key (403 ${reason}): wrong Key ID / Team ID, a revoked key, or a key of the other environment`);
+      else if (res.status === 400 && /Topic/.test(reason ?? '')) bad(`probe ${probe}: APNs refused the topic (400 ${reason}): the bundle id is not of this team, or the key is topic-specific`);
+      else bad(`probe ${probe}: unexpected answer ${res.status} ${reason ?? ''}`);
+    } catch (e) {
+      bad(`probe ${probe}: no answer from APNs (${e.message})`);
+    } finally { session.close(); }
+  } else if (probe && probe !== 'fcm') warn(`probe ${probe}: skipped (fix the lines above first)`);
+  return { lines, ok: lines.every((l) => l.ok) };
+}
+
+/** The Android half of `check`: the app's Firebase configuration and the sender's service account. */
+async function checkAndroid({ app, vars, android, probe, fcmOrigin, tokenUri, ok, bad, warn }) {
+  const appId = applicationId(app);
+  const gsFile = path.join(app, 'google-services.json');
+  let project = null;
+  if (!fs.existsSync(gsFile)) {
+    (android ? bad : warn)(`Android: no google-services.json beside next-native.config.json: npx next-native-push setup android (your firebase CLI), or download it (Firebase console → Project settings → Your apps → Android app ${appId ?? ''}) and run npx next-native-push android`);
+  } else if (fs.existsSync(path.join(app, 'package.json'))) {
+    try {
+      const { project: p, xml } = googleServicesXml(readJson(gsFile), appId);
+      project = p;
+      const res = appResources(app);
+      const out = path.join(res.dir, 'values', 'google-services.xml');
+      if (!fs.existsSync(out) || !res.declared) bad('Android: google-services.json is not in the build yet: run npx next-native-push android');
+      else if (fs.readFileSync(out, 'utf8') !== xml) bad(`Android: ${path.relative(app, out)} is older than google-services.json: run npx next-native-push android`);
+      else ok(`Android: Firebase project ${p}, app ${appId} (${path.relative(app, out)})`);
+    } catch (e) { bad(`Android: ${e.message}`); }
+  }
+  if (!android) return;
+  let text = vars.FCM_SERVICE_ACCOUNT;
+  const file = vars.FCM_SERVICE_ACCOUNT_FILE ?? vars.GOOGLE_APPLICATION_CREDENTIALS;
+  if (!text && file) {
+    const f = path.resolve(app, file);
+    if (!fs.existsSync(f)) return bad(`${vars.FCM_SERVICE_ACCOUNT_FILE ? 'FCM_SERVICE_ACCOUNT_FILE' : 'GOOGLE_APPLICATION_CREDENTIALS'} ${f} does not exist`);
+    text = fs.readFileSync(f, 'utf8');
+  }
+  if (!text) return bad('FCM_SERVICE_ACCOUNT (the service account key\'s JSON) or FCM_SERVICE_ACCOUNT_FILE (its path) is not set');
+  let sa;
+  try { sa = loadServiceAccount(text); } catch (e) { return bad(e.message.replace(/^push: fcm\.serviceAccount/, 'FCM_SERVICE_ACCOUNT')); }
+  const { claims } = verifyServiceAccountJwt(serviceAccountJwt(sa, Math.floor(Date.now() / 1000)), sa.key);
+  ok(`FCM_SERVICE_ACCOUNT ${claims.iss} (project ${sa.projectId}) signs an RS256 JWT, verified with its public half`);
+  if (project && project !== sa.projectId) bad(`FCM_SERVICE_ACCOUNT is of the Firebase project ${sa.projectId}, google-services.json of ${project}: FCM answers SENDER_ID_MISMATCH`);
+  if (probe !== 'fcm') return;
+  const client = new FcmClient({ serviceAccount: text, origin: fcmOrigin, tokenUri, timeoutMs: 10_000 });
+  try {
+    await client.accessToken();
+    ok('probe fcm: Google issued an access token for the service account');
+    const res = await client.send({ token: `nn-check-${'0'.repeat(140)}`, notification: { title: 'next-native-push check' } }, { validateOnly: true });
+    const reason = res.body?.error?.details?.find?.((d) => d.errorCode)?.errorCode ?? res.body?.error?.status;
+    if (res.status === 400 && /INVALID_ARGUMENT/.test(reason ?? '')) ok('probe fcm: FCM accepted the service account (400 INVALID_ARGUMENT for a made-up token, as expected; validate_only: nothing sent)');
+    else if (res.status === 403) bad(`probe fcm: FCM refused the account (403 ${reason}): give it the "Firebase Cloud Messaging API Admin" role, or enable the FCM API (console.cloud.google.com/apis/library/fcm.googleapis.com) for ${sa.projectId}`);
+    else if (res.status === 404) bad(`probe fcm: no project ${sa.projectId} on FCM (404)`);
+    else bad(`probe fcm: unexpected answer ${res.status} ${reason ?? ''}`);
+  } catch (e) {
+    bad(`probe fcm: ${e.message}`);
+  }
+}
+
+async function main(argv) {
+  const [command, ...rest] = argv;
+  const flag = (name) => { const i = rest.indexOf(name); return i >= 0 ? rest[i + 1] : undefined; };
+  if (command === 'android') {
+    try {
+      for (const l of androidConfig({ app: path.resolve(flag('--app') ?? '.'), googleServices: flag('--google-services') })) console.log(`✓ ${l}`);
+      return 0;
+    } catch (e) { console.error(`✗ ${e.message}`); return 1; }
+  }
+  if (command === 'setup' && ['android', 'ios'].includes(rest[0])) {
+    const { setupAndroid, setupIos } = await import('./setup.js');
+    const app = path.resolve(flag('--app') ?? '.');
+    return rest[0] === 'android'
+      ? setupAndroid({ app, project: flag('--project'), create: flag('--create'), displayName: flag('--name') })
+      : setupIos({ app, key: flag('--key'), team: flag('--team') });
+  }
+  if (command !== 'check') {
+    console.log(`${PACKAGE} ${pkgVersion()}\n\nUsage: next-native-push setup android [--project <id> | --create <new-id>] [--name <app name>] [--app <dir>]\n       next-native-push setup ios [--key AuthKey_<KEY ID>.p8] [--team <TEAM ID>] [--app <dir>]\n       next-native-push check [--app <dir>] [--probe sandbox|production|fcm]\n       next-native-push android [--app <dir>] [--google-services <file>]\n\n  setup android  with your own firebase CLI and login (firebase login): the project (--project, or --create to make\n           one), the Android app of next-native.config.json, its google-services.json → the build; prints the\n           server's key step. Nothing is created without your login; a project only with --create;
+           Firebase is added (projects:addfirebase) only to the Google Cloud project you name.\n  setup ios  the APNs key's steps in Apple's developer portal (no tool can create it); with --key, checks the .p8\n           and prints the server's environment lines.\n  check    the APNs key, ids and topic (env APNS_TEAM_ID, APNS_KEY_ID, APNS_KEY | APNS_KEY_FILE, APNS_TOPIC), the FCM\n           service account (FCM_SERVICE_ACCOUNT | FCM_SERVICE_ACCOUNT_FILE), google-services.json, the app's\n           dependency (env, else the app's .env.local / .env); nothing is sent.\n  --probe  sandbox|production: asks APNs about a made-up device token; fcm: asks FCM to validate a message to a\n           made-up token (proves the key / account; delivers nothing).\n  android  google-services.json → the app's native/android/res/values/google-services.xml (Firebase's\n           configuration for the Android build).`);
+    return command && !['help', '--help', '-h'].includes(command) ? 1 : 0;
+  }
+  const probe = flag('--probe');
+  if (probe && !['sandbox', 'production', 'fcm'].includes(probe)) { console.error('--probe is sandbox, production or fcm'); return 1; }
+  const { lines, ok } = await check({ app: path.resolve(flag('--app') ?? '.'), probe, origin: flag('--origin'), fcmOrigin: flag('--fcm-origin'), tokenUri: flag('--token-uri') });
+  for (const l of lines) console.log(`${l.ok ? (l.warn ? '!' : '✓') : '✗'} ${l.text}`);
+  console.log(ok ? '\nok: nothing was sent' : '\nnot ok: fix the ✗ lines');
+  return ok ? 0 : 1;
+}
+
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150">
+  <!-- css-small-leftovers (d): stops outside sRGB (shadcn v4's dark chart-2 / chart-3 as oklch): Chrome interpolates
+       non-legacy stops in Oklab (CSS Color 4 §12.1); legacy (hex) stops stay sRGB -->
+  <defs>
+    <linearGradient id="p3"><stop offset="0" stop-color="oklch(0.488 0.243 264.376)"/><stop offset="1" stop-color="oklch(0.696 0.17 162.48)"/></linearGradient>
+    <linearGradient id="hex"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#16a34a"/></linearGradient>
+    <radialGradient id="rp3"><stop offset="0" stop-color="color(display-p3 1 0 0)"/><stop offset="1" stop-color="color(display-p3 0 0 1)"/></radialGradient>
+  </defs>
+  <rect x="0" y="0" width="200" height="50" fill="url(#p3)"/>
+  <rect x="0" y="50" width="200" height="50" fill="url(#hex)"/>
+  <rect x="0" y="100" width="200" height="50" fill="url(#rp3)"/>
+</svg>

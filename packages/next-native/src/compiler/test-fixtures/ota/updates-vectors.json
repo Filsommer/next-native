@@ -1,0 +1,307 @@
+{
+  "about": "skew-lab-decisions: the update policy both twins share. required: an app running a deployment built at builtAt (ms; 0 when its manifest has none) must update to one with a later updates.requiredBefore. arrival: what a prepared deployment does when nothing forces the switch (safe: the launch or resume window's safe point with held input counted; waiting: the page on top waits for a navigation's answer it cannot render, the session's deployment is gone; action: a Server Action the server did not know): switch (as main), g2 (switch at once, the tapped page from the new deployment), required (the Update required card), g1 (Update to continue), pending (main's pending + banner where the server answered). updateState: the Updates module's state and reason, store > required > ready > downloading > none.",
+  "required": [
+    {
+      "name": "no requiredBefore",
+      "requiredBefore": null,
+      "builtAt": 1000,
+      "required": false
+    },
+    {
+      "name": "built before",
+      "requiredBefore": 2000,
+      "builtAt": 1000,
+      "required": true
+    },
+    {
+      "name": "built at the same moment (the build that set it)",
+      "requiredBefore": 2000,
+      "builtAt": 2000,
+      "required": false
+    },
+    {
+      "name": "built after",
+      "requiredBefore": 2000,
+      "builtAt": 3000,
+      "required": false
+    },
+    {
+      "name": "no builtAt (an older compiler) counts as 0",
+      "requiredBefore": 1,
+      "builtAt": 0,
+      "required": true
+    }
+  ],
+  "arrival": [
+    {
+      "name": "launch window, nothing held",
+      "safe": true,
+      "deferred": false,
+      "required": false,
+      "waiting": false,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "switch"
+    },
+    {
+      "name": "launch window, a deferring screen",
+      "safe": true,
+      "deferred": true,
+      "required": false,
+      "waiting": false,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "pending"
+    },
+    {
+      "name": "launch window, a deferring screen, required",
+      "safe": true,
+      "deferred": true,
+      "required": true,
+      "waiting": false,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "switch"
+    },
+    {
+      "name": "after the first input",
+      "safe": false,
+      "deferred": false,
+      "required": false,
+      "waiting": false,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "pending"
+    },
+    {
+      "name": "required after the first input",
+      "safe": false,
+      "deferred": false,
+      "required": true,
+      "waiting": false,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "required"
+    },
+    {
+      "name": "required, deferred",
+      "safe": false,
+      "deferred": true,
+      "required": true,
+      "waiting": false,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "required"
+    },
+    {
+      "name": "gone, a tap, nothing held: G2",
+      "safe": false,
+      "deferred": false,
+      "required": false,
+      "waiting": true,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "g2"
+    },
+    {
+      "name": "gone, a tap, input held: G1",
+      "safe": false,
+      "deferred": false,
+      "required": false,
+      "waiting": true,
+      "action": false,
+      "holdsInput": true,
+      "presenting": false,
+      "arrival": "g1"
+    },
+    {
+      "name": "gone, a tap, a sheet presented: G1",
+      "safe": false,
+      "deferred": false,
+      "required": false,
+      "waiting": true,
+      "action": false,
+      "holdsInput": false,
+      "presenting": true,
+      "arrival": "g1"
+    },
+    {
+      "name": "gone, a tap, a deferring screen: G1",
+      "safe": false,
+      "deferred": true,
+      "required": false,
+      "waiting": true,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "g1"
+    },
+    {
+      "name": "gone, a Server Action: G1",
+      "safe": false,
+      "deferred": false,
+      "required": false,
+      "waiting": false,
+      "action": true,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "g1"
+    },
+    {
+      "name": "gone, a tap, nothing held, required too: G2",
+      "safe": false,
+      "deferred": false,
+      "required": true,
+      "waiting": true,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "g2"
+    },
+    {
+      "name": "gone, input held, required: the card",
+      "safe": false,
+      "deferred": false,
+      "required": true,
+      "waiting": true,
+      "action": false,
+      "holdsInput": true,
+      "presenting": false,
+      "arrival": "required"
+    },
+    {
+      "name": "a Server Action, required: the card",
+      "safe": false,
+      "deferred": false,
+      "required": true,
+      "waiting": false,
+      "action": true,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "required"
+    },
+    {
+      "name": "gone in the launch window: the safe point's switch",
+      "safe": true,
+      "deferred": false,
+      "required": false,
+      "waiting": true,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "switch"
+    },
+    {
+      "name": "a prefetch's answer (not waiting)",
+      "safe": false,
+      "deferred": false,
+      "required": false,
+      "waiting": false,
+      "action": false,
+      "holdsInput": false,
+      "presenting": false,
+      "arrival": "pending"
+    }
+  ],
+  "updateState": [
+    {
+      "name": "nothing",
+      "store": false,
+      "required": null,
+      "pending": false,
+      "downloading": false,
+      "state": "none",
+      "reason": null
+    },
+    {
+      "name": "a prepare runs",
+      "store": false,
+      "required": null,
+      "pending": false,
+      "downloading": true,
+      "state": "downloading",
+      "reason": null
+    },
+    {
+      "name": "pending beats downloading",
+      "store": false,
+      "required": null,
+      "pending": true,
+      "downloading": true,
+      "state": "ready",
+      "reason": null
+    },
+    {
+      "name": "required",
+      "store": false,
+      "required": "required",
+      "pending": true,
+      "downloading": false,
+      "state": "required",
+      "reason": "required"
+    },
+    {
+      "name": "gone",
+      "store": false,
+      "required": "gone",
+      "pending": true,
+      "downloading": false,
+      "state": "required",
+      "reason": "gone"
+    },
+    {
+      "name": "the store gate beats everything",
+      "store": true,
+      "required": "gone",
+      "pending": true,
+      "downloading": true,
+      "state": "store",
+      "reason": null
+    }
+  ],
+  "holdsFirstLaunch": [
+    { "name": "fresh install with server (default fallback)", "outcome": "reset", "firstLaunch": null, "firstLaunchPending": false, "hasServer": true, "bench": false, "holds": true },
+    { "name": "fresh install with fallback explicit", "outcome": "reset", "firstLaunch": "fallback", "firstLaunchPending": false, "hasServer": true, "bench": false, "holds": true },
+    { "name": "fresh install with require-latest", "outcome": "reset", "firstLaunch": "require-latest", "firstLaunchPending": false, "hasServer": true, "bench": false, "holds": true },
+    { "name": "fresh install with embedded (opt-out)", "outcome": "reset", "firstLaunch": "embedded", "firstLaunchPending": false, "hasServer": true, "bench": false, "holds": false },
+    { "name": "fresh install without server (client-only)", "outcome": "reset", "firstLaunch": null, "firstLaunchPending": false, "hasServer": false, "bench": false, "holds": false },
+    { "name": "fresh install in bench mode", "outcome": "reset", "firstLaunch": null, "firstLaunchPending": false, "hasServer": true, "bench": true, "holds": false },
+    { "name": "returning launch (none)", "outcome": "none", "firstLaunch": null, "firstLaunchPending": false, "hasServer": true, "bench": false, "holds": false },
+    { "name": "returning launch after pending adopted", "outcome": "pending", "firstLaunch": null, "firstLaunchPending": false, "hasServer": true, "bench": false, "holds": false },
+    { "name": "relaunch after killed require-latest retry screen", "outcome": "none", "firstLaunch": "require-latest", "firstLaunchPending": true, "hasServer": true, "bench": false, "holds": true },
+    { "name": "relaunch with stale firstLaunchPending in fallback mode", "outcome": "none", "firstLaunch": "fallback", "firstLaunchPending": true, "hasServer": true, "bench": false, "holds": false },
+    { "name": "firstLaunchTimeout 0: never wait", "outcome": "reset", "firstLaunch": null, "firstLaunchPending": false, "hasServer": true, "bench": false, "timeoutMs": 0, "holds": false },
+    { "name": "firstLaunchTimeout 0 with require-latest: never wait", "outcome": "reset", "firstLaunch": "require-latest", "firstLaunchPending": false, "hasServer": true, "bench": false, "timeoutMs": 0, "holds": false },
+    { "name": "firstLaunchTimeout 4000", "outcome": "reset", "firstLaunch": null, "firstLaunchPending": false, "hasServer": true, "bench": false, "timeoutMs": 4000, "holds": true }
+  ],
+  "firstLaunchWait": [
+    { "name": "default 1.5 s (the check and the download together)", "timeoutMs": null, "seconds": 1.5 },
+    { "name": "custom 4 s", "timeoutMs": 4000, "seconds": 4.0 }
+  ],
+  "firstLaunchEnd": [
+    { "name": "same in fallback reveals", "mode": null, "reason": "same", "action": "reveal" },
+    { "name": "same in require-latest reveals", "mode": "require-latest", "reason": "same", "action": "reveal" },
+    { "name": "adopted in require-latest reveals", "mode": "require-latest", "reason": "adopted", "action": "reveal" },
+    { "name": "bad deployment (2 strikes) reveals even in require-latest", "mode": "require-latest", "reason": "bad", "action": "reveal" },
+    { "name": "incompatible runtime reveals even in require-latest (update gate handles)", "mode": "require-latest", "reason": "incompatible", "action": "reveal" },
+    { "name": "unreachable in fallback reveals embedded", "mode": "fallback", "reason": "unreachable", "action": "reveal" },
+    { "name": "timeout in default reveals embedded", "mode": null, "reason": "timeout", "action": "reveal" },
+    { "name": "unreachable in require-latest shows retry", "mode": "require-latest", "reason": "unreachable", "action": "retry" },
+    { "name": "timeout in require-latest shows retry", "mode": "require-latest", "reason": "timeout", "action": "retry" },
+    { "name": "failed prepare in require-latest shows retry", "mode": "require-latest", "reason": "failed", "action": "retry" },
+    { "name": "unknown answer in require-latest shows retry", "mode": "require-latest", "reason": "unknown", "action": "retry" },
+    { "name": "timeout in require-latest while the launch check or a prepare runs waits (no card on a slow working network)", "mode": "require-latest", "reason": "timeout", "working": true, "action": "wait" },
+    { "name": "timeout in default while working reveals embedded", "mode": null, "reason": "timeout", "working": true, "action": "reveal" },
+    { "name": "splash cap in require-latest while working keeps the splash", "mode": "require-latest", "reason": "cap", "working": true, "action": "wait" },
+    { "name": "splash cap in require-latest, nothing running: the card, never the embedded UI", "mode": "require-latest", "reason": "cap", "action": "retry" },
+    { "name": "splash cap in fallback reveals (the launch window closes)", "mode": null, "reason": "cap", "working": true, "action": "reveal" },
+    { "name": "failed prepare in require-latest while another runs shows retry", "mode": "require-latest", "reason": "failed", "working": true, "action": "retry" }
+  ]
+}

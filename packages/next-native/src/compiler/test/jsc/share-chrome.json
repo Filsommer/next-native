@@ -1,0 +1,278 @@
+{
+ "_": "Chrome on Android's answers to share-probe.js (on a pool emulator). out: 'pending' = the share sheet came up (then dismissed with Back: 'dismissed'). Cases 36-42 ran 3 times each ('tries'): a valid share is sometimes refused 'Permission denied' by Chrome's browser side under a CDP user gesture (2 of 21), the majority is kept. Cases 43-46 ('via': a CDP tap on the page's form's submit button / checkbox, listening to submit / change alone, or a script's click() / requestSubmit() without a gesture) recorded 2026-12-08, 2 runs each, the same.",
+ "browser": "Chrome/158.0.8127.107 (Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Mobile Safari/537.36)",
+ "recorded": "2026-12-08",
+ "cases": [
+  {
+   "code": "navigator.canShare()",
+   "gesture": false,
+   "out": "false"
+  },
+  {
+   "code": "navigator.canShare({})",
+   "gesture": false,
+   "out": "false"
+  },
+  {
+   "code": "navigator.canShare({ files: [] })",
+   "gesture": false,
+   "out": "false"
+  },
+  {
+   "code": "navigator.canShare({ files: [], text: 'x' })",
+   "gesture": false,
+   "out": "true"
+  },
+  {
+   "code": "navigator.canShare({ files: [png()] })",
+   "gesture": false,
+   "out": "true"
+  },
+  {
+   "code": "navigator.canShare({ files: [png(), pdf(), png()] })",
+   "gesture": false,
+   "out": "true"
+  },
+  {
+   "code": "navigator.canShare({ files: [F(['MZ'], 'setup.exe', 'application/x-msdownload')] })",
+   "gesture": false,
+   "out": "true"
+  },
+  {
+   "code": "navigator.canShare({ files: [F(['x'], 'a.png')] })",
+   "gesture": false,
+   "out": "true"
+  },
+  {
+   "code": "navigator.canShare({ files: eleven() })",
+   "gesture": false,
+   "out": "true"
+  },
+  {
+   "code": "navigator.canShare({ files: [new Blob(['x'], { type: 'image/png' })] })",
+   "gesture": false,
+   "out": "TypeError: Failed to execute 'canShare' on 'Navigator': Failed to read the 'files' property from 'ShareData': Failed to convert value to 'File'."
+  },
+  {
+   "code": "navigator.canShare({ files: 'a.png' })",
+   "gesture": false,
+   "out": "TypeError: Failed to execute 'canShare' on 'Navigator': Failed to read the 'files' property from 'ShareData': The provided value cannot be converted to a sequence."
+  },
+  {
+   "code": "navigator.canShare({ files: null })",
+   "gesture": false,
+   "out": "TypeError: Failed to execute 'canShare' on 'Navigator': Failed to read the 'files' property from 'ShareData': The provided value cannot be converted to a sequence."
+  },
+  {
+   "code": "navigator.canShare(5)",
+   "gesture": false,
+   "out": "TypeError: Failed to execute 'canShare' on 'Navigator': The provided value is not of type 'ShareData'."
+  },
+  {
+   "code": "navigator.canShare({ url: 'mailto:a@b.c' })",
+   "gesture": false,
+   "out": "false"
+  },
+  {
+   "code": "navigator.canShare({ url: '/x' })",
+   "gesture": false,
+   "out": "true"
+  },
+  {
+   "code": "navigator.canShare({ url: 'http://[bad' })",
+   "gesture": false,
+   "out": "false"
+  },
+  {
+   "code": "navigator.canShare({ title: undefined })",
+   "gesture": false,
+   "out": "false"
+  },
+  {
+   "code": "navigator.canShare({ title: null })",
+   "gesture": false,
+   "out": "true"
+  },
+  {
+   "code": "navigator.share({ text: 'x' })",
+   "gesture": false,
+   "out": "NotAllowedError: Failed to execute 'share' on 'Navigator': Must be handling a user gesture to perform a share request."
+  },
+  {
+   "code": "navigator.share({ files: [new Blob(['x'])] })",
+   "gesture": false,
+   "out": "TypeError: Failed to execute 'share' on 'Navigator': Failed to read the 'files' property from 'ShareData': Failed to convert value to 'File'."
+  },
+  {
+   "code": "navigator.share({})",
+   "gesture": true,
+   "out": "TypeError: Failed to execute 'share' on 'Navigator': No known share data fields supplied. If using only new fields (other than title, text and url), you must feature-detect them first."
+  },
+  {
+   "code": "navigator.share({ files: [] })",
+   "gesture": true,
+   "out": "TypeError: Failed to execute 'share' on 'Navigator': No known share data fields supplied. If using only new fields (other than title, text and url), you must feature-detect them first."
+  },
+  {
+   "code": "navigator.share({ files: [png()], url: 'mailto:a@b.c' })",
+   "gesture": true,
+   "out": "TypeError: Failed to execute 'share' on 'Navigator': Invalid URL"
+  },
+  {
+   "code": "navigator.share({ files: [F(['MZ'], 'setup.exe', 'application/x-msdownload')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], 'a.png')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], 'a.zip', 'application/zip')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], 'a.png', 'image/png; q=1')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], 'noext', 'image/png')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], ' a.png', 'image/png')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], 'a.png.', 'image/png')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], 'a..b.png', 'image/png')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], '..', 'image/png')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Failed to execute 'share' on 'Navigator': Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], '', 'image/png')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: eleven() })",
+   "gesture": true,
+   "out": "NotAllowedError: Failed to execute 'share' on 'Navigator': Permission denied"
+  },
+  {
+   "code": "navigator.share({ files: [F([new Uint8Array(50 * 1024 * 1024 + 1)], 'big.png', 'image/png')] })",
+   "gesture": true,
+   "out": "NotAllowedError: Failed to execute 'share' on 'Navigator': Permission denied"
+  },
+  {
+   "code": "navigator.share({ title: 'x'.repeat(16 * 1024 + 1) })",
+   "gesture": true,
+   "out": "NotAllowedError: Failed to execute 'share' on 'Navigator': Permission denied"
+  },
+  {
+   "code": "(navigator.share({ text: 'a' }), navigator.share({ text: 'b' }))",
+   "gesture": true,
+   "out": "NotAllowedError: Failed to execute 'share' on 'Navigator': Must be handling a user gesture to perform a share request.",
+   "tries": {
+    "NotAllowedError: Failed to execute 'share' on 'Navigator': Must be handling a user gesture to perform a share request.": 3
+   },
+   "dismissed": "NotAllowedError: Failed to execute 'share' on 'Navigator': Must be handling a user gesture to perform a share request."
+  },
+  {
+   "code": "navigator.share({ files: [png()] })",
+   "gesture": true,
+   "out": "pending",
+   "tries": {
+    "pending": 3
+   },
+   "dismissed": "AbortError: Share canceled"
+  },
+  {
+   "code": "navigator.share({ files: [png(), pdf()], title: 'T', text: 't', url: '/x' })",
+   "gesture": true,
+   "out": "pending",
+   "tries": {
+    "pending": 2,
+    "NotAllowedError: Permission denied": 1
+   },
+   "dismissed": "AbortError: Share canceled"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], 'A.PNG', 'IMAGE/PNG')] })",
+   "gesture": true,
+   "out": "pending",
+   "tries": {
+    "pending": 3
+   },
+   "dismissed": "AbortError: Share canceled"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], 'a.png', 'image/jpeg')] })",
+   "gesture": true,
+   "out": "pending",
+   "tries": {
+    "pending": 3
+   },
+   "dismissed": "AbortError: Share canceled"
+  },
+  {
+   "code": "navigator.share({ files: [F(['x'], 'dir/a.png', 'image/png')] })",
+   "gesture": true,
+   "out": "pending",
+   "tries": {
+    "pending": 3
+   },
+   "dismissed": "AbortError: Share canceled"
+  },
+  {
+   "code": "navigator.share({ files: [F(['c'], 'clip.webm', 'video/webm'), F(['a'], 'note.txt', 'text/plain')] })",
+   "gesture": true,
+   "out": "pending",
+   "tries": {
+    "pending": 2,
+    "NotAllowedError: Permission denied": 1
+   },
+   "dismissed": "AbortError: Share canceled"
+  },
+  {
+   "code": "navigator.share({ text: 'from a submit' })",
+   "gesture": false,
+   "via": "submit",
+   "out": "pending",
+   "dismissed": "AbortError: Share canceled"
+  },
+  {
+   "code": "navigator.share({ text: 'from a change' })",
+   "gesture": false,
+   "via": "change",
+   "out": "pending",
+   "dismissed": "AbortError: Share canceled"
+  },
+  {
+   "code": "navigator.share({ text: 'after click()' })",
+   "gesture": false,
+   "via": "click",
+   "out": "NotAllowedError: Failed to execute 'share' on 'Navigator': Must be handling a user gesture to perform a share request."
+  },
+  {
+   "code": "navigator.share({ text: 'from requestSubmit()' })",
+   "gesture": false,
+   "via": "requestSubmit",
+   "out": "NotAllowedError: Failed to execute 'share' on 'Navigator': Must be handling a user gesture to perform a share request."
+  }
+ ]
+}

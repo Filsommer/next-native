@@ -1,0 +1,41 @@
+# Yoga 3.2.1's own tests whose result on the vendored Yoga is not upstream's, with the reason (run.sh, compare.py;
+#). "<Suite.test> <class>: <reason>"; classes in compare.py.
+#
+# yoga-flex-sizing: a row item's auto flex basis is its max-content width (Flexbox 9.2.3 E), not min(max-content,
+# available): the measure function is asked with an undefined width (YGMeasureModeUndefined, width NaN) first.
+YogaTest.measure_flex_direction_row_no_padding web: flex-shrink 0 text item in a 50 px row is its max-content 68 px wide (Chrome 68), Yoga 50
+YogaTest.measure_flex_direction_row_and_padding web: same in a padded row (Chrome 68), Yoga 50
+YogaTest.measure_flex_direction_row_no_padding_align_items_flexstart web: same with align-items flex-start (Chrome 68), Yoga 50
+YogaTest.at_most_main_axis_row internal: the basis measure is max-content (Undefined, NaN), the test wants AtMost 100
+YogaTest.cant_call_negative_measure_horizontal internal: EXPECT_GE(width, 0) on the Undefined mode's NaN width (no negative width is passed)
+YogaTest.measure_once_single_flexible_child internal: a growing measured item is measured twice (max-content basis, then the final 100 px), Yoga once
+#
+# Generated tests Yoga disables (its result is not Chrome's) that the vendored Yoga passes: keep them passing. The 5
+# other disabled ones fail on both (Yoga's own gaps vs Chrome 157: min_height, min_width,
+# percentage_flex_basis_cross_min_height, row_gap_percent_wrapping_with_min_width, aspect_ratio_does_not_stretch_cross_axis_dim; report §4).
+YogaTest.align_baseline_multiline_column chrome: align-items baseline in a wrapping column (Chrome 157 = the expectation)
+YogaTest.align_baseline_multiline_column2 chrome: same, second variant (Chrome 157 = the expectation)
+YogaTest.justify_content_overflow_row_reverse_space_around chrome: space-around overflow fallback is start = flex-end in row-reverse (CSS Align 3 §5.2; Chrome 157 = the expectation)
+YogaTest.justify_content_overflow_row_reverse_space_evenly chrome: space-evenly overflow fallback is start = flex-end in row-reverse (CSS Align 3 §5.2; Chrome 157 = the expectation)
+YogaTest.percent_of_min_main chrome: a 50 % child of a shrink-to-fit row with min-width 60 is 30 (Chrome 157 = the expectation)
+YogaTest.percent_of_min_main_multiple chrome: three such children, 30 each, overflowing (Chrome 157 = the expectation)
+YogaTest.percent_of_max_main chrome: a 50 % child of a shrink-to-fit row with max-width 60 (Chrome 157 = the expectation)
+YogaTest.percent_of_min_cross_unstretched chrome: a 50 % child of a shrink-to-fit column with min-width 60, not stretched (Chrome 157 = the expectation)
+YogaTest.min_width chrome: `flex-grow: 1; min-width: 60px` beside `flex-grow: 1` in 100 px: 60 / 40, it grows from its 0 px base (yoga-flex-proposals: unclamped flex base sizes; Chrome 157 = the expectation)
+YogaTest.min_height chrome: the same in a column (yoga-flex-proposals; Chrome 157 = the expectation)
+YogaTest.percentage_flex_basis_cross_min_height chrome: a min-height item's base below its min grows from the base (yoga-flex-proposals; Chrome 157 = the expectation)
+YogaTest.box_sizing_content_box_flex_basis_row chrome: disabled upstream yet passes on both (Chrome 157 = the expectation)
+YogaTest.box_sizing_content_box_flex_basis_column chrome: disabled upstream yet passes on both (Chrome 157 = the expectation)
+YogaTest.flex_direction_row_reverse_inner_pos_start chrome: passes on both; Yoga-only `start` inset (not CSS: no Chrome check)
+YogaTest.flex_direction_row_reverse_inner_pos_end chrome: passes on both; Yoga-only `end` inset (not CSS: no Chrome check)
+#
+# wpt-ext3-flex-sizing: the ratio gives a flex item's cross size only when that size is not definite (Sizing 4 §5.1;
+# Chrome 158 on the same boxes as CSS:).
+YogaTest.aspect_ratio_both_dimensions_defined_column web: width 100 height 50 ratio 1 is 100 × 50 (Chrome), Yoga 50 × 50
+YogaTest.aspect_ratio_both_dimensions_defined_row web: the same in a row: 100 × 50 (Chrome), Yoga 100 × 100
+YogaTest.aspect_ratio_height_as_flex_basis web: grown items keep their heights 50 / 100 (Chrome 75 × 50, 125 × 100), Yoga 75 × 75, 125 × 125
+YogaTest.aspect_ratio_width_as_flex_basis web: grown column items keep their widths 50 / 100 (Chrome 50 × 75, 100 × 125), Yoga 75 × 75, 125 × 125
+YogaTest.aspect_ratio_width_height_flex_grow_column web: a 50 × 50 item grown to 100 tall stays 50 wide (Chrome 50 × 100), Yoga 100 × 100
+YogaTest.aspect_ratio_width_height_flex_grow_row web: grown to 100 wide it stays 50 tall (Chrome 100 × 50), Yoga 100 × 100
+YogaTest.aspect_ratio_with_max_main_defined web: width 50 under max-height 40 is 50 × 40 (Chrome), Yoga 40 × 40
+YogaTest.aspect_ratio_with_min_main_defined web: width 30 over min-height 40 is 30 × 40 (Chrome), Yoga 40 × 40

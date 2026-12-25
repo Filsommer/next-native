@@ -1,0 +1,22 @@
+{
+ "name": "error-demo.segment",
+ "request": "GET /blog/error-demo?_rsc=Bfo96nnih5f_Sx1o",
+ "headers": {
+  "rsc": "1",
+  "next-router-prefetch": "1",
+  "next-router-segment-prefetch": "/blog/error-demo/__PAGE__",
+  "next-url": "/blog"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "s-maxage=31536000",
+  "x-nextjs-postponed": "2",
+  "x-nextjs-prerender": "1",
+  "x-nextjs-cache": "HIT"
+ },
+ "bytes": 4477,
+ "ms": 4,
+ "marker": null
+}

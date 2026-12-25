@@ -1,0 +1,303 @@
+{
+ "browser": "Chrome/157.0.8103.79",
+ "typeof": [
+  "function",
+  "function"
+ ],
+ "tags": [
+  "[object CompressionStream]",
+  "[object DecompressionStream]"
+ ],
+ "ctor": {
+  "CompressionStream none": "TypeError",
+  "DecompressionStream none": "TypeError",
+  "CompressionStream a": "TypeError",
+  "DecompressionStream a": "TypeError",
+  "CompressionStream brotli": "TypeError",
+  "DecompressionStream brotli": "TypeError",
+  "CompressionStream GZIP": "TypeError",
+  "DecompressionStream GZIP": "TypeError",
+  "CompressionStream undefined": "TypeError",
+  "DecompressionStream undefined": "TypeError",
+  "CompressionStream throwing": "RangeError",
+  "DecompressionStream throwing": "RangeError"
+ },
+ "roundtrip": {
+  "gzip": {
+   "compress": [
+    "ok,ok,ok,ok",
+    "ok",
+    "done",
+    "[object Uint8Array]"
+   ],
+   "decompress": [
+    "ok,ok",
+    "ok",
+    "done",
+    "[object Uint8Array]"
+   ],
+   "same": true
+  },
+  "deflate": {
+   "compress": [
+    "ok,ok,ok,ok",
+    "ok",
+    "done",
+    "[object Uint8Array]"
+   ],
+   "decompress": [
+    "ok,ok",
+    "ok",
+    "done",
+    "[object Uint8Array]"
+   ],
+   "same": true
+  },
+  "deflate-raw": {
+   "compress": [
+    "ok,ok,ok,ok",
+    "ok",
+    "done",
+    "[object Uint8Array]"
+   ],
+   "decompress": [
+    "ok,ok",
+    "ok",
+    "done",
+    "[object Uint8Array]"
+   ],
+   "same": true
+  }
+ },
+ "header": {
+  "gzip": "1f8b0800000000000013",
+  "deflate": "789c",
+  "deflate-raw": "95dd"
+ },
+ "empty gzip": [
+  "ok",
+  "done",
+  20
+ ],
+ "empty deflate": [
+  "ok",
+  "done",
+  8
+ ],
+ "empty deflate-raw": [
+  "ok",
+  "done",
+  2
+ ],
+ "vectors": {
+  "gzip": [
+   "ok",
+   "ok",
+   "done",
+   "expected output"
+  ],
+  "deflate": [
+   "ok",
+   "ok",
+   "done",
+   "expected output"
+  ],
+  "deflate-raw": [
+   "ok",
+   "ok",
+   "done",
+   "expected output"
+  ]
+ },
+ "split": {
+  "gzip": [
+   "ok",
+   "done",
+   "expected output"
+  ],
+  "deflate": [
+   "ok",
+   "done",
+   "expected output"
+  ],
+  "deflate-raw": [
+   "ok",
+   "done",
+   "expected output"
+  ]
+ },
+ "corrupt": {
+  "gzip": [
+   "TypeError",
+   "TypeError",
+   "TypeError",
+   0
+  ],
+  "deflate": [
+   "TypeError",
+   "TypeError",
+   "TypeError",
+   0
+  ],
+  "deflate-raw": [
+   "TypeError",
+   "TypeError",
+   "TypeError",
+   0
+  ]
+ },
+ "truncated": {
+  "gzip": [
+   "ok",
+   "TypeError",
+   "TypeError",
+   "expected output"
+  ],
+  "deflate": [
+   "ok",
+   "TypeError",
+   "TypeError",
+   "expected output"
+  ],
+  "deflate-raw": [
+   "ok",
+   "TypeError",
+   "TypeError",
+   "expected outp"
+  ]
+ },
+ "junk": {
+  "gzip": [
+   "expected output",
+   "TypeError",
+   "TypeError"
+  ],
+  "deflate": [
+   "expected output",
+   "TypeError",
+   "TypeError"
+  ],
+  "deflate-raw": [
+   "expected output",
+   "TypeError",
+   "TypeError"
+  ]
+ },
+ "emptyInput": {
+  "gzip": [
+   "TypeError",
+   "TypeError",
+   0
+  ],
+  "deflate": [
+   "TypeError",
+   "TypeError",
+   0
+  ],
+  "deflate-raw": [
+   "TypeError",
+   "TypeError",
+   0
+  ]
+ },
+ "twoMembers": [
+  "TypeError",
+  "TypeError",
+  "TypeError",
+  "expected output"
+ ],
+ "badChunk": {
+  "undefined": [
+   "TypeError",
+   "TypeError",
+   "TypeError"
+  ],
+  "null": [
+   "TypeError",
+   "TypeError",
+   "TypeError"
+  ],
+  "number": [
+   "TypeError",
+   "TypeError",
+   "TypeError"
+  ],
+  "object": [
+   "TypeError",
+   "TypeError",
+   "TypeError"
+  ],
+  "array": [
+   "TypeError",
+   "TypeError",
+   "TypeError"
+  ],
+  "string": [
+   "TypeError",
+   "TypeError",
+   "TypeError"
+  ]
+ },
+ "pipe": "héllo body",
+ "big": {
+  "compressed": 4086,
+  "inflated": 4194304
+ },
+ "bigChunks": 64,
+ "owned": {
+  "gzip": {
+   "inflated": [
+    true,
+    true
+   ],
+   "deflated": [
+    true,
+    true
+   ],
+   "others": true
+  },
+  "deflate": {
+   "inflated": [
+    true,
+    true
+   ],
+   "deflated": [
+    true,
+    true
+   ],
+   "others": true
+  },
+  "deflate-raw": {
+   "inflated": [
+    true,
+    true
+   ],
+   "deflated": [
+    true,
+    true
+   ],
+   "others": true
+  }
+ },
+ "corruptChunk": {
+  "gzip crc": [
+   "TypeError",
+   "TypeError"
+  ],
+  "gzip isize": [
+   "TypeError",
+   "TypeError"
+  ],
+  "deflate adler": [
+   "TypeError",
+   "TypeError"
+  ],
+  "deflate-raw bad block": [
+   "TypeError",
+   "TypeError"
+  ]
+ },
+ "cancel": "ok",
+ "abort": "ok",
+ "wasm": "function true"
+}

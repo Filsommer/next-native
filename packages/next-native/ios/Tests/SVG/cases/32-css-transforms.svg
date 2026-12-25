@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200">
+  <style>
+    .a { fill: cyan; transform-origin: 30px 10px; transform: scale(2, 3); }
+    .b { transform: rotate(45deg); transform-box: fill-box; transform-origin: center; fill: orange; }
+    .c { translate: 20px 10px; rotate: 10deg; fill: purple; }
+    .d { transform: translateX(10px) skewX(10deg); fill: green; }
+  </style>
+  <g transform="translate(140, 130)"><rect class="a" x="0" y="0" width="40" height="10"/></g>
+  <rect class="b" x="30" y="30" width="40" height="40"/>
+  <circle class="c" cx="200" cy="40" r="20" transform="translate(1000 0)"/>
+  <rect class="d" x="20" y="120" width="60" height="40"/>
+</svg>

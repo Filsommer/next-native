@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" style="font-size:20px">
+  <rect x="5%" y="10%" width="40%" height="25%" fill="steelblue"/>
+  <rect x="1em" y="4em" width="3em" height="1.5em" fill="olive"/>
+  <circle cx="75%" cy="70%" r="10%" fill="coral"/>
+  <rect x="0.5in" y="1.2in" width="2cm" height="5mm" fill="darkorchid"/>
+  <rect x="120" y="10" width="72pt" height="2pc" fill="sienna"/>
+</svg>

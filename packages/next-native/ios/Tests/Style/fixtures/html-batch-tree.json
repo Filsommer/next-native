@@ -1,0 +1,98 @@
+{
+  "note": "Elements of /html-lab (and hand-written cases) resolved with html-batch.json. `size` = the content box a query container was laid out at (none: not laid out yet); `marker` = also resolve the ::marker style; `expect` / `markerExpect` = computed values (numbers in px, keywords, colors as #rrggbb[aa], listItem). Walked by Tests/Style/HTMLBatch.swift, Tests/Golden and android/tests/kotlin/GoldenDump.kt.",
+  "env": { "width": 402, "height": 874 },
+  "tree": { "tag": "html", "cls": [], "children": [ { "tag": "body", "cls": [], "children": [
+    { "tag": "div", "cls": ["@container"], "size": [300, 80], "expect": { "containerType": "inline-size" }, "children": [
+      { "tag": "div", "cls": ["flex", "flex-col", "gap-2", "rounded-lg", "bg-zinc-100", "p-2", "@xs:flex-row", "@xs:items-center"], "expect": { "flexDirection": "column", "dependsOnContainers": "true" }, "children": [
+        { "tag": "span", "cls": ["text-xs", "text-zinc-500", "@max-[14rem]:hidden"], "expect": { "display": "block" }, "children": [] },
+        { "tag": "span", "cls": ["rounded-full", "bg-emerald-600", "px-2", "py-0.5", "@sm:px-3"], "expect": { "paddingLeft": "8" }, "children": [] }
+      ] }
+    ] },
+    { "tag": "div", "cls": ["@container"], "size": [200, 80], "children": [
+      { "tag": "span", "cls": ["text-xs", "text-zinc-500", "@max-[14rem]:hidden"], "expect": { "display": "none" }, "children": [] }
+    ] },
+    { "tag": "div", "cls": ["@container"], "size": [400, 80], "children": [
+      { "tag": "div", "cls": ["flex", "flex-col", "gap-2", "p-2", "@xs:flex-row", "@xs:items-center"], "expect": { "flexDirection": "row", "alignItems": "center" }, "children": [
+        { "tag": "span", "cls": ["px-2", "@sm:px-3"], "expect": { "paddingLeft": "12" }, "children": [] }
+      ] }
+    ] },
+    { "tag": "div", "cls": ["rounded-xl", "p-3", "@container/main"], "size": [600, 200], "expect": { "containerName": "main" }, "children": [
+      { "tag": "div", "cls": ["grid", "grid-cols-1", "gap-2", "@md/main:grid-cols-3"], "expect": { "display": "grid" }, "children": [
+        { "tag": "div", "cls": ["@container", "rounded-md", "bg-sky-100", "p-2"], "size": [180, 40], "children": [
+          { "tag": "span", "cls": ["@lg/main:font-bold", "@[10rem]:text-sky-700"], "expect": { "fontWeight": "700" }, "children": [] }
+        ] },
+        { "tag": "div", "cls": ["@container"], "size": [120, 40], "children": [
+          { "tag": "span", "cls": ["@lg/main:font-bold", "@[10rem]:text-sky-700"], "expect": { "fontWeight": "700", "color": "#000000" }, "children": [] }
+        ] }
+      ] }
+    ] },
+    { "tag": "div", "cls": ["@container"], "size": [350, 120], "children": [
+      { "tag": "p", "cls": ["text-[8cqi]", "leading-tight", "font-bold"], "expect": { "fontSize": "28", "dependsOnContainers": "true" }, "children": [] },
+      { "tag": "div", "cls": ["mt-2", "h-3", "w-[50cqw]"], "expect": { "width": "175" }, "children": [] },
+      { "tag": "div", "cls": ["mt-1", "h-3", "w-[calc(100cqw-4rem)]"], "expect": { "width": "286" }, "children": [] }
+    ] },
+    { "tag": "div", "cls": ["h-40", "[container-type:size]"], "size": [370, 160], "expect": { "containerType": "size" }, "children": [
+      { "tag": "div", "cls": ["flex", "h-[50cqh]", "items-center"], "expect": { "height": "80" }, "children": [] }
+    ] },
+    { "tag": "div", "cls": ["panel"], "size": [520, 300], "expect": { "containerType": "size", "containerName": "panel" }, "children": [
+      { "tag": "p", "cls": ["tall"], "expect": { "color": "#ff0000", "dependsOnContainers": "true" }, "children": [] },
+      { "tag": "p", "cls": ["both"], "expect": { "fontWeight": "700" }, "children": [] },
+      { "tag": "div", "cls": ["@container"], "children": [
+        { "tag": "p", "cls": ["any-tall"], "expect": { "opacity": "0.5" }, "children": [] }
+      ] },
+      { "tag": "div", "cls": ["units"], "expect": { "width": "30", "height": "52", "minWidth": "104", "minHeight": "60", "paddingLeft": "26" }, "children": [] }
+    ] },
+    { "tag": "div", "cls": ["@container"], "children": [
+      { "tag": "span", "cls": ["px-2", "@sm:px-3"], "expect": { "paddingLeft": "8" }, "children": [] },
+      { "tag": "p", "cls": ["fluid"], "expect": { "fontSize": "16" }, "children": [] }
+    ] },
+    { "tag": "div", "cls": ["w-[50cqw]"], "expect": { "width": "201", "dependsOnContainers": "true" }, "children": [] },
+    { "tag": "p", "cls": ["fluid"], "expect": { "fontSize": "20.1" }, "children": [] },
+    { "tag": "ol", "cls": ["list-[lower-roman]", "pl-7", "marker:text-sky-600"], "expect": { "listStyleType": "lower-roman" }, "children": [
+      { "tag": "li", "cls": [], "marker": true, "expect": { "display": "block", "listItem": "true", "listStyleType": "lower-roman" },
+        "markerExpect": { "fontVariantNumeric": "tabular-nums", "whiteSpace": "pre" }, "children": [] }
+    ] },
+    { "tag": "ol", "cls": ["list-[upper-alpha]", "pl-6", "marker:font-bold"], "attrs": { "start": "3" }, "children": [
+      { "tag": "li", "cls": [], "marker": true, "expect": { "fontWeight": "400" }, "markerExpect": { "fontWeight": "700" }, "children": [] }
+    ] },
+    { "tag": "ul", "cls": ["list-disc", "list-inside"], "children": [
+      { "tag": "li", "cls": ["arrow"], "marker": true, "expect": { "listStylePosition": "inside", "listStyleType": "disc" }, "markerExpect": { "content": "\"→ \"" }, "children": [] },
+      { "tag": "li", "cls": ["flex", "gap-1"], "expect": { "display": "flex", "listItem": "false" }, "children": [] }
+    ] },
+    { "tag": "p", "cls": ["leading-7"], "children": [
+      { "tag": "sub", "cls": [], "expect": { "verticalAlign": "baseline", "position": "relative", "bottom": "-3", "fontSize": "12" }, "children": [] },
+      { "tag": "sup", "cls": [], "expect": { "verticalAlign": "baseline", "position": "relative", "top": "-6" }, "children": [] },
+      { "tag": "span", "cls": ["align-super", "text-xs"], "expect": { "verticalAlign": "super" }, "children": [] },
+      { "tag": "span", "cls": ["align-sub", "text-xs"], "expect": { "verticalAlign": "sub" }, "children": [] },
+      { "tag": "span", "cls": ["align-[4px]"], "expect": { "verticalAlign": "4" }, "children": [] },
+      { "tag": "del", "cls": [], "expect": { "textDecorationLine": "line-through" }, "children": [] },
+      { "tag": "s", "cls": [], "expect": { "textDecorationLine": "line-through" }, "children": [] },
+      { "tag": "ins", "cls": [], "expect": { "textDecorationLine": "underline" }, "children": [] },
+      { "tag": "u", "cls": [], "expect": { "textDecorationLine": "underline" }, "children": [] },
+      { "tag": "mark", "cls": [], "expect": { "backgroundColor": "#ffff00", "color": "#000000" }, "children": [] },
+      { "tag": "abbr", "cls": [], "attrs": { "title": "HyperText Markup Language" }, "expect": { "textDecorationLine": "underline", "textDecorationStyle": "dotted" }, "children": [] },
+      { "tag": "q", "cls": ["guillemets"], "expect": { "quotes": "«,»,‹,›" }, "children": [
+        { "tag": "q", "cls": ["noquotes"], "expect": { "quotes": "none" }, "children": [] }
+      ] }
+    ] },
+    { "tag": "p", "cls": ["break-all"], "expect": { "wordBreak": "break-all", "dependsOnContainers": "false" }, "children": [] },
+    { "tag": "p", "cls": ["wrap-anywhere"], "expect": { "overflowWrap": "anywhere" }, "children": [] },
+    { "tag": "p", "cls": ["break-words"], "expect": { "overflowWrap": "break-word" }, "children": [] },
+    { "tag": "h3", "cls": ["text-lg", "font-semibold", "text-balance"], "expect": { "textWrapStyle": "balance", "textWrapMode": "wrap" }, "children": [] },
+    { "tag": "p", "cls": ["text-pretty"], "expect": { "textWrapStyle": "pretty" }, "children": [] },
+    { "tag": "p", "cls": ["indent-8"], "expect": { "textIndent": "32" }, "children": [
+      { "tag": "span", "cls": [], "expect": { "textIndent": "32" }, "children": [] }
+    ] },
+    { "tag": "p", "cls": ["hyphens-auto"], "attrs": { "lang": "en" }, "expect": { "hyphens": "auto" }, "children": [] },
+    { "tag": "search", "cls": [], "expect": { "display": "block" }, "children": [
+      { "tag": "hgroup", "cls": [], "expect": { "display": "block" }, "children": [] }
+    ] },
+    { "tag": "details", "cls": [], "expect": { "display": "block", "listItem": "false" }, "children": [
+      { "tag": "summary", "cls": [], "marker": true, "expect": { "display": "block", "listItem": "true", "listStyleType": "disclosure-closed", "listStylePosition": "inside" }, "children": [] }
+    ] },
+    { "tag": "details", "cls": [], "attrs": { "open": "" }, "children": [
+      { "tag": "summary", "cls": [], "expect": { "listItem": "true", "listStyleType": "disclosure-open", "listStylePosition": "inside" }, "children": [] }
+    ] },
+    { "tag": "summary", "cls": [], "expect": { "listItem": "true", "listStyleType": "disc", "listStylePosition": "outside" }, "children": [] }
+  ] } ] }
+}

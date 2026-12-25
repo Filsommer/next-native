@@ -1,0 +1,6 @@
+{
+  "name": "Timeline",
+  "ios": { "bundleId": "dev.nextnative.timeline" },
+  "android": { "applicationId": "dev.nextnative.timeline" },
+  "bake": "all"
+}

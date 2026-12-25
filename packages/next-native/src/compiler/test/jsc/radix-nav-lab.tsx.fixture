@@ -1,0 +1,94 @@
+"use client";
+// The lab island of radix.test.ts / jsc/radix-nav.js: Radix Menubar and NavigationMenu as shadcn's components use them.
+import { useState } from "react";
+import * as Menubar from "@radix-ui/react-menubar";
+import { NavigationMenu as Nav } from "radix-ui";
+
+export default function Lab() {
+  const [log, setLog] = useState<string[]>([]);
+  const add = (s: string) => setLog((l) => [...l, s]);
+  const [bold, setBold] = useState(false);
+  const [person, setPerson] = useState("a");
+  const [bar, setBar] = useState("");
+  return (
+    <div>
+      <p data-testid="log">{log.join("|")}</p>
+      <Menubar.Root className="bar" onValueChange={(v: string) => add("bar:" + v)}>
+        <Menubar.Menu value="file">
+          <Menubar.Trigger className="mt">File</Menubar.Trigger>
+          <Menubar.Portal>
+            <Menubar.Content className="mc" sideOffset={8} alignOffset={-4}>
+              <Menubar.Item onSelect={() => add("new")}>New tab</Menubar.Item>
+              <Menubar.CheckboxItem checked={bold} onCheckedChange={(c: boolean) => { setBold(c); add("bold:" + c); }}>Bold</Menubar.CheckboxItem>
+              <Menubar.Separator />
+              <Menubar.Sub>
+                <Menubar.SubTrigger>Share</Menubar.SubTrigger>
+                <Menubar.SubContent><Menubar.Item onSelect={() => add("email")}>Email</Menubar.Item></Menubar.SubContent>
+              </Menubar.Sub>
+            </Menubar.Content>
+          </Menubar.Portal>
+        </Menubar.Menu>
+        <Menubar.Menu value="edit">
+          <Menubar.Trigger>Edit</Menubar.Trigger>
+          <Menubar.Portal>
+            <Menubar.Content>
+              <Menubar.RadioGroup value={person} onValueChange={(v: string) => { setPerson(v); add("person:" + v); }}>
+                <Menubar.RadioItem value="a">Andy</Menubar.RadioItem>
+                <Menubar.RadioItem value="b">Benoit</Menubar.RadioItem>
+              </Menubar.RadioGroup>
+            </Menubar.Content>
+          </Menubar.Portal>
+        </Menubar.Menu>
+        <Menubar.Menu value="view">
+          <Menubar.Trigger disabled>View</Menubar.Trigger>
+          <Menubar.Content><Menubar.Item>Zoom</Menubar.Item></Menubar.Content>
+        </Menubar.Menu>
+        <Menubar.Menu value="help">
+          <Menubar.Trigger>Help</Menubar.Trigger>
+          <Menubar.Content><Menubar.Item>About</Menubar.Item></Menubar.Content>
+        </Menubar.Menu>
+      </Menubar.Root>
+      <Menubar.Root value={bar} onValueChange={(v: string) => { setBar(v); add("ctl:" + v); }}>
+        <Menubar.Menu value="one"><Menubar.Trigger>One</Menubar.Trigger><Menubar.Content><Menubar.Item>1</Menubar.Item></Menubar.Content></Menubar.Menu>
+      </Menubar.Root>
+
+      <Nav.Root className="nav" onValueChange={(v: string) => add("nav:" + v)}>
+        <Nav.List className="list">
+          <Nav.Item value="start">
+            <Nav.Trigger className="nt">Getting started</Nav.Trigger>
+            <Nav.Content className="nc">
+              <Nav.Link href="/docs" onSelect={() => add("select:docs")}>Docs</Nav.Link>
+              <Nav.Link href="/keep" onSelect={(e: Event) => { e.preventDefault(); add("select:keep"); }}>Keep</Nav.Link>
+            </Nav.Content>
+          </Nav.Item>
+          <Nav.Item value="components">
+            <Nav.Trigger>Components</Nav.Trigger>
+            <Nav.Content className="nc">
+              <Nav.Link href="/alert">Alert</Nav.Link>
+              <Nav.Sub className="sub" onValueChange={(v: string) => add("sub:" + v)}>
+                <Nav.List>
+                  <Nav.Item value="s2"><Nav.Trigger>Sub two</Nav.Trigger><Nav.Content className="sc">Two</Nav.Content></Nav.Item>
+                </Nav.List>
+              </Nav.Sub>
+            </Nav.Content>
+          </Nav.Item>
+          <Nav.Item>
+            <Nav.Link active href="/home" className="plain" onSelect={() => add("select:home")}>Home</Nav.Link>
+          </Nav.Item>
+          <Nav.Indicator className="ind" />
+        </Nav.List>
+        <span className="logo" onClick={() => add("logo")}>Logo</span>
+        <div className="vw"><Nav.Viewport className="viewport" /></div>
+      </Nav.Root>
+
+      <Nav.Root className="inline-nav" defaultValue="x">
+        <Nav.List>
+          <Nav.Item value="x">
+            <Nav.Trigger>Inline</Nav.Trigger>
+            <Nav.Content className="inline-content"><Nav.Link href="/x">X</Nav.Link></Nav.Content>
+          </Nav.Item>
+        </Nav.List>
+      </Nav.Root>
+    </div>
+  );
+}

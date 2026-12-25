@@ -1,0 +1,58 @@
+"use client";
+import { useState } from "react";
+import { Drawer } from "vaul";
+
+export default function Lab() {
+  const [log, setLog] = useState<string[]>([]);
+  const add = (s: string) => setLog((l) => [...l, s]);
+  const [snap, setSnap] = useState<number | string | null>(0.4);
+  const [locked, setLocked] = useState(false);
+  return (
+    <div>
+      <Drawer.Root onOpenChange={(o) => add(`open ${o}`)} onClose={() => add("close")} onAnimationEnd={(o) => add(`end ${o}`)}>
+        <Drawer.Trigger>Open plain</Drawer.Trigger>
+        <Drawer.Portal>
+          <Drawer.Overlay className="ov" />
+          <Drawer.Content className="c">
+            <Drawer.Handle />
+            <Drawer.Title>Plain</Drawer.Title>
+            <Drawer.Description>About it</Drawer.Description>
+            <Drawer.Close>Done</Drawer.Close>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+      <Drawer.Root snapPoints={[0.4, "500px", 1]} activeSnapPoint={snap} setActiveSnapPoint={(s) => { add(`snap ${s}`); setSnap(s); }}
+        onOpenChange={(o) => add(`sopen ${o}`)}>
+        <Drawer.Trigger>Open snaps</Drawer.Trigger>
+        <Drawer.Overlay className="page-ov" />
+        <Drawer.Portal>
+          <Drawer.Overlay />
+          <Drawer.Content>
+            <Drawer.Handle className="mine" />
+            <Drawer.Title>Snaps</Drawer.Title>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+      <button onClick={() => setLocked(true)}>Lock</button>
+      <Drawer.Root dismissible={false} open={locked} onOpenChange={(o) => add(`lopen ${o}`)}>
+        <Drawer.Portal>
+          <Drawer.Content>
+            <Drawer.Title>Locked</Drawer.Title>
+            <Drawer.Close>Try close</Drawer.Close>
+            <button onClick={() => setLocked(false)}>Unlock</button>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+      <Drawer.Root modal={false} snapPoints={["148px", 1]} fadeFromIndex={1} onOpenChange={(o) => add(`popen ${o}`)}>
+        <Drawer.Trigger>Open persistent</Drawer.Trigger>
+        <Drawer.Portal>
+          <Drawer.Overlay />
+          <Drawer.Content>
+            <Drawer.Title>Persistent</Drawer.Title>
+          </Drawer.Content>
+        </Drawer.Portal>
+      </Drawer.Root>
+      <div data-testid="log">{log.join("|")}</div>
+    </div>
+  );
+}

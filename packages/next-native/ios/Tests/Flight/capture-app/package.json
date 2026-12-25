@@ -1,0 +1,6 @@
+{
+  "name": "flight-capture-app",
+  "private": true,
+  "description": "The Flight capture app (ios/Tests/Flight/capture-basic.mjs): the page kinds of captures/next-16.4 (static, redirect, notFound, a dynamic page that streams, an error, every Flight value type, a dynamic segment with loading + template), without cacheComponents. Uses the repository's next and react.",
+  "scripts": { "build": "next build", "start": "next start", "dev": "next dev" }
+}

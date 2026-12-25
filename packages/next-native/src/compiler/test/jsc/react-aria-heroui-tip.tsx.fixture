@@ -1,0 +1,17 @@
+"use client";
+import { Button, Tooltip } from "@heroui/react";
+
+export default function Tip() {
+  return (
+    <div>
+      <Tooltip>
+        <Button>Hover me</Button>
+        <Tooltip.Content>Tip text</Tooltip.Content>
+      </Tooltip>
+      <Tooltip>
+        <Tooltip.Trigger><span>Info</span></Tooltip.Trigger>
+        <Tooltip.Content>More info</Tooltip.Content>
+      </Tooltip>
+    </div>
+  );
+}

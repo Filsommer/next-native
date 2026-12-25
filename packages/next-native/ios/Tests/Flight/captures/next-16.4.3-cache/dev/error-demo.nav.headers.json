@@ -1,0 +1,17 @@
+{
+ "name": "error-demo.nav",
+ "request": "GET /blog/error-demo?_rsc=",
+ "headers": {
+  "rsc": "1",
+  "next-hmr-refresh": "1"
+ },
+ "status": 200,
+ "response": {
+  "content-type": "text/x-component",
+  "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+  "cache-control": "no-store"
+ },
+ "bytes": 8159,
+ "ms": 112,
+ "marker": null
+}

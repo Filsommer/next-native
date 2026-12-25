@@ -1,0 +1,23 @@
+{
+  "name": "nn-test-native-pkg",
+  "version": "0.0.1",
+  "private": true,
+  "description": "next-native's test package with native code (never published): every part of the \"next-native\" field and every app hook (SPEC §4.9.1)",
+  "next-native": {
+    "abi": 1,
+    "ios": {
+      "sources": "native/ios",
+      "infoPlist": { "NNTestPkgGreeting": "Hello from nn-test-native-pkg" },
+      "entitlements": { "aps-environment": "development" }
+    },
+    "android": {
+      "sources": "native/android",
+      "manifest": "native/android/AndroidManifest.xml",
+      "resources": "native/android/res",
+      "proguard": "native/android/rules.pro",
+      "maven": [
+        { "url": "https://repo1.maven.org/maven2/javax/inject/javax.inject/1/javax.inject-1.jar", "sha256": "91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff" }
+      ]
+    }
+  }
+}

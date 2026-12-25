@@ -1,0 +1,21 @@
+5:"/_next/static/chunks/0wj0noag-9_fs.js"
+6:"LoadingBoundaryProvider"
+7:I[39756,["$5"],"$6"]
+8:"$Sreact.fragment"
+9:I[39756,["$5"],"default"]
+a:I[37457,["$5"],"default"]
+c:X
+c:C
+d:X
+d:300
+4:[["children",{"s":{"n":"itemId","t":"d","k":null,"s":[]},"h":49156,"d":{"r":["$","$L7",null,{"loading":[["$","div","l",{"data-loading":"true","children":"Loading item..."}],[],null],"children":["$","$8","c",{"children":[null,["$","$L9",null,{"parallelRouterKey":"children","template":["$","$La",null,{}]}]]}]}],"p":"$@b","v":"$c","s":"$d"}}]]
+3:[["children",{"s":{"n":"category","t":"d","k":null,"s":[]},"h":49160,"c":"$Q4"}]]
+2:[["children",{"s":"instant-loading","h":49160,"c":"$Q3"}]]
+1:[["children",{"s":"(main)","h":49176,"c":"$Q2"}]]
+10:X
+0:{"t":{"t":{"s":"","h":49176,"c":"$Q1"}},"a":"$@e","u":"$@f","b":"seNWn_swSRTPJekD","r":"$10"}
+d:C
+10:C
+f:false
+e:831
+b:"$undefined"

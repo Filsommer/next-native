@@ -1,0 +1,14 @@
+1:"$Sreact.fragment"
+2:I["[project]/node_modules/next/dist/client/components/layout-router.js [app-client] (ecmascript)",[],"default"]
+3:I["[project]/node_modules/next/dist/client/components/render-from-template-context.js [app-client] (ecmascript)",[],"default"]
+4:I["[project]/node_modules/next/dist/client/components/client-page.js [app-client] (ecmascript)",[],"ClientPageRoot"]
+5:I["[project]/app/dashboard/page.tsx [app-client] (ecmascript)",[],"default"]
+6:I["[project]/node_modules/next/dist/client/components/client-segment.js [app-client] (ecmascript)",[],"ClientSegmentRoot"]
+7:I["[project]/app/dashboard/layout.tsx [app-client] (ecmascript)",[],"default"]
+8:I["[project]/node_modules/next/dist/client/components/error-boundary.js [app-client] (ecmascript)",[],"ErrorBoundary"]
+:HL["/_next/static/chunks/app.css","style"]
+:HL["/_next/static/media/font.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HD"https://cdn.example.com"
+0:{"P":null,"c":["","dashboard"],"q":"","i":false,"f":[[["",{"children":["dashboard",{"children":["__PAGE__",{}]}],"modal":["(.)photo",{}],"nav":["__DEFAULT__",{}]}],[["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/app.css","precedence":"next"}]],["$","html",null,{"lang":"en","children":["$","body",null,{"children":[["$","$L8",null,{"errorComponent":"$undefined","children":["$","$L2",null,{"parallelRouterKey":"children","template":["$","section",null,{"className":"tpl","children":["$","$L3",null,{}]}],"notFound":["$","p",null,{"children":"not found"}]}]}],["$","aside",null,{"children":["$","$L2",null,{"parallelRouterKey":"modal","template":["$","$L3",null,{}],"forbidden":["$","p",null,{"children":"forbidden"}]}]}],["$","nav",null,{"children":["$","$L2",null,{"parallelRouterKey":"nav"}]}],["$","footer",null,{"children":["$","$L2",null,{"parallelRouterKey":"extra","template":["$","$L3",null,{}]}]}]]}]}]]}],{"children":[["$","$L6",null,{"Component":"$7","slots":{"children":["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]},"params":{"team":"a"}}],{"children":[["$","$1","c",{"children":[["$","$L4",null,{"Component":"$L5","searchParams":{"q":"1"},"params":{"team":"a"}}],null]}],{},null,false,null]},[["$","p",null,{"children":"Loading…"}],[],[]],false,null],"modal":["$La",{},null,false,null],"nav":["$Lb",{},null,false,null]},null,false,null],["$","$1","h",{"children":[["$","title",null,{"children":["Dash"," ","board"]}],["$","meta",null,{"property":"og:title","content":"OG"}],["$","meta",null,{"name":"theme-color","content":"#fff"}],["$","link",null,{"rel":"apple-touch-icon","href":"/apple.png"}],["$","meta",null,{"charSet":"utf-8"}]]}],false]],"b":"fixture-build"}
+a:E{"digest":"NEXT_HTTP_ERROR_FALLBACK;403"}
+b:E{"digest":"NEXT_REDIRECT;push;/login;303;"}

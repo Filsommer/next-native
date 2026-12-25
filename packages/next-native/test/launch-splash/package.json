@@ -1,0 +1,6 @@
+{
+  "name": "nn-launch-splash-lab",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": { "next": "*", "@next-native/core": "*", "react": "*", "react-dom": "*" }
+}

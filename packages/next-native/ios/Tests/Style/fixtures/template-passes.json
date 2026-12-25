@@ -1,0 +1,16 @@
+{
+  "v": 1,
+  "rem": 16,
+  "inherited": [],
+  "classes": {
+    "probe": [[1, "", {
+      "--tone": "#264899",
+      "--gap": "12px",
+      "color": { "$css": "var(--tone)" },
+      "paddingLeft": { "$css": "var(--gap)" },
+      "backgroundColor": { "$css": "var(--tone)" },
+      "boxShadow": { "$css": "0 2px var(--gap) currentColor" },
+      "backgroundSize": { "$css": "var(--gap) 2em" }
+    }]]
+  }
+}

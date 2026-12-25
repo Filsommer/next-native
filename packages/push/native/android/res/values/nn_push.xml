@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- the default notification channel's name in the app's notification settings -->
+  <string name="nn_push_channel_name">Notifications</string>
+</resources>

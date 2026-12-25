@@ -1,0 +1,18 @@
+"use client";
+import { useState } from "react";
+import { Button, ComboBox, Input, ListBox, ListBoxItem, Popover } from "react-aria-components";
+const frameworks = [{ id: "next", name: "Next.js" }, { id: "nuxt", name: "Nuxt.js" }, { id: "remix", name: "Remix" }];
+const fuzzy = (name: string, q: string) => { let i = 0; for (const ch of name.toLowerCase()) if (ch === q.toLowerCase()[i]) i++; return i === q.length; };
+export default function Lab() {
+  const [text, setText] = useState("");
+  const items = frameworks.filter((f) => fuzzy(f.name, text));
+  return (
+    <div data-testid="box">
+      <p data-testid="count">app items:{items.length}</p>
+      <ComboBox aria-label="Framework" items={items} inputValue={text} onInputChange={setText} allowsEmptyCollection>
+        <Input /><Button>v</Button>
+        <Popover><ListBox items={items}>{(item: any) => <ListBoxItem>{item.name}</ListBoxItem>}</ListBox></Popover>
+      </ComboBox>
+    </div>
+  );
+}

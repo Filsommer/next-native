@@ -1,0 +1,1506 @@
+[
+ {
+  "set": "start",
+  "name": "home.nav",
+  "request": "GET /?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 8530,
+  "ms": 25,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "home.tree",
+  "request": "GET /?_rsc=Sdev7PUlRw12F58X",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/about"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 397,
+  "ms": 4,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "home.segment",
+  "request": "GET /?_rsc=IbqYazZHyjXYH_Ld",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/__PAGE__",
+   "next-url": "/about"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 7761,
+  "ms": 2,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "home.runtime-shell",
+  "request": "GET /?_rsc=kWcGLskZm6FZTvQ9",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/about"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 8530,
+  "ms": 2,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "home.runtime-prefetch",
+  "request": "GET /?_rsc=_Rkt0KGJKsENMaCl",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/about"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 8530,
+  "ms": 2,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "about.nav",
+  "request": "GET /about?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 5303,
+  "ms": 3,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "about.tree",
+  "request": "GET /about?_rsc=5CB68i4pnAekjehf",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 448,
+  "ms": 2,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "about.segment",
+  "request": "GET /about?_rsc=hzcUC6YqarYE9pKE",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/about/__PAGE__",
+   "next-url": "/"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 4345,
+  "ms": 2,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "about.runtime-shell",
+  "request": "GET /about?_rsc=6tbQfdB7bah63aNl",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 5303,
+  "ms": 3,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "about.runtime-prefetch",
+  "request": "GET /about?_rsc=GD8WGc5TIAAwmiGN",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 5303,
+  "ms": 1,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "blog-first-steps.nav",
+  "request": "GET /blog/first-steps?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=3600, stale-while-revalidate=82800",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 6950,
+  "ms": 6,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "blog-first-steps.tree",
+  "request": "GET /blog/first-steps?_rsc=oz-_Q2BhlE850NaL",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=3600, stale-while-revalidate=82800",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 548,
+  "ms": 1,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "blog-first-steps.segment",
+  "request": "GET /blog/first-steps?_rsc=gIAB2TkNpNZOZpkT",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/blog/$d$slug/__PAGE__",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=3600, stale-while-revalidate=82800",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 5875,
+  "ms": 1,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "blog-first-steps.runtime-shell",
+  "request": "GET /blog/first-steps?_rsc=K7GUzN9pYjIowCS2",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=3600, stale-while-revalidate=82800",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 6950,
+  "ms": 1,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "blog-first-steps.runtime-prefetch",
+  "request": "GET /blog/first-steps?_rsc=uHmkDPH8E4SE5Ngn",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=3600, stale-while-revalidate=82800",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 6950,
+  "ms": 1,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "blog-streaming.nav",
+  "request": "GET /blog/streaming?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+  },
+  "bytes": 12959,
+  "ms": 637,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "blog-streaming.tree",
+  "request": "GET /blog/streaming?_rsc=oz-_Q2BhlE850NaL",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "MISS"
+  },
+  "bytes": 548,
+  "ms": 19,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "blog-streaming.segment",
+  "request": "GET /blog/streaming?_rsc=gIAB2TkNpNZOZpkT",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/blog/$d$slug/__PAGE__",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "MISS"
+  },
+  "bytes": 4694,
+  "ms": 50,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "blog-streaming.runtime-shell",
+  "request": "GET /blog/streaming?_rsc=K7GUzN9pYjIowCS2",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 5233,
+  "ms": 17,
+  "marker": "~"
+ },
+ {
+  "set": "start",
+  "name": "blog-streaming.runtime-prefetch",
+  "request": "GET /blog/streaming?_rsc=uHmkDPH8E4SE5Ngn",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 6442,
+  "ms": 7,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "blog-missing.nav",
+  "request": "GET /blog/no-such-post?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+  },
+  "bytes": 11372,
+  "ms": 12,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "blog-missing.tree",
+  "request": "GET /blog/no-such-post?_rsc=oz-_Q2BhlE850NaL",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "MISS"
+  },
+  "bytes": 548,
+  "ms": 3,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "blog-missing.segment",
+  "request": "GET /blog/no-such-post?_rsc=gIAB2TkNpNZOZpkT",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/blog/$d$slug/__PAGE__",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "MISS"
+  },
+  "bytes": 4694,
+  "ms": 3,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "blog-missing.runtime-shell",
+  "request": "GET /blog/no-such-post?_rsc=K7GUzN9pYjIowCS2",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 5236,
+  "ms": 13,
+  "marker": "~"
+ },
+ {
+  "set": "start",
+  "name": "blog-missing.runtime-prefetch",
+  "request": "GET /blog/no-such-post?_rsc=uHmkDPH8E4SE5Ngn",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 5645,
+  "ms": 8,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "docs.nav",
+  "request": "GET /docs/routing/dynamic-segments?tab=params&_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+  },
+  "bytes": 13163,
+  "ms": 612,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "docs.tree",
+  "request": "GET /docs/routing/dynamic-segments?tab=params&_rsc=oz-_Q2BhlE850NaL",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 528,
+  "ms": 3,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "docs.segment",
+  "request": "GET /docs/routing/dynamic-segments?tab=params&_rsc=WVKTHlefZpwRNTbh",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/docs/$oc$path/__PAGE__",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 5352,
+  "ms": 3,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "docs.runtime-shell",
+  "request": "GET /docs/routing/dynamic-segments?tab=params&_rsc=K7GUzN9pYjIowCS2",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 5998,
+  "ms": 6,
+  "marker": "~"
+ },
+ {
+  "set": "start",
+  "name": "docs.runtime-prefetch",
+  "request": "GET /docs/routing/dynamic-segments?tab=params&_rsc=uHmkDPH8E4SE5Ngn",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 6482,
+  "ms": 10,
+  "marker": "~"
+ },
+ {
+  "set": "start",
+  "name": "guestbook.nav",
+  "request": "GET /guestbook?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+  },
+  "bytes": 13901,
+  "ms": 32,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "guestbook.tree",
+  "request": "GET /guestbook?_rsc=5CB68i4pnAekjehf",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 452,
+  "ms": 3,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "guestbook.segment",
+  "request": "GET /guestbook?_rsc=8XZumF5a3yHtMTAm",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/guestbook/__PAGE__",
+   "next-url": "/"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 5999,
+  "ms": 2,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "guestbook.runtime-shell",
+  "request": "GET /guestbook?_rsc=6tbQfdB7bah63aNl",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 6454,
+  "ms": 11,
+  "marker": "~"
+ },
+ {
+  "set": "start",
+  "name": "guestbook.runtime-prefetch",
+  "request": "GET /guestbook?_rsc=GD8WGc5TIAAwmiGN",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 6483,
+  "ms": 10,
+  "marker": "~"
+ },
+ {
+  "set": "start",
+  "name": "cookies.nav",
+  "request": "GET /web-apis/cookies?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+  },
+  "bytes": 10580,
+  "ms": 17,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "cookies.tree",
+  "request": "GET /web-apis/cookies?_rsc=ytXf3C0j2-W7o9Hx",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/web-apis"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 504,
+  "ms": 3,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "cookies.segment",
+  "request": "GET /web-apis/cookies?_rsc=BclKdQgW4Rwwq_Pe",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/web-apis/cookies/__PAGE__",
+   "next-url": "/web-apis"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 4364,
+  "ms": 2,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "cookies.runtime-shell",
+  "request": "GET /web-apis/cookies?_rsc=DLOGb8i-F4wmnejw",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/web-apis"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 4977,
+  "ms": 9,
+  "marker": "~"
+ },
+ {
+  "set": "start",
+  "name": "cookies.runtime-prefetch",
+  "request": "GET /web-apis/cookies?_rsc=PhOCkCJ2DrQw7wCR",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/web-apis"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 5006,
+  "ms": 8,
+  "marker": "~"
+ },
+ {
+  "set": "start",
+  "name": "error-demo.nav",
+  "request": "GET /blog/error-demo?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+  },
+  "bytes": 9894,
+  "ms": 16,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "error-demo.tree",
+  "request": "GET /blog/error-demo?_rsc=oz-_Q2BhlE850NaL",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 503,
+  "ms": 2,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "error-demo.segment",
+  "request": "GET /blog/error-demo?_rsc=Bfo96nnih5f_Sx1o",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/blog/error-demo/__PAGE__",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 4315,
+  "ms": 1,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "error-demo.runtime-shell",
+  "request": "GET /blog/error-demo?_rsc=K7GUzN9pYjIowCS2",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 4872,
+  "ms": 7,
+  "marker": "~"
+ },
+ {
+  "set": "start",
+  "name": "error-demo.runtime-prefetch",
+  "request": "GET /blog/error-demo?_rsc=uHmkDPH8E4SE5Ngn",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate",
+   "x-nextjs-stale-time": "300"
+  },
+  "bytes": 4901,
+  "ms": 6,
+  "marker": "~"
+ },
+ {
+  "set": "start",
+  "name": "pricing-pro.nav",
+  "request": "GET /pricing/pro?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 7180,
+  "ms": 9,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "pricing-pro.tree",
+  "request": "GET /pricing/pro?_rsc=bME4Q4px3YJ1rAzL",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/pricing"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 587,
+  "ms": 1,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "pricing-pro.segment",
+  "request": "GET /pricing/pro?_rsc=YsNGGawCJpU5E0za",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/!KG1hcmtldGluZyk/pricing/$d$plan/__PAGE__",
+   "next-url": "/pricing"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 5867,
+  "ms": 1,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "pricing-pro.runtime-shell",
+  "request": "GET /pricing/pro?_rsc=2qL1cW8ZATLEACtv",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/pricing"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 7180,
+  "ms": 1,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "pricing-pro.runtime-prefetch",
+  "request": "GET /pricing/pro?_rsc=_Zeexi-LXlRyndbf",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/pricing"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 7180,
+  "ms": 1,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "pricing-enterprise.nav",
+  "request": "GET /pricing/enterprise?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 404,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "MISS"
+  },
+  "bytes": 6694,
+  "ms": 22,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "pricing-enterprise.tree",
+  "request": "GET /pricing/enterprise?_rsc=bME4Q4px3YJ1rAzL",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/pricing"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 587,
+  "ms": 1,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "pricing-enterprise.runtime-shell",
+  "request": "GET /pricing/enterprise?_rsc=2qL1cW8ZATLEACtv",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/pricing"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 6694,
+  "ms": 2,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "pricing-enterprise.runtime-prefetch",
+  "request": "GET /pricing/enterprise?_rsc=_Zeexi-LXlRyndbf",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/pricing"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 6694,
+  "ms": 1,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "latest.nav",
+  "request": "GET /blog/latest?_rsc=",
+  "headers": {
+   "rsc": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "location": "/blog/islands",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 4905,
+  "ms": 5,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "latest.tree",
+  "request": "GET /blog/latest?_rsc=oz-_Q2BhlE850NaL",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 499,
+  "ms": 1,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "latest.segment",
+  "request": "GET /blog/latest?_rsc=IsmIa4h9kwxPG_Pc",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/blog/latest/__PAGE__",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 3830,
+  "ms": 1,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "latest.runtime-shell",
+  "request": "GET /blog/latest?_rsc=K7GUzN9pYjIowCS2",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "3",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "location": "/blog/islands",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 4905,
+  "ms": 1,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "latest.runtime-prefetch",
+  "request": "GET /blog/latest?_rsc=uHmkDPH8E4SE5Ngn",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "2",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%2Cnull%2C%22refetch%22%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "location": "/blog/islands",
+   "cache-control": "s-maxage=31536000",
+   "x-nextjs-prerender": "1, 1",
+   "x-nextjs-stale-time": "300",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 4905,
+  "ms": 1,
+  "marker": "#"
+ },
+ {
+  "set": "start",
+  "name": "old-url.tree",
+  "request": "GET /posts/routing?_rsc=oz-_Q2BhlE850NaL",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/_tree",
+   "next-url": "/blog"
+  },
+  "status": 308,
+  "response": {
+   "location": "/blog/routing?_rsc=oz-_Q2BhlE850NaL"
+  },
+  "bytes": 35,
+  "ms": 1,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "blog-streaming.segment-upgraded",
+  "request": "GET /blog/streaming?_rsc=gIAB2TkNpNZOZpkT",
+  "headers": {
+   "rsc": "1",
+   "next-router-prefetch": "1",
+   "next-router-segment-prefetch": "/blog/$d$slug/__PAGE__",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "s-maxage=3600, stale-while-revalidate=82800",
+   "x-nextjs-postponed": "2",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 5900,
+  "ms": 2,
+  "marker": null
+ },
+ {
+  "set": "start",
+  "name": "docs.nav-browser",
+  "request": "GET /docs/routing/dynamic-segments?tab=params&_rsc=8N1DWRr7Fm48gXt_",
+  "headers": {
+   "rsc": "1",
+   "next-router-state-tree": "%5B%22%22%2C%7B%22children%22%3A%5B%22docs%22%2C%7B%22children%22%3A%5B%5B%22path%22%2C%22routing%2Fdynamic-segments%22%2C%22oc%22%2Cnull%5D%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%2Cnull%2C%22refetch%22%2C16546%5D%7D%2Cnull%2Cnull%2C16482%5D%7D%2Cnull%2Cnull%2C16482%5D%7D%2Cnull%2Cnull%2C16466%5D",
+   "next-url": "/blog"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "private, no-cache, no-store, max-age=0, must-revalidate"
+  },
+  "bytes": 6838,
+  "ms": 605,
+  "marker": null
+ },
+ {
+  "set": "dev",
+  "name": "home.nav",
+  "request": "GET /?_rsc=",
+  "headers": {
+   "rsc": "1",
+   "next-hmr-refresh": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "no-store"
+  },
+  "bytes": 11516,
+  "ms": 51,
+  "marker": null
+ },
+ {
+  "set": "dev",
+  "name": "about.nav",
+  "request": "GET /about?_rsc=",
+  "headers": {
+   "rsc": "1",
+   "next-hmr-refresh": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "no-store"
+  },
+  "bytes": 7278,
+  "ms": 17,
+  "marker": null
+ },
+ {
+  "set": "dev",
+  "name": "blog-first-steps.nav",
+  "request": "GET /blog/first-steps?_rsc=",
+  "headers": {
+   "rsc": "1",
+   "next-hmr-refresh": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "no-store",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 10329,
+  "ms": 387,
+  "marker": null
+ },
+ {
+  "set": "dev",
+  "name": "blog-streaming.nav",
+  "request": "GET /blog/streaming?_rsc=",
+  "headers": {
+   "rsc": "1",
+   "next-hmr-refresh": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "no-store",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 10478,
+  "ms": 654,
+  "marker": null
+ },
+ {
+  "set": "dev",
+  "name": "docs.nav",
+  "request": "GET /docs/routing?tab=x&_rsc=",
+  "headers": {
+   "rsc": "1",
+   "next-hmr-refresh": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "no-store"
+  },
+  "bytes": 10051,
+  "ms": 867,
+  "marker": null
+ },
+ {
+  "set": "dev",
+  "name": "guestbook.nav",
+  "request": "GET /guestbook?_rsc=",
+  "headers": {
+   "rsc": "1",
+   "next-hmr-refresh": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "no-store"
+  },
+  "bytes": 10559,
+  "ms": 58,
+  "marker": null
+ },
+ {
+  "set": "dev",
+  "name": "cookies.nav",
+  "request": "GET /web-apis/cookies?_rsc=",
+  "headers": {
+   "rsc": "1",
+   "next-hmr-refresh": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "no-store"
+  },
+  "bytes": 8065,
+  "ms": 43,
+  "marker": null
+ },
+ {
+  "set": "dev",
+  "name": "error-demo.nav",
+  "request": "GET /blog/error-demo?_rsc=",
+  "headers": {
+   "rsc": "1",
+   "next-hmr-refresh": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "no-store"
+  },
+  "bytes": 8145,
+  "ms": 52,
+  "marker": null
+ },
+ {
+  "set": "dev",
+  "name": "pricing-pro.nav",
+  "request": "GET /pricing/pro?_rsc=",
+  "headers": {
+   "rsc": "1",
+   "next-hmr-refresh": "1"
+  },
+  "status": 200,
+  "response": {
+   "content-type": "text/x-component",
+   "vary": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding",
+   "cache-control": "no-store",
+   "x-nextjs-prerender": "1",
+   "x-nextjs-cache": "HIT"
+  },
+  "bytes": 9655,
+  "ms": 283,
+  "marker": null
+ }
+]

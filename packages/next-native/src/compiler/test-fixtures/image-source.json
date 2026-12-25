@@ -1,0 +1,1062 @@
+{
+  "about": "next/image and <img srcset> vectors for NNImageSource (Swift: ios/Tests/Flight/main.swift, Kotlin: android/tests/kotlin/ImageSourceTests.kt). nextImage.out is Next's own getImgProps (src/compiler/test/image-source.test.ts checks it; NN_UPDATE_VECTORS=1 rewrites it); chosen.out is Chrome's srcset selection (the smallest density reaching the scale, else the largest; commerce's hero: 1920w at 402 px × 3), worked by hand. media: NNMediaQuery over the environment; picture: <picture> source selection (pictureSource then chosen), Chrome's pick worked by hand.",
+  "config": {
+    "deviceSizes": [
+      640,
+      750,
+      828,
+      1080,
+      1200,
+      1920,
+      2048,
+      3840
+    ],
+    "imageSizes": [
+      32,
+      48,
+      64,
+      96,
+      128,
+      256,
+      384
+    ],
+    "path": "/_next/image",
+    "loader": "default",
+    "unoptimized": false,
+    "qualities": [
+      75
+    ],
+    "dangerouslyAllowSVG": false
+  },
+  "nextImage": [
+    {
+      "props": {
+        "src": "/shop/phone.png",
+        "width": 400,
+        "height": 400
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fshop%2Fphone.png&w=828&q=75",
+        "srcSet": "/_next/image?url=%2Fshop%2Fphone.png&w=640&q=75 1x, /_next/image?url=%2Fshop%2Fphone.png&w=828&q=75 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/shop/phone.png",
+        "fill": true,
+        "sizes": "(min-width: 768px) 33vw, 100vw"
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fshop%2Fphone.png&w=3840&q=75",
+        "srcSet": "/_next/image?url=%2Fshop%2Fphone.png&w=256&q=75 256w, /_next/image?url=%2Fshop%2Fphone.png&w=384&q=75 384w, /_next/image?url=%2Fshop%2Fphone.png&w=640&q=75 640w, /_next/image?url=%2Fshop%2Fphone.png&w=750&q=75 750w, /_next/image?url=%2Fshop%2Fphone.png&w=828&q=75 828w, /_next/image?url=%2Fshop%2Fphone.png&w=1080&q=75 1080w, /_next/image?url=%2Fshop%2Fphone.png&w=1200&q=75 1200w, /_next/image?url=%2Fshop%2Fphone.png&w=1920&q=75 1920w, /_next/image?url=%2Fshop%2Fphone.png&w=2048&q=75 2048w, /_next/image?url=%2Fshop%2Fphone.png&w=3840&q=75 3840w",
+        "sizes": "(min-width: 768px) 33vw, 100vw"
+      }
+    },
+    {
+      "props": {
+        "src": "https://cdn.shopify.com/s/files/a.png?v=1",
+        "fill": true
+      },
+      "out": {
+        "src": "/_next/image?url=https%3A%2F%2Fcdn.shopify.com%2Fs%2Ffiles%2Fa.png%3Fv%3D1&w=3840&q=75",
+        "srcSet": "/_next/image?url=https%3A%2F%2Fcdn.shopify.com%2Fs%2Ffiles%2Fa.png%3Fv%3D1&w=640&q=75 640w, /_next/image?url=https%3A%2F%2Fcdn.shopify.com%2Fs%2Ffiles%2Fa.png%3Fv%3D1&w=750&q=75 750w, /_next/image?url=https%3A%2F%2Fcdn.shopify.com%2Fs%2Ffiles%2Fa.png%3Fv%3D1&w=828&q=75 828w, /_next/image?url=https%3A%2F%2Fcdn.shopify.com%2Fs%2Ffiles%2Fa.png%3Fv%3D1&w=1080&q=75 1080w, /_next/image?url=https%3A%2F%2Fcdn.shopify.com%2Fs%2Ffiles%2Fa.png%3Fv%3D1&w=1200&q=75 1200w, /_next/image?url=https%3A%2F%2Fcdn.shopify.com%2Fs%2Ffiles%2Fa.png%3Fv%3D1&w=1920&q=75 1920w, /_next/image?url=https%3A%2F%2Fcdn.shopify.com%2Fs%2Ffiles%2Fa.png%3Fv%3D1&w=2048&q=75 2048w, /_next/image?url=https%3A%2F%2Fcdn.shopify.com%2Fs%2Ffiles%2Fa.png%3Fv%3D1&w=3840&q=75 3840w",
+        "sizes": "100vw"
+      }
+    },
+    {
+      "props": {
+        "src": "/icons/a.svg",
+        "width": 24,
+        "height": 24
+      },
+      "out": {
+        "src": "/icons/a.svg",
+        "srcSet": null,
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/icons.svg#cart",
+        "width": 24,
+        "height": 24
+      },
+      "out": {
+        "src": "/_next/image?url=%2Ficons.svg%23cart&w=48&q=75",
+        "srcSet": "/_next/image?url=%2Ficons.svg%23cart&w=32&q=75 1x, /_next/image?url=%2Ficons.svg%23cart&w=48&q=75 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/icons.svg?v=2#cart",
+        "width": 24,
+        "height": 24
+      },
+      "out": {
+        "src": "/icons.svg?v=2#cart",
+        "srcSet": null,
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png",
+        "width": 100,
+        "height": 100,
+        "unoptimized": true
+      },
+      "out": {
+        "src": "/a.png",
+        "srcSet": null,
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "data:image/png;base64,AAAA",
+        "width": 10,
+        "height": 10
+      },
+      "out": {
+        "src": "data:image/png;base64,AAAA",
+        "srcSet": null,
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png",
+        "width": "300",
+        "height": "200",
+        "quality": 90
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fa.png&w=640&q=75",
+        "srcSet": "/_next/image?url=%2Fa.png&w=384&q=75 1x, /_next/image?url=%2Fa.png&w=640&q=75 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png",
+        "width": 300,
+        "height": 200,
+        "quality": 90
+      },
+      "config": {
+        "qualities": [
+          50,
+          80
+        ]
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fa.png&w=640&q=80",
+        "srcSet": "/_next/image?url=%2Fa.png&w=384&q=80 1x, /_next/image?url=%2Fa.png&w=640&q=80 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a b.png",
+        "width": 200,
+        "height": 100,
+        "sizes": "200px"
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fa%20b.png&w=3840&q=75",
+        "srcSet": "/_next/image?url=%2Fa%20b.png&w=32&q=75 32w, /_next/image?url=%2Fa%20b.png&w=48&q=75 48w, /_next/image?url=%2Fa%20b.png&w=64&q=75 64w, /_next/image?url=%2Fa%20b.png&w=96&q=75 96w, /_next/image?url=%2Fa%20b.png&w=128&q=75 128w, /_next/image?url=%2Fa%20b.png&w=256&q=75 256w, /_next/image?url=%2Fa%20b.png&w=384&q=75 384w, /_next/image?url=%2Fa%20b.png&w=640&q=75 640w, /_next/image?url=%2Fa%20b.png&w=750&q=75 750w, /_next/image?url=%2Fa%20b.png&w=828&q=75 828w, /_next/image?url=%2Fa%20b.png&w=1080&q=75 1080w, /_next/image?url=%2Fa%20b.png&w=1200&q=75 1200w, /_next/image?url=%2Fa%20b.png&w=1920&q=75 1920w, /_next/image?url=%2Fa%20b.png&w=2048&q=75 2048w, /_next/image?url=%2Fa%20b.png&w=3840&q=75 3840w",
+        "sizes": "200px"
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png",
+        "width": 4000,
+        "height": 100
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fa.png&w=3840&q=75",
+        "srcSet": "/_next/image?url=%2Fa.png&w=3840&q=75 1x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png",
+        "width": 64,
+        "height": 64
+      },
+      "config": {
+        "unoptimized": true
+      },
+      "out": {
+        "src": "/a.png",
+        "srcSet": null,
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png",
+        "width": 64,
+        "height": 64
+      },
+      "config": {
+        "path": "/img",
+        "deviceSizes": [
+          400,
+          800
+        ],
+        "imageSizes": []
+      },
+      "out": {
+        "src": "/img?url=%2Fa.png&w=400&q=75",
+        "srcSet": "/img?url=%2Fa.png&w=400&q=75 1x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png",
+        "width": 200,
+        "height": 100,
+        "quality": 30
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fa.png&w=640&q=75",
+        "srcSet": "/_next/image?url=%2Fa.png&w=256&q=75 1x, /_next/image?url=%2Fa.png&w=640&q=75 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png",
+        "width": 200,
+        "height": 100,
+        "quality": 37
+      },
+      "config": {
+        "qualities": [
+          60,
+          90
+        ]
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fa.png&w=640&q=60",
+        "srcSet": "/_next/image?url=%2Fa.png&w=256&q=60 1x, /_next/image?url=%2Fa.png&w=640&q=60 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "https://cdn.example.com/p.jpg",
+        "width": 200,
+        "height": 100,
+        "quality": 10
+      },
+      "config": {
+        "qualities": [
+          75,
+          100
+        ]
+      },
+      "out": {
+        "src": "/_next/image?url=https%3A%2F%2Fcdn.example.com%2Fp.jpg&w=640&q=75",
+        "srcSet": "/_next/image?url=https%3A%2F%2Fcdn.example.com%2Fp.jpg&w=256&q=75 1x, /_next/image?url=https%3A%2F%2Fcdn.example.com%2Fp.jpg&w=640&q=75 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png",
+        "width": 200,
+        "height": 100,
+        "quality": 0
+      },
+      "config": {
+        "qualities": [
+          60,
+          90
+        ]
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fa.png&w=640&q=60",
+        "srcSet": "/_next/image?url=%2Fa.png&w=256&q=60 1x, /_next/image?url=%2Fa.png&w=640&q=60 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/_next/static/media/stefan.15qf0gw-s3imd.jpg?dpl=dpl_a2bd2bc",
+        "fill": true,
+        "sizes": "(min-width: 768px) 33vw, 100vw"
+      },
+      "out": {
+        "src": "/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=3840&q=75&dpl=dpl_a2bd2bc",
+        "srcSet": "/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=256&q=75&dpl=dpl_a2bd2bc 256w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=384&q=75&dpl=dpl_a2bd2bc 384w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=640&q=75&dpl=dpl_a2bd2bc 640w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=750&q=75&dpl=dpl_a2bd2bc 750w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=828&q=75&dpl=dpl_a2bd2bc 828w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=1080&q=75&dpl=dpl_a2bd2bc 1080w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=1200&q=75&dpl=dpl_a2bd2bc 1200w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=1920&q=75&dpl=dpl_a2bd2bc 1920w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=2048&q=75&dpl=dpl_a2bd2bc 2048w, /_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fstefan.15qf0gw-s3imd.jpg&w=3840&q=75&dpl=dpl_a2bd2bc 3840w",
+        "sizes": "(min-width: 768px) 33vw, 100vw"
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png?v=2&dpl=dpl_a2bd2bc",
+        "width": 64,
+        "height": 64
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fa.png%3Fv%3D2&w=128&q=75&dpl=dpl_a2bd2bc",
+        "srcSet": "/_next/image?url=%2Fa.png%3Fv%3D2&w=64&q=75&dpl=dpl_a2bd2bc 1x, /_next/image?url=%2Fa.png%3Fv%3D2&w=128&q=75&dpl=dpl_a2bd2bc 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a b.png?x=a%20b+c~d&dpl=dpl_1#frag",
+        "width": 64,
+        "height": 64
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fa%20b.png%3Fx%3Da%2Bb%2Bc%257Ed&w=128&q=75&dpl=dpl_1#frag",
+        "srcSet": "/_next/image?url=%2Fa%20b.png%3Fx%3Da%2Bb%2Bc%257Ed&w=64&q=75&dpl=dpl_1#frag 1x, /_next/image?url=%2Fa%20b.png%3Fx%3Da%2Bb%2Bc%257Ed&w=128&q=75&dpl=dpl_1#frag 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/_next/static/immutable/a.png?dpl=dpl_1",
+        "width": 64,
+        "height": 64
+      },
+      "out": {
+        "src": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fa.png%3Fdpl%3Ddpl_1&w=128&q=75",
+        "srcSet": "/_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fa.png%3Fdpl%3Ddpl_1&w=64&q=75 1x, /_next/image?url=%2F_next%2Fstatic%2Fimmutable%2Fa.png%3Fdpl%3Ddpl_1&w=128&q=75 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "/a.png?dpl=",
+        "width": 64,
+        "height": 64
+      },
+      "out": {
+        "src": "/_next/image?url=%2Fa.png%3Fdpl%3D&w=128&q=75",
+        "srcSet": "/_next/image?url=%2Fa.png%3Fdpl%3D&w=64&q=75 1x, /_next/image?url=%2Fa.png%3Fdpl%3D&w=128&q=75 2x",
+        "sizes": null
+      }
+    },
+    {
+      "props": {
+        "src": "https://cdn.example.com/p.jpg?dpl=dpl_1",
+        "width": 64,
+        "height": 64
+      },
+      "out": {
+        "src": "/_next/image?url=https%3A%2F%2Fcdn.example.com%2Fp.jpg%3Fdpl%3Ddpl_1&w=128&q=75",
+        "srcSet": "/_next/image?url=https%3A%2F%2Fcdn.example.com%2Fp.jpg%3Fdpl%3Ddpl_1&w=64&q=75 1x, /_next/image?url=https%3A%2F%2Fcdn.example.com%2Fp.jpg%3Fdpl%3Ddpl_1&w=128&q=75 2x",
+        "sizes": null
+      }
+    }
+  ],
+  "chosen": [
+    {
+      "props": {
+        "src": "l",
+        "srcSet": "a 640w, b 750w, c 828w, d 1080w, e 1200w, f 1920w, g 2048w, h 3840w",
+        "sizes": "100vw"
+      },
+      "viewportWidth": 402,
+      "scale": 3,
+      "out": "f"
+    },
+    {
+      "props": {
+        "src": "l",
+        "srcSet": "a 640w, b 750w, c 828w, d 1080w, e 1200w, f 1920w, g 2048w, h 3840w",
+        "sizes": "100vw"
+      },
+      "viewportWidth": 427,
+      "scale": 2.625,
+      "out": "e"
+    },
+    {
+      "props": {
+        "src": "l",
+        "srcSet": "a 640w, b 750w, c 828w, d 1080w, e 1200w, f 1920w, g 2048w, h 3840w"
+      },
+      "viewportWidth": 402,
+      "scale": 1,
+      "out": "a"
+    },
+    {
+      "props": {
+        "src": "b",
+        "srcSet": "a 1x, b 2x"
+      },
+      "viewportWidth": 402,
+      "scale": 3,
+      "out": "b"
+    },
+    {
+      "props": {
+        "src": "b",
+        "srcSet": "a 1x, b 2x"
+      },
+      "viewportWidth": 402,
+      "scale": 1,
+      "out": "a"
+    },
+    {
+      "props": {
+        "src": "z",
+        "srcSet": "s 400w, m 800w, l 1200w",
+        "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+      },
+      "viewportWidth": 800,
+      "scale": 2,
+      "out": "m"
+    },
+    {
+      "props": {
+        "src": "z",
+        "srcSet": "s 400w, m 800w, l 1200w",
+        "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+      },
+      "viewportWidth": 800,
+      "scale": 2.5,
+      "out": "l"
+    },
+    {
+      "props": {
+        "src": "z",
+        "srcSet": "s 400w, m 800w, l 1200w",
+        "sizes": "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px"
+      },
+      "viewportWidth": 1400,
+      "scale": 1,
+      "out": "s"
+    },
+    {
+      "props": {
+        "src": "z",
+        "srcSet": "s 400w, m 800w, l 1200w",
+        "sizes": "(min-width: 768px) 33vw, 100vw"
+      },
+      "viewportWidth": 402,
+      "scale": 2,
+      "out": "l"
+    },
+    {
+      "props": {
+        "src": "one",
+        "srcset": "two 2x"
+      },
+      "viewportWidth": 402,
+      "scale": 1,
+      "out": "one"
+    },
+    {
+      "props": {
+        "src": "one",
+        "srcSet": "/x.png?a=1,2 1x,/y.png 2x"
+      },
+      "viewportWidth": 402,
+      "scale": 2,
+      "out": "/y.png"
+    },
+    {
+      "props": {
+        "src": "plain.png"
+      },
+      "viewportWidth": 402,
+      "scale": 3,
+      "out": "plain.png"
+    }
+  ],
+  "optimizedLocal": [
+    {
+      "src": "/_next/image?url=%2Fshop%2Fphone.png&w=828&q=75",
+      "path": "/_next/image",
+      "out": "/shop/phone.png"
+    },
+    {
+      "src": "/_next/image?url=https%3A%2F%2Fcdn.shopify.com%2Fa.png&w=828&q=75",
+      "path": "/_next/image",
+      "out": null
+    },
+    {
+      "src": "/img?url=%2Fa%20b.png&w=64&q=75",
+      "path": "/img",
+      "out": "/a b.png"
+    },
+    {
+      "src": "/shop/phone.png",
+      "path": "/_next/image",
+      "out": null
+    },
+    {
+      "about": "an SVG file: the optimizer answers 400 without dangerouslyAllowSVG (next/dist/server/image-optimizer/transform.js), so it is no local file",
+      "src": "/_next/image?url=%2Ficons.svg%23cart&w=48&q=75",
+      "path": "/_next/image",
+      "out": null
+    },
+    {
+      "about": "with dangerouslyAllowSVG the optimizer serves the SVG as it is",
+      "src": "/_next/image?url=%2Ficons.svg%23cart&w=48&q=75",
+      "path": "/_next/image",
+      "dangerouslyAllowSVG": true,
+      "out": "/icons.svg#cart"
+    }
+  ],
+  "media": [
+    {
+      "query": "(prefers-color-scheme: dark)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "(prefers-color-scheme: dark)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3,
+        "dark": true
+      },
+      "out": true
+    },
+    {
+      "query": "(min-width: 400px)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "(min-width: 640px)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "(max-width: 25rem)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "screen and (max-width: 500px)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "print",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "not print",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "only screen",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "(width >= 402px)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "(300px < width <= 400px)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "(orientation: portrait)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "(orientation: landscape)",
+      "env": {
+        "width": 874,
+        "height": 402,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "(hover: hover)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "(hover: hover)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3,
+        "canHover": true
+      },
+      "out": true
+    },
+    {
+      "query": "(pointer: coarse)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "not (hover)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "(foo: bar)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "not (foo: bar)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "(prefers-color-scheme: blue)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "(min-resolution: 2dppx)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "(-webkit-min-device-pixel-ratio: 3)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "(max-resolution: 96dpi)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "print, (prefers-color-scheme: light)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "(min-width: 100px) and (max-width: 200px)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "(max-width: 100px) or (orientation: portrait)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "((min-width: 100px) and (not (hover)))",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "garbage(",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "(aspect-ratio < 1/1)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "(prefers-reduced-motion: reduce)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3,
+        "reduceMotion": true
+      },
+      "out": true
+    },
+    {
+      "query": "(prefers-reduced-motion)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "(prefers-contrast: more)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3,
+        "contrastMore": true
+      },
+      "out": true
+    },
+    {
+      "query": "(min-width: 30em)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    },
+    {
+      "query": "(max-width: 26em)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": true
+    },
+    {
+      "query": "screen and (min-width: 300px) and (prefers-color-scheme: dark)",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3,
+        "dark": true
+      },
+      "out": true
+    },
+    {
+      "query": "(min-width: 300px) and",
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "out": false
+    }
+  ],
+  "picture": [
+    {
+      "about": "light, no jxl: the avif source (its type's parameters ignored)",
+      "sources": [
+        {
+          "media": "(prefers-color-scheme: dark)",
+          "srcSet": "/dark.png"
+        },
+        {
+          "type": "image/jxl",
+          "srcSet": "/a.jxl"
+        },
+        {
+          "type": "image/avif; codecs=av01",
+          "srcSet": "/a.avif"
+        },
+        {
+          "type": "image/webp",
+          "srcSet": "/a.webp 1x, /b.webp 2x"
+        }
+      ],
+      "img": {
+        "src": "/img.png"
+      },
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "notDecoded": [
+        "image/jxl"
+      ],
+      "out": "/a.avif"
+    },
+    {
+      "about": "dark: the first source",
+      "sources": [
+        {
+          "media": "(prefers-color-scheme: dark)",
+          "srcSet": "/dark.png"
+        },
+        {
+          "type": "image/jxl",
+          "srcSet": "/a.jxl"
+        },
+        {
+          "type": "image/avif; codecs=av01",
+          "srcSet": "/a.avif"
+        },
+        {
+          "type": "image/webp",
+          "srcSet": "/a.webp 1x, /b.webp 2x"
+        }
+      ],
+      "img": {
+        "src": "/img.png"
+      },
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3,
+        "dark": true
+      },
+      "notDecoded": [],
+      "out": "/dark.png"
+    },
+    {
+      "about": "no avif or jxl: webp at 3x takes its largest",
+      "sources": [
+        {
+          "media": "(prefers-color-scheme: dark)",
+          "srcSet": "/dark.png"
+        },
+        {
+          "type": "image/jxl",
+          "srcSet": "/a.jxl"
+        },
+        {
+          "type": "image/avif; codecs=av01",
+          "srcSet": "/a.avif"
+        },
+        {
+          "type": "image/webp",
+          "srcSet": "/a.webp 1x, /b.webp 2x"
+        }
+      ],
+      "img": {
+        "src": "/img.png"
+      },
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "notDecoded": [
+        "image/jxl",
+        "image/avif"
+      ],
+      "out": "/b.webp"
+    },
+    {
+      "about": "no source decodes or matches: the img's own src",
+      "sources": [
+        {
+          "media": "(prefers-color-scheme: dark)",
+          "srcSet": "/dark.png"
+        },
+        {
+          "type": "image/jxl",
+          "srcSet": "/a.jxl"
+        }
+      ],
+      "img": {
+        "src": "/img.png"
+      },
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "notDecoded": [
+        "image/jxl"
+      ],
+      "out": "/img.png"
+    },
+    {
+      "about": "a source without srcset, and one with an empty one, are skipped",
+      "sources": [
+        {
+          "media": "all"
+        },
+        {
+          "srcSet": "  ,  "
+        },
+        {
+          "srcSet": "/w400.png 400w, /w1200.png 1200w",
+          "sizes": "(min-width: 600px) 50vw, 100vw"
+        }
+      ],
+      "img": {
+        "src": "/img.png",
+        "sizes": "10px"
+      },
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "notDecoded": [],
+      "out": "/w1200.png"
+    },
+    {
+      "about": "the source's sizes, not the img's: 402 px x 3 needs 1206w",
+      "sources": [
+        {
+          "srcSet": "/w400.png 400w, /w1300.png 1300w",
+          "sizes": "100vw"
+        }
+      ],
+      "img": {
+        "src": "/img.png",
+        "sizes": "10px"
+      },
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 3
+      },
+      "notDecoded": [],
+      "out": "/w1300.png"
+    },
+    {
+      "about": "a picked source's x candidates do not add the img's src",
+      "sources": [
+        {
+          "srcSet": "/two.png 2x"
+        }
+      ],
+      "img": {
+        "src": "/img.png"
+      },
+      "env": {
+        "width": 402,
+        "height": 874,
+        "scale": 1
+      },
+      "notDecoded": [],
+      "out": "/two.png"
+    },
+    {
+      "about": "landscape media",
+      "sources": [
+        {
+          "media": "(orientation: landscape)",
+          "srcSet": "/wide.png"
+        }
+      ],
+      "img": {
+        "src": "/tall.png"
+      },
+      "env": {
+        "width": 874,
+        "height": 402,
+        "scale": 3
+      },
+      "notDecoded": [],
+      "out": "/wide.png"
+    }
+  ]
+}

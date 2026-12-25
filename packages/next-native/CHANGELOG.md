@@ -1,0 +1,33 @@
+# Changelog
+
+## 1.0.0
+
+next-native runs a Next.js App Router project as a native iOS and Android app while keeping your website as it is. Server Components render into real UIKit and Android views styled with your CSS, and Client Components run in JavaScriptCore on iOS and Hermes on Android.
+
+### What you get
+
+- **Quick setup**: `npx @next-native/core create my-app` for a new project, or `npm install @next-native/core` and `npx next-native init` in an existing one, with prebuilt native runtimes and `doctor` / `check` diagnostics.
+- **Native rendering and navigation**: Flexbox, Grid, Tailwind CSS, animations, virtual lists, native tab bars, sheets, haptics, pull-to-refresh, device variants (`phone:`, `tablet:`, `foldable:`, `desktop:`), and automatic web islands (`"use web"`) when a component needs a browser DOM.
+- **Updates and hosting**: signed over-the-air updates straight from your Next.js deployment, plus server-free static builds when you don't need a server.
+- **Device and app features**: Web APIs (storage, IndexedDB, OPFS, geolocation, microphone, contacts, share, passkeys), system-browser OAuth and Sign in with Apple, universal links, custom Swift and Kotlin overrides, and `@next-native/push` for APNs and FCM notifications.
+- **Dev tools and agents**: live reload with Fast Refresh, on-device element inspection, CLI driving commands, an MCP server, and a bundled agent skill.
+
+### Requirements
+
+- Node.js 20.19+ or 22.12+ (Node 22.13+ for `@next-native/push`'s built-in SQLite store).
+- Next.js `>=16.4.5 <16.6` with the App Router (16.4.6 and 16.5.0 verified) and React `^19.3`.
+- iOS 17+ on a Mac with Xcode 26 or 27.
+- Android 10+ (API 29) with the Android SDK (platform and build-tools 36, NDK 27.1.12297006), JDK 17 and the Kotlin compiler.
+
+### Known limits
+
+- The Pages Router is not supported.
+- Components that rely on `<canvas>`, `<iframe>`, `contentEditable`, Web Components or Web Workers run in a web island (`"use web"`) rather than native views.
+- Native screens are slower than a browser on dense live-updating lists, and changes to Swift, Kotlin, permissions or icons still require a store release.
+- Automatic update rollback catches startup crashes only in the first seconds (not out-of-memory kills, hangs or Android 10 native crashes). See [over-the-air updates](../../docs/pages/updates.md).
+
+Read the short [limitations guide](../../docs/pages/limits.md), the [full limits list](../../docs/LIMITS.md), [feature compatibility](../../docs/COMPAT.md) and [library checks](../../docs/pages/libraries.md).
+
+### Reporting bugs
+
+Open an issue at [github.com/Filsommer/next-native/issues](https://github.com/Filsommer/next-native/issues). Include the command you ran, the first error, your platform and OS version, and the output of `npx next-native doctor` (without personal data or secrets).

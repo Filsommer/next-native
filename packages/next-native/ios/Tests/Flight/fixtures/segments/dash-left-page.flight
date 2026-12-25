@@ -1,0 +1,16 @@
+5:"$Sreact.fragment"
+7:X
+7:C
+8:X
+8:300
+8:C
+4:[["children",{"s":"__PAGE__","h":49152,"d":{"r":["$","$5","c",{"children":[["$","p",null,{"id":"left-page","children":"left page"}],null,null]}],"p":"$@6","v":"$7","s":"$8"}}]]
+3:[["children",{"s":"sub","h":49184,"c":"$Q4"}]]
+2:[["left",{"s":"(__SLOT__)","h":49216,"c":"$Q3"}]]
+1:[["children",{"s":"dash","h":49184,"c":"$Q2"}]]
+b:X
+b:C
+0:{"t":{"t":{"s":"","h":49232,"c":"$Q1"}},"a":"$@9","u":"$@a","b":"78YM2rQXYpzF-Tnq","r":"$b"}
+a:false
+9:null
+6:"$undefined"

@@ -1,0 +1,25 @@
+{
+  "name": "next-native-client-only",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "native:dev": "next-native dev ios"
+  },
+  "dependencies": {
+    "next": "16.5.0",
+    "@next-native/core": "file:../../packages/next-native",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "swr": "^2.5.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^5"
+  }
+}

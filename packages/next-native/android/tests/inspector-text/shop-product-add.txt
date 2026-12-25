@@ -1,0 +1,543 @@
+
+SOURCE
+  Button  client
+     rendered at  [components/ui/button.tsx:49:5](components/ui/button.tsx:49:5)
+  Button  client
+     file  [components/ui/button.tsx](components/ui/button.tsx:1:1)
+     rendered at  [app/product/[id]/add-to-cart.tsx:68:7](app/product/[id]/add-to-cart.tsx:68:7)
+  AddToCart  client
+     file  [app/product/[id]/add-to-cart.tsx](app/product/[id]/add-to-cart.tsx:1:1)
+     rendered at  [app/product/[id]/page.tsx:37:7](app/product/[id]/page.tsx:37:7)
+  ProductPage  server
+     defined  [app/product/[id]/page.tsx:22:16](app/product/[id]/page.tsx:22:16)
+
+ELEMENT
+  <button class="group/button inline-flex shrink-0 items-center justify-center border border-t…" data-slot="button" data-testid="add-to-cart" type="button" onClick>
+  client component (React in Hermes, native views)
+  not in the style table: group/button
+
+STYLES
+
+  [hidden]:where(:not([hidden="until-found"]))  04odnqgac__9i._.css:452:3
+    inactive: selector does not match
+    display: none;
+
+  .active\:not-aria-\[haspopup\]\:translate-y-px:active:not([aria-haspopup])  04odnqgac__9i._.css:2806:3
+    inactive: active: element state
+    translate: var(--tw-translate-x) var(--tw-translate-y);
+    --tw-translate-y: 1px;
+
+  @supports (color: color-mix(in lab, red, red))
+  .dark\:aria-invalid\:ring-destructive\/40:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3892:5
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    --tw-ring-color: color-mix(in oklab, color(display-p3 0.9335 0.4317 0.4235 / 1) 40%, #00000000);
+
+  @supports (color: color-mix(in lab, red, red))
+  .dark\:aria-invalid\:ring-destructive\/40:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3892:5
+    inactive: selector does not match
+    --tw-ring-color: color-mix(in oklab, color(display-p3 0.8303 0.1404 0.1332 / 1) 40%, #00000000);
+
+  @supports (color: color-mix(in lab, red, red))
+  .dark\:aria-invalid\:ring-destructive\/40:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3892:5
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    --tw-ring-color: color-mix(in oklab, color(display-p3 0.9335 0.4317 0.4235 / 1) 40%, #00000000);
+
+  @supports (color: color-mix(in lab, red, red))
+  .dark\:aria-invalid\:ring-destructive\/40:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3892:5
+    inactive: selector does not match
+    --tw-ring-color: color-mix(in oklab, color(display-p3 0.8303 0.1404 0.1332 / 1) 40%, #00000000);
+
+  .dark\:aria-invalid\:ring-destructive\/40:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3887:3
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    --tw-ring-color: color(display-p3 0.9335 0.4317 0.4235 / 1);
+
+  .dark\:aria-invalid\:ring-destructive\/40:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3887:3
+    inactive: selector does not match
+    --tw-ring-color: color(display-p3 0.8303 0.1404 0.1332 / 1);
+
+  .dark\:aria-invalid\:ring-destructive\/40:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3887:3
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    --tw-ring-color: color(display-p3 0.9335 0.4317 0.4235 / 1);
+
+  .dark\:aria-invalid\:ring-destructive\/40:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3887:3
+    inactive: selector does not match
+    --tw-ring-color: color(display-p3 0.8303 0.1404 0.1332 / 1);
+
+  @media (prefers-color-scheme: dark)
+  @supports (color: color-mix(in lab, red, red))
+  .dark\:aria-invalid\:ring-destructive\/40[aria-invalid="true"]  04odnqgac__9i._.css:3881:7
+    inactive: dark: light mode
+    --tw-ring-color: color-mix(in oklab, color(display-p3 0.9335 0.4317 0.4235 / 1) 40%, #00000000);
+
+  @supports (color: color-mix(in lab, red, red))
+  .dark\:aria-invalid\:border-destructive\/50:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3870:5
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    border-color: color(display-p3 0.934 0.432 0.424 / 0.5);
+
+  @supports (color: color-mix(in lab, red, red))
+  .dark\:aria-invalid\:border-destructive\/50:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3870:5
+    inactive: selector does not match
+    border-color: color(display-p3 0.83 0.14 0.133 / 0.5);
+
+  @supports (color: color-mix(in lab, red, red))
+  .dark\:aria-invalid\:border-destructive\/50:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3870:5
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    border-color: color(display-p3 0.934 0.432 0.424 / 0.5);
+
+  @supports (color: color-mix(in lab, red, red))
+  .dark\:aria-invalid\:border-destructive\/50:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3870:5
+    inactive: selector does not match
+    border-color: color(display-p3 0.83 0.14 0.133 / 0.5);
+
+  .dark\:aria-invalid\:border-destructive\/50:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3865:3
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    border-color: color(display-p3 0.934 0.432 0.424);
+
+  .dark\:aria-invalid\:border-destructive\/50:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3865:3
+    inactive: selector does not match
+    border-color: color(display-p3 0.83 0.14 0.133);
+
+  .dark\:aria-invalid\:border-destructive\/50:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3865:3
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    border-color: color(display-p3 0.934 0.432 0.424);
+
+  .dark\:aria-invalid\:border-destructive\/50:where(.dark, .dark *)[aria-invalid="true"]  04odnqgac__9i._.css:3865:3
+    inactive: selector does not match
+    border-color: color(display-p3 0.83 0.14 0.133);
+
+  @media (prefers-color-scheme: dark)
+  @supports (color: color-mix(in lab, red, red))
+  .dark\:aria-invalid\:border-destructive\/50[aria-invalid="true"]  04odnqgac__9i._.css:3859:7
+    inactive: dark: light mode
+    border-color: color(display-p3 0.934 0.432 0.424 / 0.5);
+
+  @supports (color: color-mix(in lab, red, red))
+  .aria-invalid\:ring-destructive\/20[aria-invalid="true"]  04odnqgac__9i._.css:2931:5
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    --tw-ring-color: color-mix(in oklab, color(display-p3 0.9335 0.4317 0.4235 / 1) 20%, #00000000);
+
+  @supports (color: color-mix(in lab, red, red))
+  .aria-invalid\:ring-destructive\/20[aria-invalid="true"]  04odnqgac__9i._.css:2931:5
+    inactive: selector does not match
+    --tw-ring-color: color-mix(in oklab, color(display-p3 0.8303 0.1404 0.1332 / 1) 20%, #00000000);
+
+  .aria-invalid\:ring-3[aria-invalid="true"]  04odnqgac__9i._.css:2921:3
+    inactive: selector does not match
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);
+
+  .aria-invalid\:border-destructive[aria-invalid="true"]  04odnqgac__9i._.css:2917:3
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    border-color: color(display-p3 0.934 0.432 0.424);
+
+  .aria-invalid\:border-destructive[aria-invalid="true"]  04odnqgac__9i._.css:2917:3
+    inactive: selector does not match
+    border-color: color(display-p3 0.83 0.14 0.133);
+
+  .has-data-\[icon\=inline-start\]\:pl-2:has([data-icon="inline-start"])  04odnqgac__9i._.css:2861:3
+    inactive: selector does not match
+    padding-left: 8px;
+
+  .has-data-\[icon\=inline-end\]\:pr-2:has([data-icon="inline-end"])  04odnqgac__9i._.css:2845:3
+    inactive: selector does not match
+    padding-right: 8px;
+
+  .disabled\:opacity-50:disabled  04odnqgac__9i._.css:2829:3
+    inactive: disabled: element state
+    opacity: 0.5;
+
+  .disabled\:pointer-events-none:disabled  04odnqgac__9i._.css:2811:3
+    inactive: disabled: element state
+    pointer-events: none;
+
+  @supports (color: color-mix(in lab, red, red))
+  .focus-visible\:ring-ring\/50:focus-visible  04odnqgac__9i._.css:2766:5
+    inactive: dark: light mode, focus-visible: element state
+    --tw-ring-color: color-mix(in oklab, #737373 50%, #00000000);
+
+  @supports (color: color-mix(in lab, red, red))
+  .focus-visible\:ring-ring\/50:focus-visible  04odnqgac__9i._.css:2766:5
+    inactive: focus-visible: element state
+    --tw-ring-color: color-mix(in oklab, #a1a1a1 50%, #00000000);
+
+  .focus-visible\:ring-3:focus-visible  04odnqgac__9i._.css:2746:3
+    inactive: focus-visible: element state
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color,currentcolor);
+
+  .focus-visible\:border-ring:focus-visible  04odnqgac__9i._.css:2742:3
+    inactive: dark: light mode, focus-visible: element state
+    border-color: #737373;
+
+  .focus-visible\:border-ring:focus-visible  04odnqgac__9i._.css:2742:3
+    inactive: focus-visible: element state
+    border-color: #a1a1a1;
+
+  @media (hover: hover)
+  @supports (color: color-mix(in lab, red, red))
+  .hover\:bg-primary\/80:hover  04odnqgac__9i._.css:2693:7
+    inactive: dark: light mode, hover: element state
+    background-color: rgb(229 229 229 / 0.8);
+
+  @media (hover: hover)
+  @supports (color: color-mix(in lab, red, red))
+  .hover\:bg-primary\/80:hover  04odnqgac__9i._.css:2693:7
+    inactive: hover: element state
+    background-color: rgb(23 23 23 / 0.8);
+
+  .outline-none  04odnqgac__9i._.css:2166:3
+    outline-style: none;
+    --tw-outline-style: none;
+
+  .transition-all  04odnqgac__9i._.css:2070:3
+    transition-duration: 0.15s;
+    transition-property: all;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+  .text-primary-foreground  04odnqgac__9i._.css:1917:3
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    color: #171717;
+
+  .text-primary-foreground  04odnqgac__9i._.css:1917:3
+    color: #fafafa;
+
+  .whitespace-nowrap  04odnqgac__9i._.css:1871:3
+    white-space: nowrap;
+
+  .font-medium  04odnqgac__9i._.css:1842:3
+    font-weight: 500;
+
+  .text-base  04odnqgac__9i._.css:1785:3
+    font-size: 16px;
+    line-height: 1.5;
+
+  .px-2\.5  04odnqgac__9i._.css:1602:3
+    padding-left: 10px;
+    padding-right: 10px;
+
+  .bg-clip-padding  04odnqgac__9i._.css:1542:3
+    background-clip: padding-box;
+
+  .bg-primary  04odnqgac__9i._.css:1518:3
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    background-color: #e5e5e5;
+
+  .bg-primary  04odnqgac__9i._.css:1518:3
+    background-color: #171717;
+
+  .border-transparent  04odnqgac__9i._.css:1434:3
+    border-color: rgb(0 0 0 / 0);
+
+  .border  04odnqgac__9i._.css:1387:3
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 1px;
+
+  .rounded-full  04odnqgac__9i._.css:1352:3
+    border-radius: 1000000000px;
+
+  .gap-1\.5  04odnqgac__9i._.css:1216:3
+    gap: 6px;
+
+  .justify-center  04odnqgac__9i._.css:1196:3
+    justify-content: center;
+
+  .items-center  04odnqgac__9i._.css:1184:3
+    align-items: center;
+
+  .shrink-0  04odnqgac__9i._.css:1054:3
+    flex-shrink: 0;
+
+  .w-full  04odnqgac__9i._.css:1002:3
+    width: 100%;
+
+  .h-12  04odnqgac__9i._.css:874:3
+    height: 48px;
+
+  .inline-flex  04odnqgac__9i._.css:735:3
+    display: inline-flex;
+
+  :where(.space-y-5 > :not(:last-child))  04odnqgac__9i._.css:1268:3
+    inactive: selector does not match
+    margin-bottom: 20px;
+    margin-top: 0;
+
+  ::file-selector-button  04odnqgac__9i._.css:440:3
+    inactive: control-thumb: ::after
+    appearance: button;
+
+  button  04odnqgac__9i._.css:436:3
+    appearance: button;
+
+  ::-webkit-calendar-picker-indicator  04odnqgac__9i._.css:428:3
+    inactive: control-thumb: ::after
+    line-height: 1;
+
+  ::file-selector-button  04odnqgac__9i._.css:351:3
+    inactive: control-thumb: ::after
+    border-radius: 0;
+    background-color: rgb(0 0 0 / 0);
+    color: inherit;
+    font-family: inherit;
+    font-feature-settings: inherit;
+    font-size: inherit;
+    font-size-adjust: inherit;
+    font-stretch: inherit;
+    font-style: inherit;
+    font-variation-settings: inherit;
+    font-weight: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    margin-right: 4px;
+    opacity: 1;
+
+  button  04odnqgac__9i._.css:321:3
+    ~~border-radius: 0;
+    background-color: rgb(0 0 0 / 0);
+    color: inherit;~~
+    font-family: inherit;
+    font-feature-settings: inherit;
+    ~~font-size: inherit;~~
+    font-size-adjust: inherit;
+    font-stretch: inherit;
+    font-style: inherit;
+    font-variation-settings: inherit;
+    ~~font-weight: inherit;~~
+    letter-spacing: inherit;
+    ~~line-height: inherit;~~
+    opacity: 1;
+
+  ::file-selector-button  04odnqgac__9i._.css:219:3
+    inactive: control-thumb: ::after
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  ::backdrop  04odnqgac__9i._.css:212:3
+    inactive: backdrop: ::after
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  :before  04odnqgac__9i._.css:212:3
+    inactive: before: ::before
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  :after  04odnqgac__9i._.css:212:3
+    inactive: after: ::after
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+
+  @supports (color: color-mix(in lab, red, red))
+  *  04odnqgac__9i._.css:462:5
+    inactive: dark: light mode (the dark-mode values of the rule's var()s)
+    border-color: rgb(255 255 255 / 0.102);
+    outline-color: rgb(115 115 115 / 0.502);
+
+  @supports (color: color-mix(in lab, red, red))
+  *  04odnqgac__9i._.css:462:5
+    ~~border-color: #e5e5e5;~~
+    outline-color: rgb(161 161 161 / 0.502);
+
+  *  04odnqgac__9i._.css:212:3
+    ~~border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 0;~~
+    margin: 0;
+    padding-top: 0;
+    ~~padding-right: 0;~~
+    padding-bottom: 0;
+    ~~padding-left: 0;~~
+    box-sizing: border-box;
+
+  [popover]:not(:popover-open):not(dialog[open])  ua.css:72:1  user agent
+    inactive: selector does not match
+    display: none;
+
+  :popover-open::backdrop  ua.css:74:1  user agent
+    inactive: backdrop: ::after
+    background-color: rgb(0 0 0 / 0);
+    pointer-events: none;
+
+  [popover]  ua.css:71:1  user agent
+    inactive: selector does not match
+    border-color: currentColor;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 3px;
+    margin: auto;
+    padding: 0.25em;
+    overflow: auto;
+    background-color: light-dark(#ffffff, #121212);
+    bottom: 0;
+    color: light-dark(#000000, #ffffff);
+    height: fit-content;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    width: fit-content;
+
+  [dir=auto i]  ua.css:22:1  user agent
+    inactive: selector does not match
+    unicode-bidi: isolate;
+
+  [dir=rtl i]  ua.css:22:1  user agent
+    inactive: selector does not match
+    unicode-bidi: isolate;
+
+  [dir=ltr i]  ua.css:22:1  user agent
+    inactive: selector does not match
+    unicode-bidi: isolate;
+
+  ::backdrop  ua.css:69:1  user agent
+    inactive: backdrop: ::after
+    bottom: 0;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+
+  button  ua.css:53:1  user agent
+    ~~box-sizing: border-box;~~
+
+  button  ua.css:52:1  user agent
+    ~~border-color: #767676;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-width: 1px;
+    background-color: light-dark(#efefef, #6b6b6b);
+    color: light-dark(#000000, #ffffff);
+    padding-bottom: 1px;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 1px;~~
+    text-align: center;
+
+  button  ua.css:48:1  user agent
+    ~~color: light-dark(#000000, #ffffff);
+    font-family: system;
+    font-size: 13.333px;
+    letter-spacing: normal;
+    line-height: normal;~~
+
+  button  ua.css:8:1  user agent
+    ~~display: inline-block;~~
+
+  Inherited from <body.min-h-dvh.pr-[env(safe-area-inset-right)].pl-[env(safe-area-inset-left)]>
+
+  .font-sans  04odnqgac__9i._.css:1766:3
+    font-family: var(--font-sans);
+
+  body  04odnqgac__9i._.css:467:3
+    color: #0a0a0a;
+
+  Inherited from <html.geist_da832ead-module__aN_Ytq__variable>
+
+  .geist_da832ead-module__aN_Ytq__variable  04odnqgac__9i._.css:61:1
+    --font-sans: "Geist", "Geist Fallback";
+
+  html  04odnqgac__9i._.css:472:3
+    font-family: var(--font-sans);
+
+  html  04odnqgac__9i._.css:226:3
+    ~~font-family: var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");~~
+    font-feature-settings: var(--default-font-feature-settings,normal);
+    font-variation-settings: var(--default-font-variation-settings,normal);
+    line-height: 1.5;
+    tab-size: 4;
+
+  html  ua.css:12:1  user agent
+    color: light-dark(#000000, #ffffff);
+    ~~font-family: standard;
+    line-height: normal;~~
+
+BOX MODEL
+  margin   0 0 0 0
+  border   1 1 1 1
+  padding  0 10 0 10
+  content  372.7 × 46.0 at (27.0, 277.0)
+
+NATIVE
+  box: container, rounded
+  insideClientComponent: [project]/examples/shop/app/product/[id]/add-to-cart.tsx
+
+COMPUTED
+  display: inline-flex
+  box-sizing: border-box
+  flex-shrink: 0
+  align-items: center
+  justify-content: center
+  row-gap: 6px
+  column-gap: 6px
+  width: 100%
+  height: 48px
+  padding-right: 10px
+  padding-left: 10px
+  border-top-width: 1px
+  border-right-width: 1px
+  border-bottom-width: 1px
+  border-left-width: 1px
+  border-top-style: solid
+  border-right-style: solid
+  border-bottom-style: solid
+  border-left-style: solid
+  border-top-color: rgb(0 0 0 / 0)
+  border-right-color: rgb(0 0 0 / 0)
+  border-bottom-color: rgb(0 0 0 / 0)
+  border-left-color: rgb(0 0 0 / 0)
+  border-top-left-radius: 1000000000px
+  border-top-right-radius: 1000000000px
+  border-bottom-right-radius: 1000000000px
+  border-bottom-left-radius: 1000000000px
+  outline-color: rgb(161 161 161 / 0.502)
+  background-color: #171717
+  background-clip: padding-box
+  color: #fafafa
+  font-family: Geist
+  font-weight: 500
+  line-height: 1.5
+  text-align: center
+  text-decoration-color: #fafafa
+  white-space: nowrap
+  transition-duration: 0.15s
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1)
+  appearance: button
+  tab-size: 4
+  content-language: en

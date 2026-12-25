@@ -1,0 +1,16 @@
+{
+  "name": "card-linaria",
+  "private": true,
+  "scripts": {
+    "build": "next build --webpack",
+    "start": "next start",
+    "dev": "next dev --webpack"
+  },
+  "dependencies": {
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@linaria/core": "8.5.0",
+    "@wyw-in-js/nextjs": "2.8.0"
+  }
+}

@@ -1,0 +1,31 @@
+3:"$Sreact.fragment"
+4:"/_next/static/chunks/1tq6ppe__m8m-.js"
+5:I[39756,["$4"],"default"]
+6:I[37457,["$4"],"default"]
+b:I[97367,["$4"],"OutletBoundary"]
+c:"$Sreact.suspense"
+10:"ViewportBoundary"
+11:I[97367,["$4"],"$10"]
+12:"MetadataBoundary"
+13:I[97367,["$4"],"$12"]
+8:X
+8:C
+9:X
+9:300
+9:C
+f:X
+f:C
+a:[["children",{"s":"__PAGE__","h":49312,"d":{"r":["$","$3","c",{"children":[["$","p",null,{"id":"center-page","children":"center page"}],null,["$","$Lb",null,{"children":["$","$c",null,{"name":"Next.MetadataOutlet","children":"$@d"}]}]]}],"p":"$@e","v":"$f","s":"$9"}}]]
+2:[["children",{"s":"sub","h":49216,"d":{"r":["$","$3","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+1:[["children",{"s":"dash","h":49184,"c":"$Q2"}]]
+15:X
+15:C
+18:X
+18:C
+0:{"t":{"t":{"s":"","h":49232,"c":"$Q1"},"h":{"r":["$","$3","h",{"children":[null,["$","$L11",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]}],["$","$L13",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$c",null,{"name":"Next.Metadata","children":[]}]}],null]}],null]}],"p":"$@14","v":"$15","s":"$9"}},"a":"$@16","u":"$@17","b":"78YM2rQXYpzF-Tnq","r":"$18"}
+d:null
+17:false
+16:null
+7:"$undefined"
+14:"$undefined"
+e:"$undefined"

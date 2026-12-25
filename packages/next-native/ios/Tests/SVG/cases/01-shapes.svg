@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150">
+  <rect x="10" y="10" width="60" height="40" fill="orange" stroke="navy" stroke-width="4"/>
+  <rect x="80" y="10" width="60" height="40" rx="10" fill="mediumseagreen"/>
+  <rect x="150" y="10" width="40" height="40" rx="25%" ry="5" fill="tomato"/>
+  <circle cx="40" cy="90" r="25" fill="rebeccapurple" stroke="gold" stroke-width="6"/>
+  <ellipse cx="110" cy="90" rx="30" ry="15" fill="none" stroke="crimson" stroke-width="3"/>
+  <line x1="150" y1="65" x2="190" y2="115" stroke="teal" stroke-width="5"/>
+  <polyline points="10,140 30,120 50,140 70,120" fill="none" stroke="black" stroke-width="2"/>
+  <polygon points="100,120 130,140 160,120 130,125" fill="hotpink" fill-rule="evenodd"/>
+</svg>

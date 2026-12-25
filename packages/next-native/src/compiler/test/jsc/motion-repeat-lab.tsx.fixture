@@ -1,0 +1,65 @@
+"use client";
+// repeat / repeatType / repeatDelay, keyframes with times, per-key transform timings and stop() (motion-repeat.js)
+import { useEffect, useState } from "react";
+import { motion, useAnimate, useAnimationControls } from "motion/react";
+
+const log: string[] = [], seen = new Set<() => void>();
+const push = (s: string) => { log.push(s); seen.forEach((f) => f()); };
+function Log() {
+  const [, rerender] = useState(0);
+  useEffect(() => { const f = () => rerender((n) => n + 1); seen.add(f); return () => { seen.delete(f); }; }, []);
+  return <p data-testid="log">{log.join(",")}</p>;
+}
+const dots = { idle: {}, busy: { transition: { staggerChildren: 0.2 } } };
+const dot = { idle: { y: 0 }, busy: { y: [0, -6, 0], transition: { duration: 0.6, repeat: Infinity, ease: "easeInOut" } } };
+const typing = { rest: { y: 0 }, show: { y: [0, -12, 0], transition: { duration: 0.6, repeat: Infinity, ease: "easeInOut" } } };
+
+export default function Lab() {
+  const [spinning, setSpinning] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const ctl = useAnimationControls(), spin = useAnimationControls();
+  const [scope, run] = useAnimate();
+  return (
+    <div ref={scope}>
+      <Log />
+      <motion.div data-testid="spin" animate={{ rotate: 360 }} transition={{ duration: 1, ease: "linear", repeat: Infinity }} />
+      <motion.div data-testid="pulse" animate={{ scale: [1, 1.2, 1], opacity: [1, 0.6, 1] }} transition={{ duration: 2, times: [0, 0.3, 1], repeat: Infinity }} />
+      <motion.div data-testid="rev" initial={{ opacity: 0 }} animate={{ opacity: 1 }} onAnimationComplete={() => push("rev-done")}
+        transition={{ duration: 0.2, ease: "linear", repeat: 2, repeatType: "reverse", repeatDelay: 0.1 }} />
+      <motion.div data-testid="odd" initial={{ x: 0 }} animate={{ x: 40 }} transition={{ duration: 0.1, repeat: 1, repeatType: "mirror" }} />
+      <motion.div data-testid="xs" initial={{ x: 0, scale: 1 }} animate={{ x: 100, scale: 1.5 }} transition={{ x: { duration: 0.3, ease: "linear" }, scale: { duration: 0.6, ease: "linear" } }} />
+      <motion.div data-testid="still" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.2 }} />
+      <motion.div data-testid="toggle" animate={{ rotate: spinning ? 360 : 0 }} transition={spinning ? { duration: 1, ease: "linear", repeat: Infinity } : { duration: 0.3, ease: "linear" }} />
+      <motion.div data-testid="dots" variants={dots} initial="idle" animate={busy ? "busy" : "idle"}>
+        <motion.i data-testid="dot-0" variants={dot} />
+        <motion.i data-testid="dot-1" variants={dot} />
+      </motion.div>
+      {/* skeptic round 1: Motion's default entrance (opacity tween, y / scale default springs); typing dots mounted in
+          their state; a repeating spring on mount; duration 0 with repeatDelay; x once + rotate forever */}
+      <motion.div data-testid="dflt" initial={{ opacity: 0, y: 24, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} />
+      <motion.div data-testid="typing" initial="rest" animate="show"><motion.i data-testid="tdot" variants={typing} /></motion.div>
+      <motion.div data-testid="sprv" initial={{ x: 0 }} animate={{ x: 60 }} transition={{ type: "spring", stiffness: 200, damping: 10, repeat: Infinity, repeatType: "reverse" }} />
+      <motion.div data-testid="dzero" initial={{ opacity: 1 }} animate={{ opacity: [1, 0.2] }} transition={{ duration: 0, repeat: Infinity, repeatType: "reverse", repeatDelay: 0.4 }} />
+      <motion.div data-testid="mixd" initial={{ x: 0, rotate: 0 }} animate={{ x: 80, rotate: 360 }} transition={{ x: { duration: 0.5, ease: "easeOut" }, rotate: { duration: 1, ease: "linear", repeat: Infinity } }} />
+      <motion.div data-testid="ctl" animate={ctl} />
+      <motion.div data-testid="ctl-spin" animate={spin} />
+      <i data-testid="imp" />
+      <i data-testid="imp-pk" />
+      <i data-testid="seq-a" id="seq-a" />
+      <button data-testid="stop-spinning" onClick={() => setSpinning(false)}>stop spinning</button>
+      <button data-testid="busy" onClick={() => setBusy(true)}>busy</button>
+      <button data-testid="ctl-go" onClick={() => {
+        ctl.start({ x: 100 }, { duration: 1, ease: "linear" });
+        spin.start({ rotate: 360 }, { duration: 1, ease: "linear", repeat: Infinity });
+        setTimeout(() => { ctl.stop(); spin.stop(); push("ctl-stopped"); }, 400);
+      }}>controls</button>
+      <button data-testid="imp-go" onClick={() => {
+        const a = run(scope.current.querySelector("[data-testid=imp]"), { rotate: 360 }, { duration: 1, ease: "linear", repeat: Infinity });
+        run(scope.current.querySelector("[data-testid=imp-pk]"), { x: 50, scale: 2 }, { x: { duration: 0.2, ease: "linear" }, scale: { duration: 0.5, ease: "linear" } })
+          .then(() => push("pk-done"));
+        setTimeout(() => { a.stop(); push("imp-stopped:" + a.time.toFixed(3)); }, 300);
+        run([["#seq-a", { x: 30 }, { duration: 0.2, ease: "linear" }], ["#seq-a", { opacity: 0.5 }, { duration: 0.3, ease: "linear" }]], { repeat: Infinity, repeatType: "reverse" });
+      }}>imperative</button>
+    </div>
+  );
+}

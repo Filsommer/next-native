@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <defs>
+    <path id="curve" d="M 10 50 Q 100 10 200 50 T 390 50"/>
+    <path id="moved" d="M 10 120 L 200 120" transform="translate(0 10)"/>
+    <path id="short" d="M 10 200 L 110 200" pathLength="10"/>
+  </defs>
+  <text font-family="serif" font-size="16"><textPath href="#curve">Text along a quadratic curve</textPath></text>
+  <text font-size="16" fill="blue"><textPath path="M 10 90 Q 100 60 200 90 T 390 90" side="right">On the right side</textPath></text>
+  <text font-size="14" fill="green"><textPath href="#moved" startOffset="50%" text-anchor="middle">centered</textPath></text>
+  <text font-size="14" fill="purple"><textPath href="#short" startOffset="2">scaled offset</textPath></text>
+  <text font-size="14"><textPath path="M 210 250 L 390 180">Some <tspan fill="red" dy="-4">text</tspan> here.</textPath></text>
+</svg>

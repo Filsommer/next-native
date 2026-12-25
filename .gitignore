@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# testing
+/coverage
+
+# next.js (examples/*)
+.next/
+/examples/*/next-env.d.ts
+/examples/*/*.tsbuildinfo
+/examples/*/.env*
+!/examples/*/.env.example
+/examples/*/out/
+/examples/*/build
+
+# next-native build output
+.next-native/
+
+# misc
+.DS_Store
+*.pem
+.env*.local
+npm-debug.log*
+hs_err_pid*.log
+
+# npm pack of packages/next-native and packages/push (bin/pack.mjs): the tarball's docs, stamp and overlay state
+/packages/next-native/docs/
+/packages/next-native/stamp.json
+/packages/next-native/prebuilt.json
+/packages/next-native/.pack-state.json
+/packages/push/.README.md.pack-orig

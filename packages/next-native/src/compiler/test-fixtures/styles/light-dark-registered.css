@@ -1,0 +1,109 @@
+/* light-dark-registered-property: lowered as Next
+   ships it (scripts/lower-fixture.mts); the DOM suite's block of that name, host-dom/LightDarkRegistered.kt */
+@property --t {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: red;
+}
+
+@property --v {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: red;
+}
+
+@property --u {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: red;
+}
+
+@property --s {
+  syntax: "*";
+  inherits: true
+}
+
+@property --c {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: red;
+}
+
+:root {
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+  color-scheme: light;
+}
+
+.dark {
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  color-scheme: dark;
+}
+
+.sq {
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  color-scheme: dark;
+  --t: var(--lightningcss-light, red) var(--lightningcss-dark, green);
+  background-color: var(--t);
+  height: 10px;
+}
+
+.lt {
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+  color-scheme: light;
+  --v: var(--lightningcss-light, #0f0) var(--lightningcss-dark, red);
+  background-color: var(--v);
+  height: 10px;
+}
+
+.st {
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  color-scheme: dark;
+  --s: var(--lightningcss-light, red) var(--lightningcss-dark, green);
+  background-color: var(--s);
+  height: 10px;
+}
+
+.in {
+  background-color: var(--t);
+  height: 10px;
+}
+
+.container {
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+  color-scheme: light;
+  color: var(--lightningcss-light, green) var(--lightningcss-dark, red);
+}
+
+.cs {
+  --lightningcss-light: ;
+  --lightningcss-dark: initial;
+  color-scheme: dark;
+  background-color: currentColor;
+  height: 10px;
+}
+
+.pb {
+  --u: magenta;
+}
+
+.ab {
+  --b: navy;
+}
+
+.bad {
+  --u: var(--a, blue) var(--b, );
+  background-color: var(--u);
+  height: 10px;
+}
+
+.card {
+  --c: var(--lightningcss-light, #fff) var(--lightningcss-dark, #000);
+  background-color: var(--c);
+  height: 10px;
+}

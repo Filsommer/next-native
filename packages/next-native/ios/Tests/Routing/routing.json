@@ -1,0 +1,1106 @@
+{
+ "demo": {
+  "pages": [
+   {
+    "page": "/",
+    "segments": [],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/components/camera-card.tsx",
+     "[project]/apps/demo/app/components/platform-badge.tsx"
+    ]
+   },
+   {
+    "page": "/a11y-lab",
+    "segments": [
+     "a11y-lab"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/a11y-lab/focus",
+    "segments": [
+     "a11y-lab",
+     "focus"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/a11y-lab/focus/focus-lab.tsx"
+    ]
+   },
+   {
+    "page": "/about",
+    "segments": [
+     "about"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/alert",
+    "segments": [
+     "alert"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/alert/lab.tsx"
+    ]
+   },
+   {
+    "page": "/anim-lab",
+    "segments": [
+     "anim-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/anim-lab/runner.tsx"
+    ]
+   },
+   {
+    "page": "/anim-lab/[name]",
+    "segments": [
+     "anim-lab",
+     "[name]"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/anim-lab/runner.tsx"
+    ]
+   },
+   {
+    "page": "/attribute-lab",
+    "segments": [
+     "attribute-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/attribute-lab/page.tsx"
+    ]
+   },
+   {
+    "page": "/backdrop-lab/[set]",
+    "segments": [
+     "backdrop-lab",
+     "[set]"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/base-ui-lab",
+    "segments": [
+     "base-ui-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/base-ui-lab/lab.tsx",
+     "[project]/node_modules/@base-ui/react/button/Button.mjs",
+     "[project]/node_modules/@base-ui/utils/useRefWithInit.mjs"
+    ]
+   },
+   {
+    "page": "/blog",
+    "segments": [
+     "blog"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/blog/error.tsx"
+    ]
+   },
+   {
+    "page": "/blog/error-demo",
+    "segments": [
+     "blog",
+     "error-demo"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/blog/error.tsx"
+    ]
+   },
+   {
+    "page": "/blog/latest",
+    "segments": [
+     "blog",
+     "latest"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/blog/error.tsx"
+    ]
+   },
+   {
+    "page": "/blog/[slug]",
+    "segments": [
+     "blog",
+     "[slug]"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/blog/error.tsx",
+     "[project]/apps/demo/app/components/route-info.tsx"
+    ],
+    "loadingState": {
+     "from": "/blog/first-steps",
+     "depth": 2
+    },
+    "sharedLoading": 2,
+    "loading": 2
+   },
+   {
+    "page": "/chat-lab",
+    "segments": [
+     "chat-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/chat-lab/chat.tsx"
+    ]
+   },
+   {
+    "page": "/chat-lab/web",
+    "segments": [
+     "chat-lab",
+     "web"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/chat-lab/chat.tsx"
+    ]
+   },
+   {
+    "page": "/dialogs",
+    "segments": [
+     "dialogs"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/dialogs/dialog-lab.tsx"
+    ]
+   },
+   {
+    "page": "/dialogs/target",
+    "segments": [
+     "dialogs",
+     "target"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/dialogs/target/mounted.tsx"
+    ]
+   },
+   {
+    "page": "/docs/[[...path]]",
+    "segments": [
+     "docs",
+     "[[...path]]"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/components/route-info.tsx"
+    ]
+   },
+   {
+    "page": "/document-head",
+    "segments": [
+     "document-head"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/document-head/head-reader.tsx"
+    ]
+   },
+   {
+    "page": "/extension-targets",
+    "segments": [
+     "extension-targets"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/extension-targets/widget-demo.tsx"
+    ]
+   },
+   {
+    "page": "/extension-targets/shared",
+    "segments": [
+     "extension-targets",
+     "shared"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/extension-targets/shared/shared-item.tsx"
+    ]
+   },
+   {
+    "page": "/feed",
+    "segments": [
+     "feed"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/feed/animated",
+    "segments": [
+     "feed",
+     "animated"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/feed/client-list.tsx"
+    ]
+   },
+   {
+    "page": "/feed/client",
+    "segments": [
+     "feed",
+     "client"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/feed/client-list.tsx"
+    ]
+   },
+   {
+    "page": "/feed/short",
+    "segments": [
+     "feed",
+     "short"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/float-lab",
+    "segments": [
+     "float-lab"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/gallery",
+    "segments": [
+     "gallery"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/gallery/ui/forward.tsx"
+    ]
+   },
+   {
+    "page": "/gallery/about",
+    "segments": [
+     "gallery",
+     "about"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/gallery/artists/[name]",
+    "segments": [
+     "gallery",
+     "artists",
+     "[name]"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/gallery/people",
+    "segments": [
+     "gallery",
+     "people"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/gallery/people/archive",
+    "segments": [
+     "gallery",
+     "people",
+     "archive"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/gallery/ui/back.tsx"
+    ]
+   },
+   {
+    "page": "/gallery/photos/[id]",
+    "segments": [
+     "gallery",
+     "photos",
+     "[id]"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/geolocation",
+    "segments": [
+     "geolocation"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/geolocation/geolocation-demo.tsx"
+    ]
+   },
+   {
+    "page": "/geolocation/checks",
+    "segments": [
+     "geolocation",
+     "checks"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/geolocation/checks/checks.tsx"
+    ]
+   },
+   {
+    "page": "/geolocation/island",
+    "segments": [
+     "geolocation",
+     "island"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/geolocation/island/web-geolocation.tsx"
+    ]
+   },
+   {
+    "page": "/glass",
+    "segments": [
+     "glass"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/glass/material-switch.tsx"
+    ]
+   },
+   {
+    "page": "/guestbook",
+    "segments": [
+     "guestbook"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/guestbook/guestbook-form.tsx",
+     "[project]/apps/demo/app/guestbook/like-button.tsx"
+    ]
+   },
+   {
+    "page": "/guestbook/autofocus",
+    "segments": [
+     "guestbook",
+     "autofocus"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/guestbook/controls",
+    "segments": [
+     "guestbook",
+     "controls"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/guestbook/controls/controls.tsx"
+    ]
+   },
+   {
+    "page": "/haptics-lab",
+    "segments": [
+     "haptics-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/haptics-lab/lab.tsx"
+    ]
+   },
+   {
+    "page": "/html-lab",
+    "segments": [
+     "html-lab"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/island-input",
+    "segments": [
+     "island-input"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/island-input/pop-select.tsx"
+    ]
+   },
+   {
+    "page": "/island-tiles",
+    "segments": [
+     "island-tiles"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/island-tiles/tile-card.tsx"
+    ]
+   },
+   {
+    "page": "/island-tiles/plain",
+    "segments": [
+     "island-tiles",
+     "plain"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/island-tiles/tile-card.tsx"
+    ]
+   },
+   {
+    "page": "/motion",
+    "segments": [
+     "motion"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/motion/motion-demo.tsx"
+    ]
+   },
+   {
+    "page": "/native-code",
+    "segments": [
+     "native-code"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/components/platform-badge.tsx",
+     "[project]/apps/demo/app/native-code/native-demo.tsx"
+    ]
+   },
+   {
+    "page": "/native-code/rerender",
+    "segments": [
+     "native-code",
+     "rerender"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/components/native-counter.tsx",
+     "[project]/apps/demo/app/components/platform-badge.tsx",
+     "[project]/apps/demo/app/native-code/rerender/blip.tsx",
+     "[project]/apps/demo/app/native-code/rerender/frame.tsx",
+     "[project]/apps/demo/app/native-code/rerender/rerender-check.tsx"
+    ]
+   },
+   {
+    "page": "/native-look/[look]",
+    "segments": [
+     "native-look",
+     "[look]"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/native-look/[look]/gallery.tsx"
+    ]
+   },
+   {
+    "page": "/nn-check/cookies",
+    "segments": [
+     "nn-check",
+     "cookies"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/nn-check/cookies/native-side.tsx"
+    ]
+   },
+   {
+    "page": "/object-order",
+    "segments": [
+     "object-order"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/object-order/keys.tsx",
+     "[project]/apps/demo/app/object-order/web-keys.tsx"
+    ]
+   },
+   {
+    "page": "/opfs",
+    "segments": [
+     "opfs"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/opfs/opfs-demo.tsx"
+    ]
+   },
+   {
+    "page": "/parity-lab",
+    "segments": [
+     "parity-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/parity-lab/ink-island.tsx",
+     "[project]/apps/demo/app/parity-lab/pseudo-toggle.tsx"
+    ]
+   },
+   {
+    "page": "/pricing",
+    "segments": [
+     "(marketing)",
+     "pricing"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/pricing/[plan]",
+    "segments": [
+     "(marketing)",
+     "pricing",
+     "[plan]"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/push",
+    "segments": [
+     "push"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/push/push-demo.tsx"
+    ]
+   },
+   {
+    "page": "/push/opened",
+    "segments": [
+     "push",
+     "opened"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/realtime",
+    "segments": [
+     "realtime"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/realtime/realtime-demo.tsx"
+    ]
+   },
+   {
+    "page": "/resize-lab",
+    "segments": [
+     "resize-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/resize-lab/resize-probe.tsx"
+    ]
+   },
+   {
+    "page": "/router-lab",
+    "segments": [
+     "router-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/router-lab/search-list.tsx"
+    ]
+   },
+   {
+    "page": "/safe-area",
+    "segments": [
+     "safe-area"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/safety-net",
+    "segments": [
+     "safety-net"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/safety-net/reveal.tsx"
+    ]
+   },
+   {
+    "page": "/segment-lab",
+    "segments": [
+     "segment-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/segment-lab/counter.tsx"
+    ]
+   },
+   {
+    "page": "/segment-lab/a",
+    "segments": [
+     "segment-lab",
+     "a"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/segment-lab/counter.tsx"
+    ]
+   },
+   {
+    "page": "/segment-lab/b",
+    "segments": [
+     "segment-lab",
+     "b"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/segment-lab/counter.tsx"
+    ]
+   },
+   {
+    "page": "/starting-lab",
+    "segments": [
+     "starting-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/starting-lab/leftovers.tsx",
+     "[project]/apps/demo/app/starting-lab/runner.tsx"
+    ]
+   },
+   {
+    "page": "/storage",
+    "segments": [
+     "storage"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/storage/storage-demo.tsx"
+    ]
+   },
+   {
+    "page": "/styles-lab",
+    "segments": [
+     "styles-lab"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/styles-lab/platform-info.tsx"
+    ]
+   },
+   {
+    "page": "/table",
+    "segments": [
+     "table"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/table/client",
+    "segments": [
+     "table",
+     "client"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/table/client.tsx"
+    ]
+   },
+   {
+    "page": "/table/static",
+    "segments": [
+     "table",
+     "static"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/tabs",
+    "segments": [
+     "tabs"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/tabs/drafts-action.tsx"
+    ]
+   },
+   {
+    "page": "/tabs/inbox",
+    "segments": [
+     "tabs",
+     "inbox"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/tabs/drafts-action.tsx"
+    ]
+   },
+   {
+    "page": "/tabs/item/[id]",
+    "segments": [
+     "tabs",
+     "item",
+     "[id]"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/tabs/drafts-action.tsx"
+    ]
+   },
+   {
+    "page": "/tabs/profile",
+    "segments": [
+     "tabs",
+     "profile"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/tabs/drafts-action.tsx"
+    ]
+   },
+   {
+    "page": "/tabs/share/[id]",
+    "segments": [
+     "tabs",
+     "share",
+     "[id]"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/tabs/drafts-action.tsx"
+    ]
+   },
+   {
+    "page": "/toasts",
+    "segments": [
+     "toasts"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/toasts/toast-lab.tsx"
+    ]
+   },
+   {
+    "page": "/web-apis",
+    "segments": [
+     "web-apis"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/web-apis/web-apis-demo.tsx"
+    ]
+   },
+   {
+    "page": "/web-apis/cookies",
+    "segments": [
+     "web-apis",
+     "cookies"
+    ],
+    "revalidate": true
+   },
+   {
+    "page": "/web-fallback",
+    "segments": [
+     "web-fallback"
+    ],
+    "revalidate": true,
+    "modules": [
+     "[project]/apps/demo/app/web-fallback/fallback-demo.tsx",
+     "[project]/apps/demo/app/web-fallback/sparkline.tsx"
+    ]
+   }
+  ],
+  "redirects": [
+   {
+    "source": "/posts/:slug",
+    "destination": "/blog/:slug",
+    "regex": "^(?!/_next)/posts(?:/([^/]+?))(?:/)?$",
+    "keys": [
+     "slug"
+    ],
+    "statusCode": 308
+   }
+  ],
+  "rewrites": {
+   "beforeFiles": [
+    {
+     "source": "/gallery/photos/:nxtPid",
+     "destination": "/gallery/(.)photos/:nxtPid",
+     "regex": "^/gallery/photos(?:/([^/]+?))(?:/)?$",
+     "keys": [
+      "nxtPid"
+     ],
+     "conditional": true
+    },
+    {
+     "source": "/gallery/artists/:nxtPname",
+     "destination": "/gallery/people/(..)artists/:nxtPname",
+     "regex": "^/gallery/artists(?:/([^/]+?))(?:/)?$",
+     "keys": [
+      "nxtPname"
+     ],
+     "conditional": true
+    },
+    {
+     "source": "/about",
+     "destination": "/gallery/people/(...)about",
+     "regex": "^/about(?:/)?$",
+     "keys": [],
+     "conditional": true
+    },
+    {
+     "source": "/tabs/share/:nxtPid",
+     "destination": "/tabs/(.)share/:nxtPid",
+     "regex": "^/tabs/share(?:/([^/]+?))(?:/)?$",
+     "keys": [
+      "nxtPid"
+     ],
+     "conditional": true
+    }
+   ],
+   "afterFiles": [
+    {
+     "source": "/handbook/:path*",
+     "destination": "/docs/:path*",
+     "regex": "^/handbook(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$",
+     "keys": [
+      "path"
+     ]
+    }
+   ],
+   "fallback": []
+  },
+  "intercepts": [
+   {
+    "regex": "^/gallery/photos/(?<nxtPid>[^/]+?)(?:/)?$",
+    "nextUrl": "/gallery(?:/.*)?",
+    "destination": "/gallery/(.)photos/:nxtPid",
+    "page": "/gallery/(.)photos/[id]",
+    "slot": "modal",
+    "depth": 2,
+    "host": "/gallery",
+    "modules": [
+     "[project]/apps/demo/app/gallery/ui/confirm.tsx",
+     "[project]/apps/demo/app/gallery/ui/like.tsx",
+     "[project]/apps/demo/app/gallery/ui/modals.tsx"
+    ]
+   },
+   {
+    "regex": "^/gallery/artists/(?<nxtPname>[^/]+?)(?:/)?$",
+    "nextUrl": "/gallery/people(?:/.*)?",
+    "destination": "/gallery/people/(..)artists/:nxtPname",
+    "page": "/gallery/people/(..)artists/[name]",
+    "slot": "modal",
+    "depth": 3,
+    "host": "/gallery/people",
+    "modules": [
+     "[project]/apps/demo/app/gallery/ui/modals.tsx"
+    ]
+   },
+   {
+    "regex": "^/about(?:/)?$",
+    "nextUrl": "/gallery/people(?:/.*)?",
+    "destination": "/gallery/people/(...)about",
+    "page": "/gallery/people/(...)about",
+    "slot": "modal",
+    "depth": 3,
+    "host": "/gallery/people",
+    "modules": [
+     "[project]/apps/demo/app/gallery/ui/modals.tsx"
+    ]
+   },
+   {
+    "regex": "^/tabs/share/(?<nxtPid>[^/]+?)(?:/)?$",
+    "nextUrl": "/tabs(?:/.*)?",
+    "destination": "/tabs/(.)share/:nxtPid",
+    "page": "/tabs/(.)share/[id]",
+    "slot": "modal",
+    "depth": 2,
+    "host": "/tabs",
+    "modules": [
+     "[project]/apps/demo/app/gallery/ui/modals.tsx",
+     "[project]/apps/demo/app/tabs/drafts-action.tsx"
+    ]
+   }
+  ],
+  "serverRules": []
+ },
+ "synthetic": {
+  "pages": [
+   {
+    "page": "/",
+    "segments": []
+   },
+   {
+    "page": "/careers",
+    "segments": [
+     "(site)",
+     "(nested)",
+     "careers"
+    ]
+   },
+   {
+    "page": "/dash",
+    "segments": [
+     "dash"
+    ]
+   },
+   {
+    "page": "/dash/members",
+    "segments": [
+     "dash"
+    ],
+    "slot": "team"
+   },
+   {
+    "page": "/dash/members/[id]",
+    "segments": [
+     "dash"
+    ],
+    "slot": "team"
+   },
+   {
+    "page": "/dash/settings",
+    "segments": [
+     "dash",
+     "settings"
+    ]
+   },
+   {
+    "page": "/dash/visitors",
+    "segments": [
+     "dash"
+    ],
+    "slot": "stats"
+   },
+   {
+    "page": "/files/[...path]",
+    "segments": [
+     "files",
+     "[...path]"
+    ]
+   },
+   {
+    "page": "/help/[[...topic]]",
+    "segments": [
+     "help",
+     "[[...topic]]"
+    ]
+   },
+   {
+    "page": "/photos/[id]",
+    "segments": [
+     "photos",
+     "[id]"
+    ],
+    "loading": 2
+   },
+   {
+    "page": "/shop",
+    "segments": [
+     "shop"
+    ],
+    "loading": 1
+   },
+   {
+    "page": "/shop/[category]",
+    "segments": [
+     "shop",
+     "[category]"
+    ],
+    "loading": 1
+   },
+   {
+    "page": "/shop/[category]/new",
+    "segments": [
+     "shop",
+     "[category]",
+     "new"
+    ],
+    "loading": 1
+   },
+   {
+    "page": "/shop/[category]/[item]",
+    "segments": [
+     "shop",
+     "[category]",
+     "[item]"
+    ],
+    "loading": 1
+   },
+   {
+    "page": "/team",
+    "segments": [
+     "(site)",
+     "team"
+    ]
+   },
+   {
+    "page": "/team/[member]",
+    "segments": [
+     "(site)",
+     "team",
+     "[member]"
+    ]
+   },
+   {
+    "page": "/[locale]/settings",
+    "segments": [
+     "[locale]",
+     "settings"
+    ]
+   }
+  ],
+  "redirects": [],
+  "rewrites": {
+   "beforeFiles": [],
+   "afterFiles": [],
+   "fallback": []
+  },
+  "intercepts": [
+   {
+    "regex": "^/files/(?<nxtPpath>.+?)(?:/)?$",
+    "nextUrl": "/team(?:/.*)?",
+    "destination": "/team/(..)files/:nxtPpath+",
+    "page": "/team/(..)files/[...path]",
+    "slot": "children",
+    "depth": 3,
+    "host": "/team",
+    "dirs": [
+     "(site)",
+     "team",
+     "(..)files",
+     "[...path]"
+    ]
+   },
+   {
+    "regex": "^/team/(?<nxtImember>[^/]+?)(?:/)?$",
+    "nextUrl": "/team(?:/.*)?",
+    "destination": "/team/(.):nxtImember",
+    "page": "/team/(.)[member]",
+    "slot": "panel",
+    "depth": 3,
+    "host": "/team"
+   },
+   {
+    "regex": "^/photos/(?<nxtPid>[^/]+?)(?:/)?$",
+    "nextUrl": "/.*",
+    "destination": "/(.)photos/:nxtPid",
+    "page": "/(.)photos/[id]",
+    "slot": "modal",
+    "depth": 1,
+    "host": "/"
+   },
+   {
+    "regex": "^/files/(?<nxtPpath>.+?)(?:/)?$",
+    "nextUrl": "/(?<nxtPlocale>[^/]+?)/settings(?:/.*)?",
+    "destination": "/:nxtPlocale/settings/(..)(..)files/:nxtPpath+",
+    "page": "/[locale]/settings/(..)(..)files/[...path]",
+    "slot": "modal",
+    "depth": 3,
+    "host": "/[locale]/settings"
+   }
+  ],
+  "slots": [
+   "dash"
+  ],
+  "optimisticRouting": false
+ }
+}

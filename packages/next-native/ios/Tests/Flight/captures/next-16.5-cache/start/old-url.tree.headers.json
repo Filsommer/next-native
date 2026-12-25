@@ -1,0 +1,17 @@
+{
+ "name": "old-url.tree",
+ "request": "GET /posts/routing?_rsc=oz-_Q2BhlE850NaL",
+ "headers": {
+  "rsc": "1",
+  "next-router-prefetch": "1",
+  "next-router-segment-prefetch": "/_tree",
+  "next-url": "/blog"
+ },
+ "status": 308,
+ "response": {
+  "location": "/blog/routing?_rsc=oz-_Q2BhlE850NaL"
+ },
+ "bytes": 35,
+ "ms": 4,
+ "marker": null
+}
