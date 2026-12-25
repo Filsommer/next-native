@@ -36,15 +36,13 @@ const DOCS = [
 test('the READMEs and skill link the twelve landing features to the same references', () => {
   const features = ['Navigation', 'Updates', 'Presentation', 'Styling', 'Animations', 'Streaming',
     'Server Actions', 'Layouts', 'Native overrides', 'Web APIs', 'Push notifications', 'Web islands'];
-  const overlay = path.join(repo, 'scripts/public-export/overlay/framework/README.md');
   const index = (file: string) => {
     const section = read(file).split(/^## How it works$/m)[1]?.split(/^## /m)[0] ?? '';
     const out = new Map<string, string>();
     for (const [, title, url] of section.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
       if (!features.includes(title)) continue;
       const [target, anchor] = url.split('#');
-      // The public export places its overlay README at the repository root.
-      const dest = path.resolve(file === overlay ? repo : path.dirname(file), target);
+      const dest = path.resolve(path.dirname(file), target);
       assert.equal(path.dirname(dest), path.join(skill, 'references'), `${file}: ${url}`);
       const doc = read(dest);
       if (anchor) assert.ok(doc.split('\n').some((line) => line.startsWith('## ') &&
@@ -55,9 +53,8 @@ test('the READMEs and skill link the twelve landing features to the same referen
     return out;
   };
   const expected = index(path.join(skill, 'SKILL.md'));
-  for (const file of [path.join(repo, 'README.md'), path.join(pkg, 'README.md'), overlay]) {
-    if (file !== overlay || fs.existsSync(file)) assert.deepEqual(index(file), expected, file);
-  }
+  // the public README is a short entry page without this index
+  for (const file of [...(WORKING_REPO ? [] : [path.join(repo, 'README.md')]), path.join(pkg, 'README.md')]) assert.deepEqual(index(file), expected, file);
 });
 
 for (const [app, workspace] of [['Shop', 'shop'], ['Halo', 'demo-app']]) {
@@ -549,7 +546,7 @@ test('every guide in docs/guides is linked from the root README and the starter 
   const starter = read(path.join(dir, 'starter.md'));
   const wrong: string[] = [];
   for (const g of guides) {
-    if (!readme.includes(`](docs/guides/${g})`)) wrong.push(`README.md: no link to docs/guides/${g} in its Guides list`);
+    if (!WORKING_REPO && !readme.includes(`](docs/guides/${g})`)) wrong.push(`README.md: no link to docs/guides/${g} in its Guides list`);
     if (g !== 'starter.md' && !new RegExp(`\\]\\((\\./)?${g.replace('.', '\\.')}\\)`).test(starter)) wrong.push(`docs/guides/starter.md: no link to ${g}`);
   }
   assert.deepEqual(wrong, []);

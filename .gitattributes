@@ -1,0 +1,2 @@
+# Recordings of Next.js payloads, which GitHub counts as RouterOS scripts
+*.rsc -linguist-detectable
