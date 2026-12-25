@@ -66,4 +66,4 @@ Use `badge` for a count or short text, like unread messages:
 
 ## Hide the bar on some pages
 
-Pages outside the `(tabs)` folder, like `app/sign-in/page.tsx`, open full screen over the bar. Once someone goes back, the bar appears again.
+A page shows the bar because it shares the layout that renders `TabBar`, not because of the `(tabs)` folder name. Pages like `app/sign-in/page.tsx` do not share that layout, so they open full screen over the bar. Once someone goes back, the bar appears again. The same layouts apply on your website, where those pages have no bar either.

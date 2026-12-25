@@ -57,14 +57,15 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
   app/completed/page.tsx    /completed pushed over the bar, full screen (as in Expo Router)
   ```
 
-  Pages inside the group keep the bar (each tab has its own back stack, a re-tap returns to the tab's first screen);
-  a link to a page outside the group pushes it over the bar, full screen; back and the back swipe return to the tab
-  with its bar (the system bar of `look="system"` slides out with the tab's page and back in with it, like UIKit's
-  `hidesBottomBarWhenPushed`; on iOS a push whose layouts above the page draw nothing around it, inside the tabs too, is a
-  real UINavigationController push with UIKit's back swipe; a layout with its own header, text or
-  fixed bar can keep both pages in one controller). Opened cold or by a deep link, the outside page shows alone (no bar, no back); a link
-  from it into the tabs keeps it below them, and back from a tab's first page returns to it (both platforms). A bar
-  in `app/layout.tsx` is on every page.
+  Pages that share the layout rendering `TabBar.Root` keep the bar (each tab has its own back stack, a re-tap
+  returns to the tab's first screen); a link to a page that does not share that layout pushes it over the bar, full
+  screen; back and the back swipe return to the tab with its bar (the system bar of `look="system"` slides out with
+  the tab's page and back in with it, like UIKit's `hidesBottomBarWhenPushed`; on iOS a push whose layouts above the
+  page draw nothing around it, inside the tabs too, is a real UINavigationController push with UIKit's back swipe; a
+  layout with its own header, text or fixed bar can keep both pages in one controller). Opened cold or by a deep
+  link, a page that does not share the `TabBar.Root` layout shows alone (no bar, no back); a link from it into the
+  tabs keeps it below them, and back from a tab's first page returns to it (both platforms). The `(tabs)` folder
+  name does nothing by itself; a bar in `app/layout.tsx` is on every page.
 * **Page motion.** For an ordinary link inside the page, check what stays on screen.
   A layout that only wraps `{children}` can still give you a full UIKit screen. A shared header, footer or
   custom tab bar normally keeps the page in one controller. Inner content then changes in place.
