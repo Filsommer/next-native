@@ -9,13 +9,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { packageCommand } from '../util/package-command.js';
 import { appSources } from '../../compiler/client-modules.ts';
 import { vendored } from '../commands/doctor.ts';
 import { detectPackageManager, MANIFEST, readManifest, updateVendored, vendoredDir, vendorPackage, verify } from '../commands/vendor.ts';
 
 const version = (pm: string) => {
   try {
-    return execFileSync(pm, ['--version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execFileSync(...packageCommand(pm, ['--version']), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return null;
   }

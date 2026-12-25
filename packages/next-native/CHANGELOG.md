@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1
+
+- **Windows**: `npx @next-native/core create` and `next-native-push setup` work, and Android builds use the ready-made runtime instead of compiling it.
+- **Linux**: the CLI finds Android Studio when it was installed as a snap.
+- **Android**: release builds work with Android Studio 2026.2.3, and a build tries a failed download again instead of stopping.
+- **Docs**: how to build Android apps on Windows and Linux. iPhone apps still need a Mac.
+
+The native iOS and Android code is the same as in 1.0.0.
+
 ## 1.0.0
 
 next-native runs a Next.js App Router project as a native iOS and Android app while keeping your website as it is. Server Components render into real UIKit and Android views styled with your CSS, and Client Components run in JavaScriptCore on iOS and Hermes on Android.

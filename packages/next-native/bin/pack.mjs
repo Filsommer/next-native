@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageCommand } from '../src/cli/util/package-command.js';
 
 const pkg = fileURLToPath(new URL('../', import.meta.url));
 const repo = path.resolve(pkg, '../..');
@@ -252,7 +253,7 @@ function shippedMap(files) {
 
 /** The files `npm pack` takes (package.json files), as package paths. */
 export function packList() {
-  const out = execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts'], { cwd: pkg, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+  const out = execFileSync(...packageCommand('npm', ['pack', '--dry-run', '--json', '--ignore-scripts']), { cwd: pkg, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   return JSON.parse(out)[0].files.map((f) => f.path);
 }
 

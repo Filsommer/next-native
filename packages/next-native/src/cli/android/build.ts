@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { storeSkewWarning } from '../store-next.ts';
-import { buildScript as androidBuildScript, keepsDiagnostics, platformHash, shellInputs } from '../../../android/scripts/build-direct.mjs';
+import { buildScript as androidBuildScript, keepsDiagnostics, platformHash, PROFILE_WARNING, shellInputs } from '../../../android/scripts/build-direct.mjs';
 import { DEFAULT_JS_ENGINE } from '../../../android/scripts/js-engines.mjs';
 import { findToolchain, requireTools } from '../../../android/scripts/toolchain.mjs';
 import { loadCompiler, reactCompilerNote } from '../compiler.ts';
@@ -170,13 +170,13 @@ export async function bundleAndroid(p: Project, o: { skipNextBuild: boolean; ser
  * Hash of everything that goes into the APK (the shell's sources, toolchain, identity, the app's Kotlin, and the bundle
  * unless `hashBundle: false`: the dev shell, whose embedded bundle is only a first-launch snapshot).
  */
-export function androidHash(p: Project, o: { config: AndroidConfig; bundleDir: string | null; aab: boolean; extraKotlin?: string[]; hashBundle?: boolean;
-  env?: Record<string, string>; toolchain?: ReturnType<typeof findToolchain>; splash?: Splash; packages?: ReturnType<typeof nativePackages> }): string {
+function androidHashes(p: Project, o: { config: AndroidConfig; bundleDir: string | null; aab: boolean; extraKotlin?: string[]; hashBundle?: boolean;
+  env?: Record<string, string>; toolchain?: ReturnType<typeof findToolchain>; splash?: Splash; packages?: ReturnType<typeof nativePackages> }) {
   const a = androidConfig(p);
   const env = withoutUploadKey(o.config, { ...process.env, ...androidManifestEnv(p), ...diagnosticsEnv(p), ...o.env });
   const tc = o.toolchain ?? findToolchain(env);
   // whether build-direct.mjs adds the ART baseline profile (release, NN_BASELINE_PROFILE not 0, profgen found)
-  const profile = o.config === 'release' && env.NN_BASELINE_PROFILE !== '0' && !!tc.profgenJar && !!tc.profgenJavaHome;
+  const profile = o.config === 'release' && env.NN_SHELL !== 'stub' && env.NN_BASELINE_PROFILE !== '0' && !!tc.profgenJar && !!tc.profgenJavaHome;
   const resolved = o.splash ?? resolveSplash(p, (m) => log.warn(m));
   const splash = splashInputs(resolved);
   const icon = appIconInputs({ ios: null, android: resolveAppIcons(p, () => {}).android });
@@ -185,7 +185,7 @@ export function androidHash(p: Project, o: { config: AndroidConfig; bundleDir: s
   const flags = [`next-native=${stampId(packageStamp())}`, o.config, appLabel(p, o.config), icon.key, devBadge(p, o.config) ? 'dev-badge' : '', a.applicationId, String(a.minSdk), String(a.versionCode), a.versionName, o.aab ? 'aab' : '',
     String(env.NN_TARGET_SDK ?? 36), tc.platform ? platformHash(tc) : '', String(tc.kotlinVersion), String(tc.ndkVersion), path.basename(String(tc.buildTools)), env.NN_SHELL ?? '',
     env.NN_JS_ENGINE || DEFAULT_JS_ENGINE, env.NN_HERMES_VARIANT ?? '', env.NN_JS_BYTECODE ?? '', env.NN_ORIENTATION ?? '', env.NN_CLEARTEXT_HOSTS ?? '', env.NN_PERMISSIONS ?? '', env.NN_SIGN_IN ?? '', ...(env.NN_LINKS ? [`links=${env.NN_LINKS}`] : []),
-    profile ? 'baseline-profile' : '', splash.key, usesSplashRoot(o.bundleDir) ? 'splash-root' : '', keepsDiagnostics(o.config, env) ? '' : 'strip-diagnostics'];
+    splash.key, usesSplashRoot(o.bundleDir) ? 'splash-root' : '', keepsDiagnostics(o.config, env) ? '' : 'strip-diagnostics'];
   // Both keep diagnostics, but one adds the test driver and the other changes the manifest.
   if (env.NN_TEST_HOOKS === '1') flags.push('test-hooks');
   if (env.NN_DEBUGGABLE === '1') flags.push('debuggable');
@@ -207,7 +207,14 @@ export function androidHash(p: Project, o: { config: AndroidConfig; bundleDir: s
   // the upload key (signing.ts; release builds only): another key (also a new one at the same path), another signature
   if (env.NN_KEYSTORE) flags.push(`key=${env.NN_KEYSTORE}:${env.NN_KEY_ALIAS ?? ''}:${fs.existsSync(env.NN_KEYSTORE) ? createHash('sha256').update(fs.readFileSync(env.NN_KEYSTORE)).digest('hex') : ''}`);
   if (pkgs.length || env.NN_MANIFEST_APPLICATION) flags.push(env.NN_MANIFEST_TOP ?? '', env.NN_MANIFEST_APPLICATION ?? '', ...pkgs.flatMap((k) => k.android.maven.map((a) => a.sha256)));
-  return hashInputs(files, p.dir, flags);
+  // Hash the bundle only once. A failed profgen must leave the same stamp as NN_BASELINE_PROFILE=0.
+  const unprofiledHash = hashInputs(files, p.dir, flags);
+  const hash = profile ? hashInputs([], p.dir, [unprofiledHash, 'baseline-profile']) : unprofiledHash;
+  return { hash, unprofiledHash, profile };
+}
+
+export function androidHash(p: Project, o: Parameters<typeof androidHashes>[1]): string {
+  return androidHashes(p, o).hash;
 }
 
 /**
@@ -236,11 +243,12 @@ export async function buildAndroidShell(p: Project, o: { config: AndroidConfig; 
   const barcode = linksBarcode(o.config, p.nativeUse) ? await barcodeAndroid(paths.cache) : null; // BarcodeDetector's ZXing (barcode.ts)
   const extraKotlin = [...(o.extraKotlin ?? (await generateAndroidRegistration(p))), ...(lottie?.kotlin ?? []), ...(barcode?.kotlin ?? []), ...(review ? PLAY_REVIEW_KOTLIN : [])];
   const signing = signingEnv(p, o.config); // release: the upload key of android.signing / NN_KEYSTORE
-  const hash = androidHash(p, { ...o, env: { ...manifestEnv, ...signing, ...o.env }, extraKotlin, splash, packages });
-  const versionName = `${a.versionName}+${hash.slice(0, 8)}`;
+  const { hash, unprofiledHash, profile } = androidHashes(p, { ...o, env: { ...manifestEnv, ...signing, ...o.env }, extraKotlin, splash, packages });
+  const versionName = (h: string) => `${a.versionName}+${h.slice(0, 8)}`;
   const stamp = `${apk}.nnhash`;
   if (fs.existsSync(apk) && (!aab || fs.existsSync(aab)) && fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === hash) {
-    return { apk, aab, hash, versionName, cached: true };
+    const dm = fs.statSync(apk.replace(/\.apk$/, '.dm'), { throwIfNoEntry: false });
+    if (profile ? dm?.isFile() && dm.size > 0 : !dm) return { apk, aab, hash, versionName: versionName(hash), cached: true };
   }
   const warning = cleartextWarning(p, o.config);
   if (warning) log.warn(warning);
@@ -279,6 +287,7 @@ export async function buildAndroidShell(p: Project, o: { config: AndroidConfig; 
     NN_VERSION_CODE: String(a.versionCode),
     NN_VERSION_NAME: a.versionName,
     NN_NATIVE_HASH: hash,
+    NN_UNPROFILED_HASH: unprofiledHash,
     NN_CACHE_DIR: paths.cache,
     NN_ACTIVITY: SHELL_ACTIVITY,
     NN_EXTRA_KOTLIN: extraKotlin.join('\n'),
@@ -294,7 +303,9 @@ export async function buildAndroidShell(p: Project, o: { config: AndroidConfig; 
     ...(aab ? { NN_AAB: '1', NN_OUT_AAB: aab } : {}),
     NN_PREBUILT_DIR: dir ?? '',
   });
-  const onLine = nativeBuildOutput('Android', o.config, o.verbose);
+  const onLine = nativeBuildOutput('Android', o.config, o.verbose) ?? ((line: string) => {
+    if (line.startsWith(PROFILE_WARNING)) log.warn(line);
+  });
   const build = () => run(process.execPath, [androidBuildScript], { env, cwd: p.dir, onLine });
   const { stdout } = await (o.config === 'release'
     ? withProgress('building Android runtime and app', build, env.NN_PREBUILT_DIR ? 'using matching prebuilt runtime files' : 'first runtime compile can take several minutes')
@@ -305,7 +316,8 @@ export async function buildAndroidShell(p: Project, o: { config: AndroidConfig; 
   if (dir && result?.prebuilt) {
     log.info(result.prebuilt.length ? `runtime: prebuilt (${result.prebuilt.join(', ')})` : 'runtime: from source (no matching prebuilt artifacts)');
   }
-  return { apk, aab, hash, versionName, cached: false, result };
+  const actualHash = result?.dm === null ? unprofiledHash : hash;
+  return { apk, aab, hash: actualHash, versionName: versionName(actualHash), cached: false, result };
 }
 
 export function androidShellNote(b: AndroidBuild): string {

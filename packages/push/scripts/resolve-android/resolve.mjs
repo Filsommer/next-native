@@ -27,11 +27,21 @@ const gradle = arg('--gradle') ?? process.env.GRADLE ?? (() => {
   return found;
 })();
 const home = path.join(os.tmpdir(), 'nn-push-resolve-gradle');
-const text = execFileSync(gradle, ['-q', '--no-daemon', '-g', home, '--project-cache-dir', path.join(home, 'project-cache'), '-p', here, `-Pcoords=${coords}`, 'closure'], { encoding: 'utf8', maxBuffer: 16 << 20 });
+// The Gradle 9 distribution's gradle.bat launches this jar. Keep paths and coordinates out of cmd.exe.
+const args = ['-q', '--no-daemon', '-g', home, '--project-cache-dir', path.join(home, 'project-cache'), '-p', here, `-Pcoords=${coords}`, 'closure'];
+let command = gradle;
+if (process.platform === 'win32' && !/\.exe$/i.test(gradle)) {
+  const lib = path.resolve(path.dirname(gradle), '../lib');
+  const jar = fs.existsSync(lib) && fs.readdirSync(lib).find((f) => /^gradle-gradle-cli-main-9\..*\.jar$/.test(f));
+  if (!jar) throw new Error('pass --gradle <path to Gradle 9 bin/gradle.bat>');
+  command = process.env.JAVA_HOME ? path.join(process.env.JAVA_HOME, 'bin/java.exe') : 'java';
+  args.unshift('-jar', path.join(lib, jar));
+}
+const text = execFileSync(command, args, { encoding: 'utf8', maxBuffer: 16 << 20 });
 const GOOGLE = /^(androidx\.|com\.google\.android\.|com\.google\.firebase)/;
 const seen = new Set();
 const list = [];
-for (const line of text.split('\n')) {
+for (const line of text.split(/\r?\n/)) {
   const m = /^ART (\S+):(\S+):(\S+) (.+)$/.exec(line);
   if (!m) continue;
   const [, group, name, version, file] = m;
@@ -51,6 +61,7 @@ for (const line of text.split('\n')) {
   if (got !== sha256) throw new Error(`${url}: the server's bytes differ from Gradle's (${got} vs ${sha256})`);
   list.push({ url, sha256 });
 }
+if (!list.length) throw new Error(`Gradle resolved no artifacts for ${coords}`);
 list.sort((a, b) => a.url.localeCompare(b.url));
 fs.writeFileSync(out, `${JSON.stringify(list, null, 2)}\n`);
 console.log(`${coords}: ${list.length} artifacts → ${path.relative(process.cwd(), out)}`);

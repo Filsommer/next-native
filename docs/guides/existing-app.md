@@ -14,11 +14,11 @@ Use the project’s existing lockfile. In a workspace, run installation inside t
 
 ### Android on Linux
 
-Set `ANDROID_HOME` to the SDK folder. Include platform tools, `kotlinc`, `zip` and `unzip` on the path. Check that the emulator can use hardware acceleration.
+The CLI finds Android Studio, its Java and the SDK in their default folders. Install `zip` and `unzip`, and turn on KVM for the emulator. Without Android Studio, install JDK 17, set `ANDROID_HOME` and put `kotlinc` on the `PATH`.
 
 ### Android on Windows
 
-Use the Windows SDK and JDK in the same terminal that runs the CLI. Check that the Kotlin compiler and Android platform tools are on its path.
+The CLI finds Android Studio, its Java and the SDK in their default folders. Keep the project in a short path (under about 140 characters), like `C:\dev\my-app`, because Google’s Android tools can’t open longer ones. Without Android Studio, install JDK 17, set `ANDROID_HOME` and put `kotlinc` on the `PATH`.
 
 ## Upgrade to Next 16
 

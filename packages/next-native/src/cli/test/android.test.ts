@@ -8,11 +8,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { exportKey, signApkV2 } from '../../../android/scripts/apk-sign.mjs';
-import { BASELINE_RULES, compileKotlin, expandProfile, kotlinCacheKeys, prebuiltArtifact, profgen, renderManifest } from '../../../android/scripts/build-direct.mjs';
+import { BASELINE_RULES, compileKotlin, expandProfile, kotlinCacheKeys, prebuiltArtifact, profgen, releaseDex, renderManifest } from '../../../android/scripts/build-direct.mjs';
 import { bootBytecode } from '../../../android/scripts/js-engines.mjs';
 import { checkJar, classProblem, expectedClasses } from '../../../android/scripts/jar-check.mjs';
 import { findToolchain } from '../../../android/scripts/toolchain.mjs';
-import { androidConfig, androidHash, androidPaths } from '../android/build.ts';
+import { androidConfig, androidHash, androidPaths, buildAndroidShell } from '../android/build.ts';
 import { report } from '../android/commands.ts';
 import { loadProject } from '../project.ts';
 
@@ -250,6 +250,126 @@ test('baseline profile rules: valid lines, each naming a runtime package that ex
     assert.ok(m, `rule ${l}: [HSP]L<package>/**; or with ->**(**)**`);
     if (m[1].startsWith('dev/nextnative/')) assert.ok(fs.existsSync(path.join(kotlin, m[1])), `rule ${l}: no runtime/kotlin/${m[1]}`);
   }
+});
+
+test('NNProfgen compiles and parses two dex files with either Studio API (JDK only)', (t) => {
+  const home = findToolchain().javaHome;
+  if (!home) return t.skip('no JDK');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-profgen-api-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const driver = path.resolve(path.dirname(BASELINE_RULES), '../scripts/profgen/NNProfgen.java');
+  for (const name of ['classes.dex', 'classes2.dex']) fs.writeFileSync(path.join(dir, name), '');
+  fs.writeFileSync(path.join(dir, 'Probe.java'), `class Probe {
+    public static void main(String[] args) throws Exception {
+      var dex = NNProfgen.dexes(args, 0);
+      if (dex.size() != 2 || dex.get(0).getDexChecksum() != 0 || dex.get(1).getDexChecksum() != 1) throw new AssertionError();
+    }
+  }`);
+  for (const modern of [false, true]) {
+    const stubs = [
+      'interface Diagnostics { void error(String message); }',
+      'class ProfgenUtilsKt { public static void expandWildcards(String a, String b, Collection<String> c, Diagnostics d) {} }',
+      'class HumanReadableProfile {}',
+      'class HumanReadableProfileKt { public static HumanReadableProfile HumanReadableProfile(File f, Diagnostics d) { return null; } }',
+      'class ObfuscationMap { public static ObfuscationMap Companion; public ObfuscationMap getEmpty() { return null; } }',
+      'interface ArtProfile { Map<DexFile, DexFileData> getProfileData(); }',
+      'interface DexFileData { Set<Integer> getTypeIndexes(); Set<Integer> getClassIndexes(); Map<Integer, Object> getMethods(); }',
+      'interface ArtProfileDexMetadata { ArtProfile getProfile(); Map<Integer, File> getDexMetadata(); }',
+      'enum ArtProfileSerializer { V0_1_0_P, METADATA_0_0_2, V0_1_5_S }',
+      `class ArtProfileKt {
+        public static ArtProfileDexMetadata buildArtProfileWithDexMetadata(HumanReadableProfile h, ObfuscationMap m, List<DexFile> d, String s, File f) { return null; }
+        public static ArtProfile ArtProfile(HumanReadableProfile h, ObfuscationMap m, List<DexFile> d, String s) { return null; }
+        public static ArtProfile ArtProfile(File f) { return null; }
+        public static void save(ArtProfile p, File f, ArtProfileSerializer s) {}
+      }`,
+      `record DexFile(long getDexChecksum) { ${modern ? 'public int getDexIndex() { return 0; }' : 'public String getName() { return ""; }'} }`,
+      modern ? 'class DexFileParserKt { public static List<DexFile> parseDexFiles(byte[] b, int i) { return List.of(new DexFile(i)); } }'
+        : 'class DexFileParserKt { public static DexFile parseDexFile(byte[] b, String s) { return new DexFile(List.of("classes.dex","classes2.dex").indexOf(s)); } }',
+    ].map((source) => {
+      const file = source.split(/[ (]/)[1] + '.java';
+      fs.writeFileSync(path.join(dir, file), 'package com.android.tools.profgen; import java.io.*; import java.util.*; public ' + source);
+      return file;
+    });
+    execFileSync(path.join(home, 'bin/javac'), ['-sourcepath', '', '-d', '.', ...stubs, driver, 'Probe.java'], { cwd: dir });
+    execFileSync(path.join(home, 'bin/java'), ['-cp', '.', 'Probe', 'classes.dex', 'classes2.dex'], { cwd: dir });
+  }
+});
+
+test('release APK cache rejects an empty .dm even with a matching stamp', async (t) => {
+  const p = project({ name: 'Profgen', ios: { bundleId: 'dev.nextnative.kit.profgen' } });
+  t.after(() => fs.rmSync(p.dir, { recursive: true, force: true }));
+  p.nativeUse = { calls: () => false, barcode: false, camera: false, review: false };
+  const apk = path.join(p.dir, 'app.apk');
+  const dm = path.join(p.dir, 'app.dm');
+  // Satisfy toolchain discovery without Studio. Stop at buildEnv on a cache miss.
+  fs.mkdirSync(path.join(p.dir, 'bin'));
+  fs.writeFileSync(path.join(p.dir, 'bin', process.platform === 'win32' ? 'javac.exe' : 'javac'), '');
+  fs.writeFileSync(path.join(p.dir, 'release'), 'JAVA_VERSION="21"');
+  fs.writeFileSync(apk, 'apk');
+  const env = { NN_PREBUILT: '0', NN_SHELL: 'runtime', NN_BASELINE_PROFILE: '1', NN_PROFGEN_JAR: apk, NN_PROFGEN_JAVA_HOME: p.dir };
+  const options = { config: 'release' as const, bundleDir: null, aab: false, verbose: false, apk, env, extraKotlin: [],
+    buildEnv: async () => { throw new Error('rebuilding'); } };
+  fs.writeFileSync(apk + '.nnhash', androidHash(p, options));
+  fs.writeFileSync(dm, 'metadata');
+  assert.equal((await buildAndroidShell(p, options)).cached, true);
+  fs.truncateSync(dm);
+  await assert.rejects(buildAndroidShell(p, options), /rebuilding/);
+  env.NN_BASELINE_PROFILE = '0';
+  fs.writeFileSync(apk + '.nnhash', androidHash(p, options));
+  await assert.rejects(buildAndroidShell(p, options), /rebuilding/);
+  fs.rmSync(dm);
+  assert.equal((await buildAndroidShell(p, options)).cached, true);
+});
+
+test('profgen driver picks up restored and replaced ASM jars', { skip: process.platform === 'win32' }, async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-profgen-asm-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const tc = { profgenJar: path.join(dir, 'android.jar'), profgenJavaHome: dir };
+  fs.mkdirSync(path.join(dir, 'com/android/tools/profgen'), { recursive: true });
+  execFileSync('zip', ['-q', tc.profgenJar, 'com/android/tools/profgen/'], { cwd: dir });
+  fs.mkdirSync(path.join(dir, 'bin'));
+  fs.writeFileSync(path.join(dir, 'bin/javac'), '#!/bin/sh\ntouch "$5/NNProfgen.class"', { mode: 0o755 });
+  fs.writeFileSync(path.join(dir, 'bin/java'), '#!/bin/sh\ncat "${4%%:*}/org/objectweb/asm/probe" 2>/dev/null || echo missing', { mode: 0o755 });
+  const probe = 'org/objectweb/asm/probe';
+  fs.mkdirSync(path.dirname(path.join(dir, probe)), { recursive: true });
+  const read = () => profgen(tc, dir, []);
+  assert.equal(await read(), 'missing\n');
+  for (const value of ['one', 'two']) {
+    fs.writeFileSync(path.join(dir, probe), value);
+    execFileSync('zip', ['-q', '-0', 'asm-9.6.jar', probe], { cwd: dir });
+    fs.utimesSync(path.join(dir, 'asm-9.6.jar'), 1, 1); // same name, size and mtime
+    assert.equal(await read(), value);
+  }
+});
+
+test('profgen failures discard partial output, warn once and reuse the plain R8 cache', { skip: process.platform === 'win32' }, async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-profgen-fallback-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const bin = path.join(dir, 'bin');
+  fs.mkdirSync(bin);
+  const script = (name: string, text: string) => fs.writeFileSync(path.join(bin, name), '#!/bin/sh\n' + text, { mode: 0o755 });
+  script('r8', 'while [ "$1" != --output ]; do shift || exit 1; done; echo dex > "$2/classes.dex"');
+  script('java', `if [ "$6" = expand ]; then echo rules > "$8"; exit 0; fi
+    mkdir "$8"; echo partial > "$8/baseline.prof"
+    echo "unknown API" >&2; echo "    at stack.frame" >&2; exit 1`);
+  const profgenJar = path.join(dir, 'android.jar');
+  fs.mkdirSync(path.join(dir, 'com/android/tools/profgen'), { recursive: true });
+  execFileSync('zip', ['-q', profgenJar, 'com/android/tools/profgen/'], { cwd: dir });
+  const tc = { java: path.join(bin, 'r8'), d8jar: dir, platform: dir, platformHash: 'sdk', buildTools: dir, profgenJar, profgenJavaHome: dir };
+  const inputs = { jars: [], rules: [], minSdk: 29, cacheDir: dir };
+  const messages = t.mock.method(console, 'error', () => {});
+  const plain = await releaseDex(tc, inputs, [BASELINE_RULES]); // no javac
+  assert.equal(plain.profileDir, null);
+  assert.ok(!fs.readdirSync(dir).some((f) => /^(profgen|profile)-/.test(f)));
+  assert.equal(messages.mock.callCount(), 1);
+  assert.match(messages.mock.calls[0].arguments[0], /javac.*ENOENT/);
+  script('javac', 'echo driver > "$5/NNProfgen.class"'); // now fails after R8
+  const result = await releaseDex(tc, inputs, [BASELINE_RULES]);
+  assert.deepEqual(result, { ...plain, cached: true });
+  assert.deepEqual(await releaseDex(tc, inputs, []), result);
+  assert.deepEqual(fs.readdirSync(dir).filter((f) => f.startsWith('r8-') || f.includes('.tmp')), [path.basename(result.dir)]);
+  assert.equal(messages.mock.callCount(), 2);
+  assert.match(messages.mock.calls[1].arguments[0], /^.*unknown API.*app starts a little slower the first times\.$/);
 });
 
 test('baseline profile: profgen expands wildcards and writes the 0.1.0 profile, its metadata and the 0.1.5 dm', async (t) => {
@@ -499,4 +619,19 @@ test('Hermes compiles the literal Kotlin boot scripts once for all ABIs', async 
   assert.deepEqual(built, ['NNPolyfills', 'NNIntl']);
   const c = fs.readFileSync(file, 'utf8');
   for (const [i, name] of built.entries()) assert.ok(c.includes(name + '[] = {255,0,' + i + '}'));
+});
+
+test('prebuilt keys: a file has the same name in them on Windows, with the app and the cache on one drive or on two', async () => {
+  const { keyName } = await import('../../../android/scripts/build-direct.mjs');
+  for (const [p, app, caches] of [
+    [path.posix, '/work/app', ['/cache/next-native']],
+    [path.win32, 'D:\\work\\app', ['D:\\cache', 'C:\\cache\\next-native']],
+  ] as const) {
+    const pkg = p.join(app, 'node_modules/@next-native/core');
+    const base = p.join(pkg, 'android');
+    const name = (f: string) => keyName(f, base, { pkg, p });
+    assert.equal(name(p.join(base, 'runtime/kotlin/NNView.kt')), 'runtime/kotlin/NNView.kt');
+    assert.equal(name(p.join(pkg, 'ios/Vendor/yoga/yoga/Yoga.cpp')), '../ios/Vendor/yoga/yoga/Yoga.cpp');
+    for (const cache of caches) assert.equal(name(p.join(cache, 'diagnostics-off/NNDiagnostics.kt')), 'NNDiagnostics.kt');
+  }
 });

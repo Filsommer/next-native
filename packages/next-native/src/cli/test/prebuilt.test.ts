@@ -163,13 +163,16 @@ test('only use valid, matching core pins and the requested Android flavour. Expl
   const packages = ['debug', 'release', 'release-diagnostics'].map(flavour => ({ ...f.pkg, flavour }));
   const lock = { format: LOCK_FORMAT, nextNative: version, android: { packages } };
   for (const invalid of [{ ...lock, format: 1 }, { ...lock, nextNative: version + '-old' }, { ...lock, android: {} },
-    { ...lock, android: { packages: [{ ...f.pkg, asset: '../runtime.tgz' }] } }, { ...lock, android: { packages: [{ ...f.pkg, version: '0' }] } }]) {
+    { ...lock, android: { packages: [{ ...f.pkg, asset: '../runtime.tgz' }] } }, ...['0', '../1.0.0', '1.0.0/..'].map(v => ({ ...lock, android: { packages: [{ ...f.pkg, version: v }] } }))]) {
     fs.writeFileSync(file, JSON.stringify(invalid));
     assert.equal(readLock(f.root), null);
   }
   fs.writeFileSync(file, JSON.stringify(lock));
   const pins = readLock(f.root);
   for (const p of packages) assert.equal(lockedAndroid(p.flavour === 'debug' ? 'debug' : 'release', p.flavour.endsWith('diagnostics'), {}, pins)?.pkg.flavour, p.flavour);
+  // a release without native changes keeps the files of an earlier one
+  fs.writeFileSync(file, JSON.stringify({ ...lock, android: { packages: [{ ...packages[1], version: '0.9.0' }] } }));
+  assert.equal(lockedAndroid('release', false, {}, readLock(f.root))?.pkg.version, '0.9.0');
   for (const override of [{ NN_PREBUILT: '0' }, { NN_PREBUILT_DIR: '/x' }, { NN_SHELL: 'stub' }]) {
     assert.equal(lockedAndroid('release', false, override, pins), null);
   }

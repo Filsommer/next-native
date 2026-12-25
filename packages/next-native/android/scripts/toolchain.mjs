@@ -34,11 +34,12 @@ export function renameInPlace(from, to, o = {}) {
 }
 
 // Android Studio's install (its bundled kotlinc, JBR and profgen): macOS's app bundle, Windows' installer folder, or
-// Linux's usual places (the tar.gz unpacked to /opt or ~, the snap); NN_ANDROID_STUDIO overrides. Its JBR is
+// Linux's usual places (the tar.gz unpacked to /opt or ~, the snap, Toolbox); NN_ANDROID_STUDIO overrides. Its JBR is
 // jbr/Contents/Home on macOS, jbr elsewhere.
-const STUDIOS = process.platform === 'darwin' ? ['/Applications/Android Studio.app/Contents']
+const STUDIOS = process.platform === 'darwin' ? ['/Applications/Android Studio.app/Contents', path.join(home, 'Applications/Android Studio.app/Contents')]
   : WIN ? [path.join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Android', 'Android Studio'), path.join(process.env.LOCALAPPDATA ?? home, 'Programs', 'Android Studio')]
-  : ['/opt/android-studio', path.join(home, 'android-studio'), '/usr/local/android-studio', '/snap/android-studio/current/android-studio'];
+  : ['/opt/android-studio', path.join(home, 'android-studio'), '/usr/local/android-studio', '/snap/android-studio/current', '/snap/android-studio/current/android-studio',
+    path.join(home, '.local/share/JetBrains/Toolbox/apps/android-studio')];
 export const STUDIO = [process.env.NN_ANDROID_STUDIO, ...STUDIOS].find((d) => exists(d && path.join(d, 'plugins'))) ?? STUDIOS[0];
 const JBR = process.platform === 'darwin' ? `${STUDIO}/jbr/Contents/Home` : `${STUDIO}/jbr`;
 // a JDK the system installed (Linux: /usr/lib/jvm/java-17-openjdk-<arch> first), else the `java` on PATH
@@ -115,8 +116,8 @@ export function findToolchain(env = process.env, compileSdk = env.NN_COMPILE_SDK
     // profgen (the ART profile compiler AGP uses) ships inside Android Studio's Android plugin, with kotlin-stdlib its
     // only dependency (build-direct.mjs extracts com/android/tools/profgen once into the cache)
     profgenJar: [env.NN_PROFGEN_JAR, `${STUDIO}/plugins/android/lib/android.jar`].find(exists) ?? null,
-    // its classes are Java 21's (class file 65): a JDK ≥ 21, Android Studio's own by default
-    profgenJavaHome: [env.NN_PROFGEN_JAVA_HOME, javaHome, JBR]
+    // Prefer the JBR shipped with the plugin (Studio 2025 uses Java 21, 2026.2 uses Java 25).
+    profgenJavaHome: [env.NN_PROFGEN_JAVA_HOME, JBR, javaHome]
       .find((h) => exists(h && tool(path.join(h, 'bin/javac'))) && javaMajor(h) >= 21) ?? null,
     kotlinVersion: kotlinc ? readFirst(path.join(path.dirname(kotlinc), '../build.txt')) : null,
     ndkVersion: ndk ? path.basename(ndk) : null,

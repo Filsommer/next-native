@@ -29,7 +29,15 @@ public class NNProfgen {
     List<DexFile> out = new ArrayList<>();
     for (int i = from; i < paths.length; i++) {
       File f = new File(paths[i]);
-      out.add(DexFileParserKt.parseDexFile(Files.readAllBytes(f.toPath()), f.getName()));
+      byte[] bytes = Files.readAllBytes(f.toPath());
+      // Studio 2026.2 takes the zero-based index of the first dex in a container. R8's files arrive in dex order.
+      try {
+        var parse = DexFileParserKt.class.getMethod("parseDexFiles", byte[].class, int.class);
+        for (Object dex : (List<?>) parse.invoke(null, bytes, out.size())) out.add((DexFile) dex);
+      } catch (NoSuchMethodException olderStudio) {
+        var parse = DexFileParserKt.class.getMethod("parseDexFile", byte[].class, String.class);
+        out.add((DexFile) parse.invoke(null, bytes, f.getName()));
+      }
     }
     return out;
   }
@@ -71,7 +79,7 @@ public class NNProfgen {
 
   static void stats(ArtProfile p) {
     for (Map.Entry<DexFile, DexFileData> e : p.getProfileData().entrySet()) {
-      System.out.println("dex " + e.getKey().getName() + " types " + e.getValue().getTypeIndexes().size() + " classes " + e.getValue().getClassIndexes().size() + " methods " + e.getValue().getMethods().size());
+      System.out.println("dex checksum " + e.getKey().getDexChecksum() + " types " + e.getValue().getTypeIndexes().size() + " classes " + e.getValue().getClassIndexes().size() + " methods " + e.getValue().getMethods().size());
     }
   }
 }

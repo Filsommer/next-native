@@ -7,6 +7,8 @@ import { test } from 'node:test';
 import { addNextNative, appIdentity, create, createNextAppArgs, nextNativeSpec } from '../create.ts';
 import { NEXT_INSTALL } from '../../compiler/next-version.ts';
 import { pkgDir } from '../project.ts';
+import { run } from '../util/exec.ts';
+import { packageCommand } from '../util/package-command.js';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nn-create-'));
 
@@ -72,4 +74,77 @@ test('app identity from the folder name', () => {
   assert.deepEqual(appIdentity('/x/my-app'), { name: 'My App', id: 'com.example.myapp' });
   assert.deepEqual(appIdentity('/x/2048_game'), { name: '2048 Game', id: 'com.example.game' });
   assert.deepEqual(appIdentity('/x/___'), { name: 'My App', id: 'com.example.app' });
+});
+
+test('Windows create passes the directory and options literally through scaffold, install and init', async (t) => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const record = path.join(root, 'argv');
+  const npm = path.join(root, 'tools & helpers', 'npm-cli.js');
+  fs.mkdirSync(path.dirname(npm));
+  fs.writeFileSync(npm, `
+    const fs = process.getBuiltinModule('fs');
+    const args = process.argv.slice(2);
+    fs.appendFileSync(process.env.RECORD, JSON.stringify(args) + '\\n');
+    if (args[0] === 'install') {
+      const deps = require(process.cwd() + '/package.json').dependencies;
+      const cli = deps['create-next-app'] === '${NEXT_INSTALL}' ? 'create-next-app/dist/index.js' : '@next-native/core/bin/next-native.mjs';
+      fs.mkdirSync('node_modules/' + cli.slice(0, cli.lastIndexOf('/')), {recursive: true});
+      fs.copyFileSync(process.argv[1], 'node_modules/' + cli);
+    } else if (args[0] !== 'init') {
+      fs.mkdirSync(args[0], {recursive: true});
+      fs.writeFileSync(args[0] + '/package.json', '{}');
+    }
+  `);
+  const folder = process.platform === 'win32' ? "it's here" : 'a "quoted" folder';
+  const dir = path.join(root, `spaces & echo surprise & %PATH% ^ (${folder})`, 'app');
+  const options = ['--import-alias', '"quoted" & %TEMP% ^ (x)/*'];
+  await create([dir, ...options], 'win32', { npm_execpath: npm, RECORD: record });
+  assert.deepEqual(fs.readFileSync(record, 'utf8').trim().split('\n').map((l) => JSON.parse(l)), [
+    ['install', '--ignore-scripts'], createNextAppArgs(dir, 'npm', options).slice(2),
+    ['install', '--no-audit', '--no-fund'], ['init'],
+  ]);
+});
+
+test('Windows uses only a matching caller, else the installed manager, without a shell', async (t) => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const stub = (name: string) => {
+    const file = path.join(root, name);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, 'console.log(JSON.stringify(process.argv.slice(1)))');
+    return file;
+  };
+  const npm = stub('node_modules/npm/bin/npm-cli.js');
+  const pnpm = stub('dlx/pnpm.cjs');
+  const yarn = stub('node_modules/corepack/dist/yarn.js');
+  stub('yarn.cmd');
+  const bun = stub('bun.exe');
+  const env = { Path: root, npm_execpath: pnpm };
+  const arg = 'a "quoted" & %PATH% ^ (folder)\\';
+  for (const [pm, file] of [['npm', npm], ['pnpm', pnpm], ['yarn', yarn]]) {
+    const { stdout } = await run(pm, ['install', arg], { env }, 'win32');
+    assert.deepEqual(JSON.parse(stdout), [file, 'install', arg]);
+  }
+  assert.deepEqual(packageCommand('bun', [arg], env, 'win32'), [bun, [arg]]);
+  for (const platform of ['darwin', 'linux'] as const) {
+    for (const cmd of ['npx', 'npm', 'pnpm', 'yarn', 'bun']) assert.deepEqual(packageCommand(cmd, [arg], env, platform), [cmd, [arg]]);
+  }
+});
+
+for (const pm of ['pnpm', 'yarn']) test(`Windows runs Corepack's ${pm} without enabled shims`, async (t) => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, 'dist'));
+  fs.writeFileSync(path.join(root, 'dist', pm + '.js'), 'console.log(JSON.stringify(process.argv.slice(2)))');
+  const env = { COREPACK_ROOT: root, PATH: '', npm_execpath: path.join(root, 'dist/corepack.js') };
+  const args = ['install', 'a & %PATH%'];
+  const { stdout } = await run(pm, args, { env }, 'win32');
+  assert.deepEqual(JSON.parse(stdout), args);
+});
+
+test('missing scaffolder reports the launch error without guessing a network failure', async (t) => {
+  const root = tmp();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  await assert.rejects(create([path.join(root, 'app')], 'linux', { PATH: root }), /spawn npx ENOENT\n\nNo app was created\.$/);
 });

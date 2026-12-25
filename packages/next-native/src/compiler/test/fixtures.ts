@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packageCommand } from '../../cli/util/package-command.js';
 import { repoGitEnv } from './repo-git.ts';
 
 const REPO = fileURLToPath(new URL('../../../../../', import.meta.url));
@@ -149,7 +150,7 @@ export function fixtureProblem(name: FixtureName): string | null {
 
 function run(cmd: string, args: string[], cwd: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { cwd, stdio: 'inherit' });
+    const child = spawn(...packageCommand(cmd, args), { cwd, stdio: 'inherit' });
     child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`${cmd} ${args.join(' ')} (in ${cwd}) exited ${code}`))));
   });
 }
@@ -159,7 +160,7 @@ async function devCompile(app: string, routes: string[]): Promise<void> {
   fs.rmSync(path.join(app, '.next/dev'), { recursive: true, force: true });
   const want = process.env.NN_FIXTURE_DEV_PORT;
   const DEV_PORT = Number(ports('take', '--pid', String(process.pid), '--track', 'fixtures:dev-manifests', ...(want ? [want] : [])));
-  const child = spawn('npx', ['next', 'dev', '-p', String(DEV_PORT)], { cwd: app, stdio: ['ignore', 'inherit', 'inherit'], detached: true });
+  const child = spawn(...packageCommand('npx', ['next', 'dev', '-p', String(DEV_PORT)]), { cwd: app, stdio: ['ignore', 'inherit', 'inherit'], detached: true });
   const stop = () => { try { process.kill(-child.pid!, 'SIGTERM'); } catch {} };
   // detached (its own process group, so stop() reaches next-server and its workers): a signal to this process or to
   // our group (Ctrl-C, merge-checks' deadline) does not reach it, so pass it on before exiting

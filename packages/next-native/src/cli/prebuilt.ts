@@ -45,8 +45,10 @@ export interface PrebuiltLock {
 
 const core = JSON.parse(fs.readFileSync(path.join(pkgDir, 'package.json'), 'utf8'));
 const digest = /^[a-f0-9]{64}$/;
+// The release that holds the files: an earlier one when the native sources did not change since. Their hashes decide.
+const release = /^\d+\.\d+\.\d+(-[a-z0-9.]+)?$/;
 function valid(pkg: LockedPackage) {
-  return pkg.version === core.version && /^(ios|android)-[a-z0-9-]+\.tgz$/.test(pkg.asset)
+  return release.test(pkg.version) && /^(ios|android)-[a-z0-9-]+\.tgz$/.test(pkg.asset)
     && digest.test(pkg.sha256) && digest.test(pkg.manifestSha256) && Number.isSafeInteger(pkg.size) && pkg.size > 0;
 }
 
@@ -146,7 +148,8 @@ export async function fetchPrebuilt(pkg: LockedPackage, o: {
     if (fs.statSync(file).size !== pkg.size || sha256(file) !== pkg.sha256) return { reason: `${pkg.asset} size or SHA-256 mismatch` };
     const out = path.join(tmp, 'unpacked');
     fs.mkdirSync(out);
-    const tar = await run('tar', ['-xzf', file, '-C', out], { allowFail: true });
+    // Git Bash puts GNU tar first on PATH, which reads C:\… as a remote host: use Windows' own
+    const tar = await run(process.platform === 'win32' ? path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar', ['-xzf', file, '-C', out], { allowFail: true });
     if (tar.code) return { reason: `could not unpack ${pkg.asset}` };
     const bad = verify(out);
     if (bad) return { reason: bad };

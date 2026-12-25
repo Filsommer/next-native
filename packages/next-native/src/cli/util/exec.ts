@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
+import { packageCommand } from './package-command.js';
 
 export const omitLine = Symbol('omitLine');
 
@@ -87,11 +88,11 @@ export async function withCommandTimeout<T>(ms: number, work: () => Promise<T>):
 }
 
 /** Runs a command without a shell and collects its output. */
-export function run(cmd: string, args: string[], o: RunOptions = {}): Promise<RunResult> {
+export function run(cmd: string, args: string[], o: RunOptions = {}, platform = process.platform): Promise<RunResult> {
   return new Promise((resolve, reject) => {
     const scope = probes.getStore();
     if (scope?.expired) throw new Error('probe already finished');
-    const child = spawn(cmd, args, {
+    const child = spawn(...packageCommand(cmd, args, o.env, platform), {
       cwd: o.cwd, env: o.env, stdio: [o.input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
       detached: !!scope && process.platform !== 'win32',
     });

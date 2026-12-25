@@ -31,13 +31,30 @@ function parseFirebaseJson(stdout) {
   return null;
 }
 
+// npm installs firebase.cmd on Windows. Run its JS directly, keeping display names out of cmd.exe.
+function firebaseCommand(bin, env) {
+  if (process.platform !== 'win32') return [bin];
+  if (/\.js$/i.test(bin)) return [process.execPath, bin];
+  if (!/^firebase(?:\.cmd)?$/i.test(path.basename(bin))) return [bin];
+  const dirs = bin === 'firebase' ? (env.PATH ?? env.Path ?? '').split(';') : [path.dirname(path.resolve(bin))];
+  for (const dir of dirs.filter(path.isAbsolute)) {
+    const exe = path.join(dir, 'firebase.exe');
+    if (bin === 'firebase' && fs.existsSync(exe)) return [exe];
+    const modules = path.basename(dir) === '.bin' ? path.dirname(dir) : path.join(dir, 'node_modules');
+    const js = path.join(modules, 'firebase-tools/lib/bin/firebase.js');
+    if (fs.existsSync(js)) return [process.execPath, js];
+  }
+  return /\.cmd$/i.test(bin) ? [] : [bin];
+}
+
 /** Runs the firebase CLI; returns { ok, result, error, missing }. Every command is printed first. */
 function firebaseRunner({ bin, env, say }) {
+  const [command, ...prefix] = firebaseCommand(bin, env);
   return (args, { json = true } = {}) => {
     const full = [...args, ...(json ? ['--json'] : []), '--non-interactive'];
     say(`  $ firebase ${full.map((a) => (/[\s"]/.test(a) ? JSON.stringify(a) : a)).join(' ')}`);
-    const r = spawnSync(bin, full, { encoding: 'utf8', env, timeout: 180_000 });
-    if (r.error?.code === 'ENOENT') return { ok: false, missing: true, error: `${bin} not found` };
+    const r = command && spawnSync(command, [...prefix, ...full], { encoding: 'utf8', env, timeout: 180_000 });
+    if (!r || r.error?.code === 'ENOENT') return { ok: false, missing: true, error: `${bin} not found` };
     if (r.error) return { ok: false, error: r.error.message };
     if (!json) return { ok: r.status === 0, text: `${r.stdout}${r.stderr}`, error: r.status === 0 ? undefined : `${r.stdout}${r.stderr}`.trim() };
     const out = parseFirebaseJson(r.stdout);

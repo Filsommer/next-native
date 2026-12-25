@@ -22,8 +22,8 @@ Run `npm install @next-native/core`, then `npx next-native init`. See [existing 
 To start with a specific verified Next.js version, run `npx create-next-app@16.5.0 my-app --yes --use-npm`,
 then follow the existing app steps in `my-app`.
 
-You need Node 20.19+ or 22.12+. iOS needs a Mac with Xcode 26 or 27. Android needs the Android SDK, JDK 17 and the Kotlin
-compiler. `npx next-native doctor` tells you what is missing. Supported versions: Next.js `>=16.4.5 <16.6` with the App
+You need Node 20.19+ or 22.12+. You can build Android apps on macOS, Windows and Linux with Android Studio. iOS apps need a
+Mac with Xcode 26 or 27. `npx next-native doctor` tells you what is missing. Supported versions: Next.js `>=16.4.5 <16.6` with the App
 Router, and React `^19.3`.
 
 ## Good for

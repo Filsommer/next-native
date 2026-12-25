@@ -11,7 +11,7 @@ Set up next-native in this project, or create a new app if there isn’t one yet
 Follow the steps in https://next-native.vercel.app/docs/agents.md
 ```
 
-The linked guide walks the agent through checking your tools, installing `@next-native/core`, starting the app and checking the first screen. The agent asks before upgrading a package, installing software on your computer or using your phone.
+The linked guide walks the agent through checking your tools, installing `@next-native/core`, starting the app and checking the first screen. On Windows and Linux it sets up Android (iPhone builds need a Mac). The agent asks before upgrading a package, installing software on your computer or using your phone.
 
 ## What your project gets
 

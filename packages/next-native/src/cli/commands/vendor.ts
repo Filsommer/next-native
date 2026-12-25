@@ -172,7 +172,7 @@ export function excludeFromTailwind(appDir: string, folder: string): string[] {
 /** A package to vendor, as a folder: a tarball or registry version is unpacked, a checkout packed (as npm would). */
 async function fetchPackage(from: string | undefined, appDir: string, tmp: string): Promise<{ dir: string; source: string; tarballSha256?: string }> {
   const unpack = async (tgz: string, source: string) => {
-    await exec(['tar', '-xzf', tgz, '-C', tmp], tmp);
+    await exec([process.platform === 'win32' ? path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe') : 'tar', '-xzf', tgz, '-C', tmp], tmp);
     return { dir: path.join(tmp, 'package'), source, tarballSha256: sha256(tgz) };
   };
   const pack = async (target: string, cwd: string) => {

@@ -14,6 +14,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { packageCommand } from '../util/package-command.js';
 import { checkConfigAliases } from '../../compiler/test/config-aliases.ts';
 import { nodeCheck } from '../commands/doctor.ts';
 
@@ -178,7 +179,7 @@ test('push packs a compatible core peer for releases and an exact one for prerel
     const file = path.join(cwd, 'package.json');
     const original = JSON.stringify({ ...source, version, peerDependencies: { '@next-native/core': '0.0.0' } });
     fs.writeFileSync(file, original);
-    const tar = execFileSync('npm', ['pack', '--silent'], { cwd, encoding: 'utf8' }).trim();
+    const tar = execFileSync(...packageCommand('npm', ['pack', '--silent']), { cwd, encoding: 'utf8' }).trim();
     const packed = JSON.parse(execFileSync('tar', ['-xOzf', tar, 'package/package.json'], { cwd, encoding: 'utf8' }));
     assert.equal(packed.peerDependencies['@next-native/core'], peer);
     assert.equal(fs.readFileSync(file, 'utf8'), original);
@@ -205,7 +206,7 @@ test('npm pack: JavaScript, no TypeScript source / test / log; installed, the CL
     assert.notEqual(stale.status, 0);
     assert.match(stale.stderr, /Stale prebuilt.json/);
     fs.writeFileSync(pinFile, JSON.stringify(pins));
-    const out = execFileSync('npm', ['pack', '--json', '--pack-destination', tmp], { cwd: copy, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = execFileSync(...packageCommand('npm', ['pack', '--json', '--pack-destination', tmp]), { cwd: copy, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     const { filename, files: list } = JSON.parse(out)[0] as { filename: string; files: { path: string }[] };
     const files = list.map((f) => f.path);
     assert.equal(filename, 'next-native-core-0.1.0.tgz'.replace('0.1.0', manifest.version));

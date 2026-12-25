@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { assertNoEscapingLinks } from '../../compiler/safe-path.ts';
+import { download } from '../../../android/scripts/download.mjs';
 import { unzipEntry, unzipTo } from '../../../android/scripts/zip.mjs';
 
 // Windows has no unzip: android/scripts/zip.mjs
@@ -20,9 +21,7 @@ async function artifactBytes(a: Artifact, label: string): Promise<Buffer> {
   let bytes: Buffer;
   if (a.file) bytes = fs.readFileSync(a.file);
   else {
-    const res = await fetch(a.url!);
-    if (!res.ok) throw new Error(`${label}: downloading ${a.url}: HTTP ${res.status}`);
-    bytes = Buffer.from(await res.arrayBuffer());
+    bytes = await download(a.url!).catch((e: Error) => { throw new Error(`${label}: downloading ${a.url}: ${e.message}`, { cause: e }); });
   }
   const got = createHash('sha256').update(bytes).digest('hex');
   if (got !== a.sha256) throw new Error(`${label}: ${a.name}: checksum mismatch (${a.url ?? a.file}): pinned ${a.sha256}, got ${got}`);

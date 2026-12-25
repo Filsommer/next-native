@@ -6,7 +6,7 @@ Using an AI agent? [Copy the setup prompt](agents.md) and let it run these steps
 
 ## Before you start
 
-You need Node.js 24, or a recent release of 20 or 22.
+You need Node.js 24, or a recent release of 20 or 22. You can build Android apps on macOS, Windows and Linux. iPhone apps need a Mac.
 
 ### Existing app
 
@@ -24,7 +24,10 @@ You need a Mac with Xcode 26 or 27. Open Xcode once, then install an iOS simulat
 
 ### Android
 
-You need Android Studio and JDK 17. In SDK Manager, install SDK Platform 36, Build Tools 36, Platform Tools and NDK 27.1.12297006. After that, create an emulator in Device Manager and start it.
+You need Android Studio, on macOS, Windows or Linux. In SDK Manager, install SDK Platform 36, Build Tools 36, Platform Tools and NDK 27.1.12297006. After that, create an emulator in Device Manager and start it.
+
+- **Windows:** keep the project in a short path like `C:\dev\my-app`. Google’s Android tools can’t open very long ones.
+- **Linux:** install `zip` and `unzip`, and turn on KVM so the emulator runs fast.
 
 ## Install
 

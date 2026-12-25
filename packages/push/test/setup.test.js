@@ -78,6 +78,30 @@ test('setup android: no firebase CLI → install line, nothing run', (t) => {
   assert.match(f.out.join('\n'), /npm install -g firebase-tools/);
 });
 
+test('setup android: Windows resolves a relative FIREBASE_CLI ending in firebase.cmd', (t) => {
+  const f = fixture(t, {});
+  const bin = path.join(f.app, 'tools & helpers/node_modules/.bin/firebase.cmd');
+  const js = path.join(f.app, 'tools & helpers/node_modules/firebase-tools/lib/bin/firebase.js');
+  fs.mkdirSync(path.dirname(bin), { recursive: true });
+  fs.mkdirSync(path.dirname(js), { recursive: true });
+  fs.writeFileSync(bin, '@exit /b 1');
+  const cwd = process.cwd();
+  const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+  try {
+    process.chdir(f.app);
+    Object.defineProperty(process, 'platform', { ...platform, value: 'win32' });
+    const env = { ...f.env, FIREBASE_CLI: path.relative(f.app, bin) };
+    setupAndroid({ ...f, env });
+    assert.match(f.out.join('\n'), /no firebase CLI/);
+    fs.writeFileSync(js, STUB);
+    setupAndroid({ ...f, env });
+  } finally {
+    Object.defineProperty(process, 'platform', platform);
+    process.chdir(cwd);
+  }
+  assert.deepEqual(f.calls(), [['login:list', '--non-interactive']]);
+});
+
 test('setup android: not logged in → stops at the login step, creates nothing', (t) => {
   const f = fixture(t, {});
   assert.equal(setupAndroid({ app: f.app, create: 'my-new-proj', env: f.env, say: f.say }), 1);

@@ -1,6 +1,6 @@
 {
   "name": "@next-native/core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Run a Next.js 16 App Router app as a native iOS and Android app: server components drawn with UIKit and Android Views, client components in JavaScriptCore / Hermes, web islands where a DOM is needed.",
   "keywords": [
     "next",

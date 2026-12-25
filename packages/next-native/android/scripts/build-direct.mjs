@@ -37,6 +37,7 @@
 //   NN_BUILD_SERVER=<port>:<token> (kotlinc and d8 run in that persistent JVM, scripts/buildserver.mjs: `dev android`),
 //   NN_ORIENTATION (android:screenOrientation; default portrait: the CLI maps the Web App Manifest's `orientation`),
 //   NN_BASELINE_PROFILE=0 (a release build without the ART baseline profile; default on for release, off for debug),
+//   NN_UNPROFILED_HASH (the CLI's hash for the same build without a profile, used if profgen fails),
 //   NN_PROFGEN_JAR (a jar with com.android.tools.profgen; default Android Studio's plugins/android/lib/android.jar),
 //   NN_PERMISSIONS (comma list of next-native.config.json `permissions` kinds: location adds the location permissions, microphone RECORD_AUDIO + MODIFY_AUDIO_SETTINGS),
 //   NN_LINKS (next-native.config.json `links` as {domains, paths, exclude}, src/cli/links.ts: a verified https intent filter,
@@ -83,6 +84,9 @@ const ABI_TRIPLE = { 'arm64-v8a': 'aarch64-linux-android', x86_64: 'x86_64-linux
 
 // ---- small helpers ---------------------------------------------------------------------------------------------
 
+/** `/` on Windows too: the order of the files and their names make the keys that find the prebuilt runtime. */
+const posix = (p) => p.split(path.sep).join('/');
+
 export function listFiles(dir, exts) {
   if (!fs.existsSync(dir)) return [];
   const out = [];
@@ -91,10 +95,18 @@ export function listFiles(dir, exts) {
     if (e.isDirectory()) out.push(...listFiles(p, exts));
     else if (!exts || exts.some((x) => e.name.endsWith(x))) out.push(p);
   }
-  return out.sort();
+  return path.sep === '/' ? out.sort() : out.sort((a, b) => (posix(a) < posix(b) ? -1 : 1));
 }
 
 const PKG_DIR = path.dirname(ANDROID_DIR);
+
+/** A file's name in a key (hashFiles). On Windows a file on another drive (the cache on C:, the app on D:) has no
+ *  relative path: path.relative returns it whole. It is outside the package too. */
+export function keyName(file, base, { pkg = PKG_DIR, p = path } = {}) {
+  const rel = p.relative(base, file);
+  const outside = (r) => r.startsWith('..') || p.isAbsolute(r);
+  return outside(rel) && outside(p.relative(pkg, file)) ? p.basename(file) : rel.split(p.sep).join('/');
+}
 
 /**
  * sha256 of the files' paths (relative to `base`) and contents plus `extra` strings, 16 hex chars. Files outside the
@@ -108,24 +120,31 @@ const PKG_DIR = path.dirname(ANDROID_DIR);
 export function hashFiles(files, extra = [], base = ANDROID_DIR) {
   const h = crypto.createHash('sha256');
   for (const f of files) {
-    const rel = path.relative(base, f);
-    const name = rel.startsWith('..') && path.relative(PKG_DIR, f).startsWith('..') ? path.basename(f) : rel;
-    h.update(name).update('\0').update(fs.readFileSync(f)).update('\0');
+    h.update(keyName(f, base)).update('\0').update(fs.readFileSync(f)).update('\0');
   }
   for (const x of extra) h.update(String(x)).update('\0');
   return h.digest('hex').slice(0, 16);
 }
 
-/** Runs a command; rejects with the tail of its output (exit codes in `o.okCodes` count as success, e.g. zip's 12). */
+/** Runs a command; timed profgen tools keep the first diagnostic, others report the tail (o.okCodes accepts e.g. zip's 12). */
 export function run(cmd, args, o = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, { cwd: o.cwd, env: o.env ?? process.env, stdio: ['ignore', 'pipe', 'pipe'] });
     let out = '';
     child.stdout.on('data', (d) => { out += d; });
     child.stderr.on('data', (d) => { out += d; });
-    child.on('error', reject);
-    child.on('close', (code) => {
+    // spawn's timeout can keep Node alive after ENOENT (e.g. a missing javac).
+    const timer = o.timeout && setTimeout(() => {
+      child.kill('SIGKILL');
+      child.stdout.destroy();
+      child.stderr.destroy();
+      reject(new Error(`${path.basename(cmd)} timed out after ${o.timeout / 1000} s`));
+    }, o.timeout);
+    child.on('error', (e) => { clearTimeout(timer); reject(e); });
+    child.on('close', (code, signal) => {
+      clearTimeout(timer);
       if (code === 0 || o.okCodes?.includes(code)) resolve(out);
+      else if (o.timeout) reject(new Error(out.trim() || `${path.basename(cmd)} exited with ${signal ?? code}`));
       else reject(new Error(`${path.basename(cmd)} ${args.slice(0, 6).join(' ')}… exited with ${code}\n${out.split('\n').slice(-25).join('\n')}`));
     });
   });
@@ -145,9 +164,9 @@ export async function zipFiles(zipFile, cwd, paths, { level, include = null, exc
 }
 
 /** `unzip -q -o file [include…] -d out [-x exclude…]`. */
-export async function unzipFiles(file, out, { include = null, exclude = null } = {}) {
+export async function unzipFiles(file, out, { include = null, exclude = null, timeout = undefined } = {}) {
   if (WIN) return unzipTo(file, out, { include, exclude });
-  await run('unzip', ['-q', '-o', file, ...(include ?? []), '-d', out, ...(exclude ? ['-x', ...exclude] : [])]);
+  await run('unzip', ['-q', '-o', file, ...(include ?? []), '-d', out, ...(exclude ? ['-x', ...exclude] : [])], { timeout });
 }
 
 /** A link to a folder (a junction on Windows) or, on Windows, a copy of a file. */
@@ -403,21 +422,20 @@ export async function r8(tc, { jars, rules, minSdk, cacheDir, profile = null }) 
   // without comments: aapt2's rules say "# Referenced at <absolute path of this checkout's manifest>"
   const key = hashFiles([...jars, ...(profile ? [profile] : [])], [platformHash(tc), path.basename(tc.buildTools), minSdk, ruleText.replace(/^#.*$/gm, ''), profile ? PROFGEN_VERSION : '']);
   const out = path.join(cacheDir, `r8-${key}.dex.d`);
-  if (fs.existsSync(path.join(out, 'classes.dex')) && cacheHit(out)) return { dir: out, cached: true, profileDir: profile ? path.join(out, 'profile') : null };
-  const tmp = `${out}.${process.pid}.tmp`;
-  fs.rmSync(tmp, { recursive: true, force: true });
-  fs.mkdirSync(tmp, { recursive: true });
-  fs.writeFileSync(path.join(tmp, 'rules.pro'), ruleText);
-  const art = profile ? ['--art-profile', profile, path.join(tmp, 'art-profile.txt')] : [];
-  await run(tc.java, ['-Xmx2g', '-cp', tc.d8jar, 'com.android.tools.r8.R8', '--release', '--min-api', String(minSdk), '--lib', tc.platform,
-    '--pg-conf', path.join(tmp, 'rules.pro'), '--pg-map-output', path.join(tmp, 'mapping.txt'), ...art, '--output', tmp, ...jars]);
-  if (profile) {
-    const dex = fs.readdirSync(tmp).filter((f) => /^classes\d*\.dex$/.test(f)).sort((a, b) => dexIndex(a) - dexIndex(b)).map((f) => path.join(tmp, f));
-    await profgen(tc, cacheDir, ['compile', path.join(tmp, 'art-profile.txt'), path.join(tmp, 'profile'), ...dex]);
-  }
-  fs.rmSync(out, { recursive: true, force: true });
-  replaceAtomic(tmp, out);
-  return { dir: out, cached: false, profileDir: profile ? path.join(out, 'profile') : null };
+  const profileDir = profile ? path.join(out, 'profile') : null;
+  if (fs.existsSync(path.join(out, 'classes.dex')) && (!profile || completeProfile(out)) && cacheHit(out)) return { dir: out, cached: true, profileDir };
+  await cacheDirectory(out, async (tmp) => {
+    fs.writeFileSync(path.join(tmp, 'rules.pro'), ruleText);
+    const art = profile ? ['--art-profile', profile, path.join(tmp, 'art-profile.txt')] : [];
+    await run(tc.java, ['-Xmx2g', '-cp', tc.d8jar, 'com.android.tools.r8.R8', '--release', '--min-api', String(minSdk), '--lib', tc.platform,
+      '--pg-conf', path.join(tmp, 'rules.pro'), '--pg-map-output', path.join(tmp, 'mapping.txt'), ...art, '--output', tmp, ...jars]);
+    if (profile) {
+      const dex = fs.readdirSync(tmp).filter((f) => /^classes\d*\.dex$/.test(f)).sort((a, b) => dexIndex(a) - dexIndex(b)).map((f) => path.join(tmp, f));
+      await profgen(tc, cacheDir, ['compile', path.join(tmp, 'art-profile.txt'), path.join(tmp, 'profile'), ...dex]);
+      if (!completeProfile(tmp)) throw new Error('profgen did not write all profile files');
+    }
+  });
+  return { dir: out, cached: false, profileDir };
 }
 
 // ---- 2b. the ART baseline profile ---------------------------------------------------------------------------------
@@ -428,30 +446,49 @@ const PROFGEN_DRIVER = path.join(ANDROID_DIR, 'scripts/profgen/NNProfgen.java');
 // bump to rebuild every cached profile (a change of how they are made that the inputs do not show)
 const PROFGEN_VERSION = 'profgen-1';
 
+const PROFGEN_TIMEOUT = 30_000;
+export const PROFILE_WARNING = 'next-native: building without the ART baseline profile';
+
+function completeProfile(dir) {
+  return ['baseline.prof', 'baseline.profm', 'art-profile.prof', 'dm/0/base.apk.dm']
+    .every((f) => fs.statSync(path.join(dir, 'profile', f), { throwIfNoEntry: false })?.size > 0);
+}
+
+// A failed compiler must leave neither a cache hit nor a partial directory.
+async function cacheDirectory(dir, build) {
+  const tmp = fs.mkdtempSync(`${dir}.tmp-`);
+  try {
+    await build(tmp);
+    fs.rmSync(dir, { recursive: true, force: true });
+    replaceAtomic(tmp, dir);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 /**
  * The profgen classes (com/android/tools/profgen in tc.profgenJar: Android Studio's plugins/android/lib/android.jar)
  * and NNProfgen.class, extracted and compiled once into the cache; the classpath to run NNProfgen with.
  */
 async function profgenClasspath(tc, cacheDir) {
   const st = fs.statSync(tc.profgenJar);
-  const dir = path.join(cacheDir, `profgen-${hashFiles([PROFGEN_DRIVER], [tc.profgenJar, st.size, st.mtimeMs, tc.profgenJavaHome, PROFGEN_VERSION])}`);
-  if (!cacheHit(dir)) {
-    const tmp = `${dir}.${process.pid}.tmp`;
-    fs.rmSync(tmp, { recursive: true, force: true });
-    fs.mkdirSync(tmp, { recursive: true });
-    await unzipFiles(tc.profgenJar, tmp, { include: ['com/android/tools/profgen/*'] });
-    // expanding wildcards reads the program jars with ASM (the plugin's asm-9.x.jar beside it)
-    const asm = fs.readdirSync(path.dirname(tc.profgenJar)).filter((f) => /^asm-\d[\d.]*\.jar$/.test(f)).sort().pop();
-    if (asm) await unzipFiles(path.join(path.dirname(tc.profgenJar), asm), tmp, { include: ['org/objectweb/asm/*'] });
-    await run(tool(path.join(tc.profgenJavaHome, 'bin/javac')), ['-nowarn', '-cp', `${tmp}${path.delimiter}${tc.stdlib}`, '-d', tmp, PROFGEN_DRIVER]);
-    fs.rmSync(dir, { recursive: true, force: true });
-    replaceAtomic(tmp, dir);
-  }
+  // Wildcard expansion reads program jars with ASM. Restoring or replacing it must refresh the extracted classes.
+  const lib = path.dirname(tc.profgenJar);
+  const name = fs.readdirSync(lib).filter((f) => /^asm-\d[\d.]*\.jar$/.test(f)).sort().pop();
+  const asm = name && path.join(lib, name);
+  const inputs = asm ? [PROFGEN_DRIVER, asm] : [PROFGEN_DRIVER];
+  const dir = path.join(cacheDir, `profgen-${hashFiles(inputs, [tc.profgenJar, st.size, st.mtimeMs, tc.profgenJavaHome, PROFGEN_VERSION])}`);
+  if (!cacheHit(dir) || !fs.existsSync(path.join(dir, 'NNProfgen.class'))) await cacheDirectory(dir, async (tmp) => {
+    await unzipFiles(tc.profgenJar, tmp, { include: ['com/android/tools/profgen/*'], timeout: PROFGEN_TIMEOUT });
+    if (asm) await unzipFiles(asm, tmp, { include: ['org/objectweb/asm/*'], timeout: PROFGEN_TIMEOUT });
+    await run(tool(path.join(tc.profgenJavaHome, 'bin/javac')), ['-nowarn', '-cp', `${tmp}${path.delimiter}${tc.stdlib}`, '-d', tmp, PROFGEN_DRIVER], { timeout: PROFGEN_TIMEOUT });
+    if (!fs.existsSync(path.join(tmp, 'NNProfgen.class'))) throw new Error('javac did not write NNProfgen.class');
+  });
   return `${dir}${path.delimiter}${tc.stdlib}`;
 }
 
 export async function profgen(tc, cacheDir, args) {
-  return run(tool(path.join(tc.profgenJavaHome, 'bin/java')), ['-XX:TieredStopAtLevel=1', '-XX:+UseSerialGC', '-cp', await profgenClasspath(tc, cacheDir), 'NNProfgen', ...args]);
+  return run(tool(path.join(tc.profgenJavaHome, 'bin/java')), ['-XX:TieredStopAtLevel=1', '-XX:+UseSerialGC', '-cp', await profgenClasspath(tc, cacheDir), 'NNProfgen', ...args], { timeout: PROFGEN_TIMEOUT });
 }
 
 /** `rules` (wildcards) expanded against the program jars into exact rules, cached; the file. */
@@ -459,11 +496,34 @@ export async function expandProfile(tc, { rules, jars, cacheDir }) {
   const out = path.join(cacheDir, `profile-${hashFiles([...rules, ...jars], [PROFGEN_VERSION])}.txt`);
   if (cacheHit(out)) return out;
   const merged = `${out}.${process.pid}.rules.tmp`;
-  fs.writeFileSync(merged, rules.map((r) => fs.readFileSync(r, 'utf8')).join('\n'));
-  await profgen(tc, cacheDir, ['expand', merged, `${out}.${process.pid}.tmp`, ...jars]);
-  fs.rmSync(merged, { force: true });
-  replaceAtomic(`${out}.${process.pid}.tmp`, out);
+  const tmp = `${out}.${process.pid}.tmp`;
+  try {
+    fs.writeFileSync(merged, rules.map((r) => fs.readFileSync(r, 'utf8')).join('\n'));
+    await profgen(tc, cacheDir, ['expand', merged, tmp, ...jars]);
+    replaceAtomic(tmp, out);
+  } finally {
+    fs.rmSync(merged, { force: true });
+    fs.rmSync(tmp, { force: true });
+  }
   return out;
+}
+
+// Retry without --art-profile under the ordinary unprofiled R8 key. Errors in that build still propagate.
+export async function releaseDex(tc, inputs, baselineProfile, steps = new Steps()) {
+  if (!baselineProfile?.length) return r8(tc, inputs);
+  try {
+    if (!tc.profgenJar) throw new Error('Android Studio’s profgen jar is missing');
+    if (!tc.profgenJavaHome) throw new Error('profgen needs javac from Android Studio or a JDK 21 or newer');
+    const profile = await steps.time('profile', () => expandProfile(tc, { rules: baselineProfile, jars: inputs.jars, cacheDir: inputs.cacheDir }));
+    return await r8(tc, { ...inputs, profile });
+  } catch (e) {
+    const result = await r8(tc, inputs);
+    const lines = String(e.message ?? e).trim().split(/[\r\n]+/);
+    const cause = lines.find((l) => l.startsWith('Caused by: ')) ?? lines.find((l) => !/^\[.*\]$|^WARNING: |^Picked up |^\s+at /.test(l)) ?? lines[0];
+    const message = cause.replace(/^Exception in thread "main" /, '').trim().split(/\.  +/)[0];
+    console.error(`${PROFILE_WARNING} (${message}). The app starts a little slower the first times.`);
+    return result;
+  }
 }
 
 // ---- 3. manifest and resources -----------------------------------------------------------------------------------
@@ -918,12 +978,6 @@ export async function buildApk(o) {
   const tools = o.toolchain ?? findToolchain(env, env.NN_COMPILE_SDK || o.targetSdk);
   requireTools(tools, ['sdk', 'platform', 'buildTools', 'javaHome', 'kotlinc', 'stdlib', ...(o.jniSources?.length ? ['ndk'] : [])]);
   const tc = { ...tools, platformHash: fileSha(tools.platform) };
-  // no Android Studio (profgen, its JBR 21): a release build without the baseline profile, said once
-  let baselineProfile = o.baselineProfile ?? [];
-  if (baselineProfile.length && (!tc.profgenJar || !tc.profgenJavaHome)) {
-    console.error('next-native: no profgen (Android Studio\'s plugins/android/lib/android.jar and a JDK 21; NN_PROFGEN_JAR, NN_PROFGEN_JAVA_HOME): building without the ART baseline profile');
-    baselineProfile = [];
-  }
   const s = new Steps();
   const cacheDir = o.cacheDir;
   fs.mkdirSync(cacheDir, { recursive: true });
@@ -990,8 +1044,7 @@ export async function buildApk(o) {
     if (release) {
       const jars = [kt.runtime?.file, kt.app?.file, tc.stdlib, ...engineJars, ...(o.extraJars ?? []), rJar].filter(Boolean);
       const engineRules = ENGINE_PROGUARD[engine] ? [writeRules(cacheDir, engine, ENGINE_PROGUARD[engine])] : [];
-      const profile = baselineProfile.length ? await s.time('profile', () => expandProfile(tc, { rules: baselineProfile, jars, cacheDir })) : null;
-      const r = await r8(tc, { jars, rules: [res.rules, ...(o.proguardRules ?? []).filter((f) => fs.existsSync(f)), ...engineRules], minSdk: o.minSdk, cacheDir, profile });
+      const r = await releaseDex(tc, { jars, rules: [res.rules, ...(o.proguardRules ?? []).filter((f) => fs.existsSync(f)), ...engineRules], minSdk: o.minSdk, cacheDir }, o.baselineProfile, s);
       cached.dex = r.cached;
       profileDir = r.profileDir;
       return [r.dir];
@@ -1007,6 +1060,12 @@ export async function buildApk(o) {
     return parts.filter(Boolean).map((p) => p.dir);
   });
 
+  // aapt2 already stamped the expected hash. On fallback relink the same resources with the actual versionName.
+  const identity = !profileDir && o.unprofiled ? o.unprofiled : o;
+  if (identity.nativeHash !== o.nativeHash) {
+    await s.time('resources', () => linkResources(tc, { ...o, proto: o.aab, versionName: identity.versionName }));
+    cached.resources = false;
+  }
   const apkLibs = Object.fromEntries(o.abis.filter((a) => libs[a]).map((a) => [a, libs[a]]));
   await s.time('package', async () => {
     stage(path.join(o.workDir, 'stage'), { dexDirs, libs: apkLibs, bundleDir, profileDir, extraAssets: o.extraAssets });
@@ -1031,7 +1090,7 @@ export async function buildApk(o) {
       return out;
     });
   }
-  if (o.nativeHash) fs.writeFileSync(`${o.outApk}.nnhash`, o.nativeHash);
+  if (identity.nativeHash) fs.writeFileSync(`${o.outApk}.nnhash`, identity.nativeHash);
   const js = { engine, ...(bytecode ? { bytecode: { files: bytecode.files, sourceBytes: bytecode.inBytes, bytecodeBytes: bytecode.outBytes, cached: bytecode.cached } } : {}) };
   return { apk: o.outApk, aab, dm: profileDir ? dm : null, ms: s.ms, bytes: fs.statSync(o.outApk).size, cached, prebuilt, steps: s.steps, js };
 }
@@ -1138,8 +1197,8 @@ async function main() {
   if (!outApk) throw new Error('NN_OUT_APK is required');
   const activity = env.NN_ACTIVITY ?? 'dev.nextnative.runtime.MainActivity';
   const src = shellSources(activity);
-  const hash = env.NN_NATIVE_HASH ?? '';
   const version = env.NN_VERSION_NAME ?? '1.0';
+  const identity = (hash) => ({ nativeHash: hash || null, versionName: hash ? `${version}+${hash.slice(0, 8)}` : version });
   const o = {
     config,
     applicationId: env.NN_APPLICATION_ID ?? 'dev.nextnative.app',
@@ -1150,7 +1209,8 @@ async function main() {
     versionCode: Number(env.NN_VERSION_CODE ?? 1),
     debuggable: env.NN_DEBUGGABLE === '1',
     profileable: config === 'release' && keepsDiagnostics(config, env),
-    versionName: hash ? `${version}+${hash.slice(0, 8)}` : version,
+    ...identity(env.NN_NATIVE_HASH),
+    unprofiled: env.NN_UNPROFILED_HASH && identity(env.NN_UNPROFILED_HASH),
     runtimeKotlin: [], // (runtimeKotlinSources below: it needs the cache directory)
     appKotlin: (env.NN_EXTRA_KOTLIN ?? '').split('\n').filter(Boolean),
     extraJars: (env.NN_EXTRA_JARS ?? '').split('\n').filter(Boolean),
@@ -1185,7 +1245,6 @@ async function main() {
     proguardRules: [path.join(ANDROID_DIR, 'runtime/proguard-rules.pro'), ...(src.shell === 'stub' ? [path.join(ANDROID_DIR, 'stub/proguard-rules.pro')] : []),
       ...(env.NN_EXTRA_RULES ?? '').split('\n').filter(Boolean)],
     v4: env.NN_V4 === '1',
-    nativeHash: hash || null,
     jsEngine: env.NN_JS_ENGINE || DEFAULT_JS_ENGINE,
     // the runtime's baseline profile (release; the stub shell has none)
     baselineProfile: config === 'release' && src.shell === 'runtime' && env.NN_BASELINE_PROFILE !== '0' ? [BASELINE_RULES] : [],

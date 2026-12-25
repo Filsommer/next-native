@@ -36,7 +36,7 @@ on the element wrapping `.map()` and sets `virtualList` in config.
 
 Use Node `^20.19.0 || >=22.12.0`, Next.js `>=16.4.5 <16.6` (App Router) and React `^19.3`.
 Push shares the CLI Node range. The source workspace requires Node 22.13+.
-For iOS use macOS with Xcode 26 or 27. Android needs the Android SDK, JDK 17 and Kotlin compiler.
+Android works on macOS, Windows and Linux with Android Studio, or with `ANDROID_HOME`, JDK 17 and `kotlinc`. For iOS use a Mac with Xcode 26 or 27.
 
 In an existing app install `@next-native/core` with its package manager.
 For a new app use `npx @next-native/core create my-app` with registry access, then `cd my-app` and skip `init`.

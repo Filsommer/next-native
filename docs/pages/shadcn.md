@@ -24,6 +24,14 @@ In the app they become native views with your styles and animations. Because you
 
 We tested the UI SDK and Base UI versions of shadcn/ui on iPhone and Android.
 
+## Text shows in a serif font
+
+`shadcn init` can leave a new Next.js app without its Geist font, on the website too ([shadcn/ui #10391](https://github.com/shadcn-ui/ui/issues/10391)). Change this line in `app/globals.css`:
+
+```css
+--font-sans: var(--font-geist-sans);
+```
+
 ## What runs in a WebView
 
 Almost every component is native. A few need browser features phones don’t have, so those parts run in a [WebView](libraries.md) (an embedded browser inside the screen):

@@ -6,7 +6,7 @@ Do these steps yourself and show the user the app running at the end.
 ## 1. Find out what to set up
 
 If the current folder has a Next.js app, add next-native to it. If it has no project, create a new app.
-Ask the user if you can't tell. Also ask whether to start with iPhone or Android, unless they already said.
+Ask the user if you can't tell. On macOS, ask whether to start with iPhone or Android, unless they already said. On Windows and Linux, start with Android.
 
 Keep the user's uncommitted changes. Ask before you upgrade packages, install system tools or use a real phone.
 Don't deploy or upload anything.
@@ -15,7 +15,7 @@ Don't deploy or upload anything.
 
 * Node 24, or a recent version of 20 or 22.
 * iPhone: a Mac with Xcode 26 or 27 and an iOS simulator.
-* Android: the Android SDK, JDK 17 and an emulator.
+* Android (macOS, Windows and Linux): Android Studio and an emulator. On Windows, keep new apps in a short path like `C:\dev\my-app`.
 
 ## 3. Install
 

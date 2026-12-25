@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { download } from './download.mjs';
 import { unzipTo } from './zip.mjs';
 
 const WIN = process.platform === 'win32';
@@ -56,10 +57,9 @@ const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file
 async function fetchPinned(url, dest, hash) {
   if (fs.existsSync(dest) && (!hash || sha256(dest) === hash)) return dest;
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`download ${url}: HTTP ${res.status}`);
+  const bytes = await download(url).catch((e) => { throw new Error(`download ${url}: ${e.message}`, { cause: e }); });
   const tmp = `${dest}.part-${process.pid}-${crypto.randomBytes(4).toString('hex')}`; // (a build's own: renamed into place)
-  fs.writeFileSync(tmp, Buffer.from(await res.arrayBuffer()), { flag: 'wx' });
+  fs.writeFileSync(tmp, bytes, { flag: 'wx' });
   if (hash && sha256(tmp) !== hash) { fs.rmSync(tmp, { force: true }); throw new Error(`download ${url}: sha256 mismatch`); }
   fs.renameSync(tmp, dest);
   return dest;

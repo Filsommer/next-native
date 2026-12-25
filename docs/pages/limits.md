@@ -58,3 +58,14 @@ If a library’s color looks wrong in the app, define its CSS variable on `:root
 | Web session replay | Use the tool’s [iOS and Android SDKs](analytics.md#session-replay). |
 
 Inside a WebView, React context can arrive after the first render, so pass anything needed right away as props.
+
+## Operating systems
+
+You can build Android apps on macOS, Windows and Linux.
+
+| Doesn’t work | Instead |
+| --- | --- |
+| Building iPhone apps on Windows or Linux | Work on the app with Android, then build for iPhone on a Mac. |
+| Project paths over about 140 characters on Windows | Use a short folder like `C:\dev\my-app`. |
+
+We haven’t tested a phone over USB or `--aab` store bundles on Windows yet.

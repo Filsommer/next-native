@@ -35,9 +35,10 @@ existing-app steps below in `my-app`.
   [upgrade guide](../../docs/guides/existing-app.md#upgrade-to-next-16) before running
   `npx @next/codemod@latest upgrade 16.5 --skip-adoption`.
 - **iOS**: a Mac with Xcode 26 or 27. Default minimum is iOS 17.
-- **Android**: the Android SDK (platform and build-tools 36 by default, NDK 27.1.12297006), JDK 17,
-  the Kotlin compiler, and `zip` / `unzip` on macOS and Linux. Default minimum is Android 10 (API 29).
-  See [Android on Linux](../../docs/guides/existing-app.md#android-on-linux) and
+- **Android** (macOS, Windows and Linux): Android Studio with SDK Platform 36,
+  Build Tools 36, Platform Tools and NDK 27.1.12297006, or `ANDROID_HOME` with JDK 17 and `kotlinc`.
+  Default minimum is Android 10 (API 29). See [Quick start](../../docs/pages/quick-start.md),
+  [Android on Linux](../../docs/guides/existing-app.md#android-on-linux) and
   [Android on Windows](../../docs/guides/existing-app.md#android-on-windows).
 
 ## Install (an existing app)
