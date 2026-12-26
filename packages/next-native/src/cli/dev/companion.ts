@@ -44,7 +44,7 @@ export interface CompanionOptions {
    * inside NN_COMPANION). Without it, only this Mac's loopback may connect (simulators share it). Agent, log, status,
    * inspector and DevTools routes are always loopback-only.
    */
-  lan?: { token: string };
+  lan?: { token: string; host?: string };
   /**
    * The shells this session serves (default `ios`). `android` (`next-native dev android`): the islands resolve the
    * `android` condition and `@next-native/core/platform` is 'android', the manifest names the applicationId, and fonts are
@@ -884,17 +884,18 @@ const isLoopback = (address?: string) => !!address && (address === '::1' || /^(:
 /**
  * Why the companion refuses a request (or an upgrade), or null. Requests come from shells (URLSession), the CLI and
  * MCP (Node), never from web pages: a page in the developer's browser must not drive the app or read its data.
- * * Host must be a loopback name or an IP address: a DNS-rebinding name (evil.example → 127.0.0.1) is refused.
+ * * Only a phone using the token-protected routes may also use the session's chosen hostname.
+ *   Loopback still requires localhost or an IP to prevent DNS rebinding.
  * * Cross-site browser requests are refused (`Sec-Fetch-Site`, and `Origin` for browsers without it). The one other
  *   origin is a web island page (`nn-web://app`, the shell proxies its `/__nn/web/` files in dev).
  * * Other machines (`lan`) only load the dev bundle (PHONE_ROUTES), each request with the session's token: agent, log,
  *   status, inspector and DevTools routes are for this Mac.
  */
-export function refusal(req: http.IncomingMessage, url: URL, lan: { token: string } | undefined, nextPort?: number): string | null {
+export function refusal(req: http.IncomingMessage, url: URL, lan: CompanionOptions['lan'], nextPort?: number): string | null {
   const local = isLoopback(req.socket.remoteAddress);
   if (!local && !lan) return 'the companion only accepts connections from this Mac';
   const host = (req.headers.host ?? '').replace(/:\d+$/, '').replace(/^\[(.*)\]$/, '$1');
-  if (host !== 'localhost' && !net.isIP(host)) return `host ${req.headers.host ?? '(none)'} is not allowed`;
+  if (host !== 'localhost' && !net.isIP(host) && (local || host.toLowerCase() !== lan?.host)) return `host ${req.headers.host ?? '(none)'} is not allowed`;
   const origin = req.headers.origin;
   // Chrome's own DevTools frontend (devtools:// pages; no web page can claim that origin) attaching to a shell or to the
   // islands' JS debugger

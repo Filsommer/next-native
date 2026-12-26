@@ -73,6 +73,7 @@ final class NNOverlay {
     /// re-opens it (Base UI's onOpenChangeComplete(true) once; Android: NNDocument.overlayEvent). Ends with `closed` or a close.
     var openedSent = false
     var dismissible: Bool { kind != .alertDialog && element?.props["dismissible"]?.bool != false }
+    var swipeDismissible: Bool { element?.props["swipeDismissible"]?.bool ?? dismissible }
     var popup: NNElement? { element.flatMap { NNOverlays.part("popup", in: $0) } }
     /// "sheet (auto: compact width)": what the agent tree and the dev log show.
     var summary: String? { decision.map { "\($0.presentation.rawValue) (\($0.reason))" } }
@@ -98,9 +99,10 @@ extension NNOverlay: NNPresentedContent {
     var persistent: Bool {
         (kind == .drawer || kind == .dialog) && element?.props["modal"]?.bool == false && (decision == nil || decision?.presentation == .sheet)
     }
-    var asksBeforeDismiss: Bool { nonModal }
+    // UIKit has one switch for both gestures. Keep a tap-only sheet up and handle the dimmed tap separately.
+    var asksBeforeDismiss: Bool { nonModal || (decision?.presentation == .sheet && !swipeDismissible) }
     func dismissAttempted(_ c: NNOverlayController) {
-        guard controller === c, !dismissing else { return } // (a swipe is not a pointer dismissal in Base UI)
+        guard c.mode == .sheet, swipeDismissible, controller === c, !dismissing else { return }
         overlays?.dispatch(self, "dismiss", ["reason": "swipe"])
     }
 }
@@ -488,8 +490,9 @@ final class NNOverlays {
             if o.isOpen { showCallout(o) } else { hideCallout(o) }
         case .sheet, .modal, .popover:
             if o.isOpen {
-                if let c = o.controller { if !o.dismissing { c.layoutContent() } }
-                else if !o.dismissing, !(o.nonModal && navigating?() == true) { present(o, p) }
+                if let c = o.controller {
+                    if o.dismissing { c.finishSheetExit() } else { c.layoutContent() }
+                } else if !o.dismissing, !(o.nonModal && navigating?() == true) { present(o, p) }
             } else if let c = o.controller, !o.dismissing {
                 dismiss(o, c)
             } else {
@@ -835,7 +838,7 @@ final class NNOverlays {
         guard !o.presentDeferred, var presenter = host, presenter.viewIfLoaded?.window != nil else { return }
         // UIKit defers a presentation requested while a dismissal runs on the same stack (or drops it), and the
         // controller shows up later, unowned (an empty cart sheet that stayed on screen): wait for it to end
-        if Self.afterStackSettles(from: presenter, { [weak self, weak o] in
+        if Self.afterStackSettles(from: presenter, presentingSheet: p == .sheet, { [weak self, weak o] in
             o?.presentDeferred = false
             self?.document.setNeedsFlush()
         }) {
@@ -942,6 +945,7 @@ final class NNOverlays {
         let go = {
             // an ancestor's dismissal may have taken `c` meanwhile; the presenter is read now
             guard let by = c.presentingViewController else { return finish() }
+            if animated { (c as? NNOverlayController)?.prepareSheetExit() }
             by.dismiss(animated: animated) { finish() }
         }
         if let after { after(go) } else { go() }
@@ -949,10 +953,14 @@ final class NNOverlays {
 
     /// When a dismissal or presentation is running on the stack above `root` (ours or UIKit's), runs `then` once it
     /// ended and returns true; false (and `then` is dropped) when the stack is still. (Route sheets wait the same way.)
-    static func afterStackSettles(from root: UIViewController, _ then: @escaping () -> Void) -> Bool {
+    static func afterStackSettles(from root: UIViewController, presentingSheet: Bool = false, _ then: @escaping () -> Void) -> Bool {
         var vc: UIViewController? = root
         while let cur = vc {
-            if dismissing.contains(cur) { pending[ObjectIdentifier(cur), default: []].append(then); return true }
+            if dismissing.contains(cur) {
+                pending[ObjectIdentifier(cur), default: []].append(then)
+                if presentingSheet { (cur as? NNOverlayController)?.finishSheetExit() }
+                return true
+            }
             if cur.isBeingDismissed || cur.isBeingPresented, let coordinator = cur.transitionCoordinator {
                 coordinator.animate(alongsideTransition: nil) { _ in DispatchQueue.main.async(execute: then) }
                 return true
@@ -1056,16 +1064,56 @@ final class NNOverlays {
         return delegate.document(document, dispatch: event, to: el, payload: payload)
     }
 
+    // UIKit removes the exit container before it installs the returning sheet's dimming view.
+    // Cover the presenting window in between, including native controls outside the document.
+    private final class ReturnBackdrop: UIView {
+        weak var overlay: NNOverlay?
+
+        static func install(for o: NNOverlay) -> ReturnBackdrop? {
+            guard o.dismissing, o.controller?.mode == .sheet, o.detachedAt == nil,
+                  let element = o.element, NNFocus.isModalOverlay(element),
+                  let window = o.overlays?.host?.viewIfLoaded?.window else { return nil }
+            let view = ReturnBackdrop(frame: window.bounds)
+            view.overlay = o
+            view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            window.addSubview(view)
+            return view
+        }
+
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+            guard let overlay, overlay.detachedAt == nil, let owner = overlay.overlays,
+                  owner.host?.viewIfLoaded?.window === window, let element = overlay.element,
+                  owner.overlay(element) === overlay, NNFocus.isModalOverlay(element) else { return false }
+            return super.point(inside: point, with: event)
+        }
+
+        // Run after the scheduled flush. If the sheet didn't come back, leave immediately.
+        func removeAfterPresentation() {
+            guard let sheet = overlay?.controller, sheet.isBeingPresented, let transition = sheet.transitionCoordinator,
+                  transition.animate(alongsideTransition: nil, completion: { _ in self.removeFromSuperview() }) else {
+                removeFromSuperview()
+                return
+            }
+        }
+    }
+
     /// The user dismissed a presentation (swipe, outside tap, escape): JS decides, as a task; open again if it kept it
     /// open. Until it has, the overlay is not presented again (`dismissing`).
     func userDismissed(_ o: NNOverlay, reason: String) {
+        // A committed sheet already sent dismiss. Other presentations (and a dismissal
+        // without a transition coordinator) still need to ask JS here.
+        let requested = o.dismissing
+        let backdrop = ReturnBackdrop.install(for: o)
         o.controller = nil
         o.dismissing = true
         o.root.setItems([])
         NNEventLoop.afterEvent { [weak self, weak o] in
+            defer {
+                if let backdrop { DispatchQueue.main.async { backdrop.removeAfterPresentation() } }
+            }
             guard let self, let o else { return }
             o.dismissing = false
-            dispatchNow(o, "dismiss", ["reason": reason])
+            if !requested { dispatchNow(o, "dismiss", ["reason": reason]) }
             if !o.isOpen { dispatchNow(o, "closed") } else { document.setNeedsFlush() }
         }
     }

@@ -9,10 +9,12 @@ enum NNAppShell {
     private(set) static var router: NNRouter?
     private static var started = false
 
-    /// Bundle of the first screen: the last dev session's bundle in dev mode, else the embedded one.
+    /// Bundle of the first screen. A dev session with a companion can start without one.
     nonisolated static var launchBundleRoot: URL? {
         #if DEBUG
-        if NNDevConfig.current != nil, let root = NNDevCache.bundleRoot { return root }
+        if let dev = NNDevConfig.current {
+            return dev.launchBundleRoot(cached: NNDevCache.bundleRoot, embedded: NNBundle.embeddedRoot)
+        }
         #endif
         return NNBundle.embeddedRoot
     }

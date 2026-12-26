@@ -291,7 +291,14 @@ public final class NNDocument {
     /// focused; whether it is `:focus-visible`; whether the last input was a touch (script focus is not visible then).
     weak var focusedElement: NNElement?
     var focusVisible = false
-    var pointerInput = false
+    // Screens share the last input, including a tab built before the tap that reveals it.
+    // Standalone documents keep their own modality.
+    final class InputModality { var pointer = false }
+    var inputModality = InputModality()
+    var pointerInput: Bool {
+        get { inputModality.pointer }
+        set { inputModality.pointer = newValue }
+    }
     /// Live regions (DOM/NNLiveRegions): `aria-live` / status / alert elements and what they said last.
     var liveRegions: [ObjectIdentifier: (element: NNWeakElement, text: String)] = [:]
     var liveMutations = -1

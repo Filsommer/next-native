@@ -16,7 +16,8 @@ function Root(props) {
   const { snapPoints, snapPoint, defaultSnapPoint, onSnapPointChange, swipeDirection = "down" } = props;
   const [snap, setSnap] = useControlled(snapPoint, defaultSnapPoint ?? (snapPoints ? snapPoints[0] : null), onSnapPointChange);
   if (swipeDirection !== "down") approximate("drawer-direction", `Drawer swipeDirection="${swipeDirection}" is presented as a bottom sheet`);
-  const ctx = useOverlayRoot(props, "drawer", { swipeDirection });
+  // disablePointerDismissal blocks outside presses only.
+  const ctx = useOverlayRoot(props, "drawer", { swipeDirection, swipeDismissible: true });
   return createElement(SnapContext.Provider, { value: { snapPoints, snap, setSnap } },
     createElement(OverlayRoot, { ctx }, props.children));
 }

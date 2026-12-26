@@ -183,7 +183,12 @@ class NNDevClient private constructor(val config: NNDevConfig, val activity: Act
     private val visited = HashSet<String>()
     /** The route whose first answer's headers came and whose page shows nothing of it yet. Main. */
     private var unshown: String? = null
-    private val openPill = Runnable { overlay.compiling = pillRoute() }
+    private var devWait = NNDevWait()
+    /** A repeat navigation, timed through the first visible rows (headers can arrive much earlier). */
+    private var pending: String? = null
+    private var pendingSince = 0L
+    private var pillRoute: String? = null
+    private val openPill = Runnable { if (!stopped) overlay.compiling = pillRoute }
     private val recheck = Runnable { if (!stopped) showCompiling() }
     /** The links the screens showed this session, told to the CLI once each ([linked]). Main. */
     private val links = HashSet<String>()
@@ -287,11 +292,12 @@ class NNDevClient private constructor(val config: NNDevConfig, val activity: Act
         overlay.fps.screen = { screen }
         overlay.install()
         NNRouteStream.devWait = { route, waiting -> main.post { if (!stopped) wait(route, waiting) } }
-        NNDevHooks.quietPending = { overlay.isPill || pillRoute() != null }
+        NNDevHooks.quietPending = { overlay.buttonVisible && (overlay.isPill || pending != null || pillRoute != null) }
         dev.nextnative.app.NNPrefetch.devLink = { route -> main.post { if (!stopped) linked(route) } }
         // a push held with nothing to show for over 300 ms, next dev not compiling meanwhile: the CLI decides whether the
         // route lacks a loading.tsx and sends the dev button's hint (compiler/tap-waits.ts; iOS router(_:heldPage:since:))
         NNDevHooks.heldTap = { route, page, segments, depth, waited ->
+            if (pending == route) { pending = null; showCompiling() }
             // next dev's HMR says `building` around every request, a compile or not: only its compiles' time counts out
             val now = SystemClock.uptimeMillis()
             val since = now - waited
@@ -567,6 +573,25 @@ class NNDevClient private constructor(val config: NNDevConfig, val activity: Act
                 if (gen == generation && !left() && !p.awaitsReveal && !(navigating && dev.nextnative.nav.NNStreamSnapshots.holdsSwap(p, s.pendingSwap?.depth ?: 0))) show(s, p, "loading")
             }
         } else null
+        fun fetchFailed(title: String, e: Throwable, reason: String = e.message ?: e.toString()) {
+            stream = null
+            report(NNDevOverlay.Kind.FETCH, title, e)
+            // a page that shows nothing yet says why on the page too, with a tap to retry (iOS NNRouter.showError)
+            if (s.payload == null || source == "loading") {
+                show(s, NNNavigator.errorPage(s.bundle, route, unreachable(reason, config.server) ?: reason), "error")
+            }
+            main.post {
+                overlay.busy = false
+                if (unshown == route) unshown = null
+                if (pending == route) pending = null
+                showCompiling()
+            }
+            // next dev answers a route it cannot compile or render with 500: its page shows why
+            if (Regex("→ 5\\d\\d").containsMatchIn(e.message ?: "")) showWeb(NNDevErrorWeb.Kind.ROUTE, e.message ?: "")
+            val waiting = ArrayList(loaded)
+            loaded.clear()
+            waiting.forEach { it() }
+        }
         fun finished(r: Result<NNRouteStream.Outcome>) {
             if (gen != generation) return
             // Until the gesture ends, the requested page may be parked while the previous page is mounted.
@@ -592,8 +617,8 @@ class NNDevClient private constructor(val config: NNDevConfig, val activity: Act
                         val target = location.takeIf { it.startsWith("/") }?.let { NNBasePath.route(it) }
                         // (the route, its history entry and next/navigation follow, as a release build's NNNavigator.adoptRedirect)
                         if (target != null) { if (target != s.route) NNNavigator.landed(s, target); refresh() } else {
-                            report(NNDevOverlay.Kind.FETCH, "$route redirects off the app", IOException(location))
-                            main.post { unshown = null; showCompiling() } // (nothing of it will show)
+                            // End the held navigation too. Keep the Location detail in the dev tools.
+                            fetchFailed("$route redirects off the app", IOException(location), "This page redirects outside the app.")
                         }
                     }
                     is NNRouteStream.Outcome.Payload -> {
@@ -625,21 +650,7 @@ class NNDevClient private constructor(val config: NNDevConfig, val activity: Act
                         waiting.forEach { it() }
                     }
                 }
-            }.onFailure { e ->
-                stream = null
-                report(NNDevOverlay.Kind.FETCH, "Could not refresh $route", e)
-                // a page that shows nothing yet says why on the page too, with a tap to retry (iOS NNRouter.showError)
-                if (s.payload == null || source == "loading") {
-                    val raw = e.message ?: e.toString()
-                    show(s, NNNavigator.errorPage(s.bundle, route, unreachable(raw, config.server) ?: raw), "error")
-                }
-                main.post { overlay.busy = false } // the page says it could not load
-                // next dev answers a route it cannot compile or render with 500: its page shows why
-                if (Regex("→ 5\\d\\d").containsMatchIn(e.message ?: "")) showWeb(NNDevErrorWeb.Kind.ROUTE, e.message ?: "")
-                val waiting = ArrayList(loaded)
-                loaded.clear()
-                waiting.forEach { it() }
-            }
+            }.onFailure { fetchFailed("Could not refresh $route", it) }
         }
         val onDone: (Result<NNRouteStream.Outcome>) -> Unit = { r -> gated { finished(r) } }
         val launch = launchRequest?.takeIf { it.route == route && it.server == config.server }
@@ -751,8 +762,13 @@ class NNDevClient private constructor(val config: NNDevConfig, val activity: Act
      *  (dev/prewarm.ts), and the dev button says `Compiling <route>…` while next dev builds (its indicator's word).
      *  Main. iOS: NNDevClient.wait. */
     private fun wait(route: String, waiting: Boolean) {
-        if (waiting) waits.add(route)
-        else if (waits.remove(route) && visited.add(page(route)) && NNNavigator.awaitsContent(route)) unshown = route
+        if (waiting) {
+            waits.add(route)
+            if (page(route) in visited && NNNavigator.awaitsContent(route)) {
+                pending = route
+                pendingSince = SystemClock.uptimeMillis()
+            }
+        } else if (waits.remove(route) && visited.add(page(route)) && NNNavigator.awaitsContent(route)) unshown = route
         companion?.send(mapOf("type" to "route-fetch", "route" to route, "waiting" to waits.isNotEmpty())) // (`route`: the one that changed)
         showCompiling()
     }
@@ -766,23 +782,28 @@ class NNDevClient private constructor(val config: NNDevConfig, val activity: Act
     private fun page(route: String): String =
         screen?.bundle?.let { NNRoutes.of(it.manifest).match(route)?.page?.page } ?: route.substringBefore('?')
 
-    /** What the pill says: the route waited for while next dev builds, or a page's first visit until its first rows show. */
-    private fun pillRoute(): String? {
-        if (onLaunchStep != null) return null // (Next Native Go's loading screen says what happens: iOS showCompiling too)
-        unshown?.let { r -> if (!NNNavigator.awaitsContent(r)) unshown = null }
-        return ((if (building) waits.lastOrNull() else null) ?: waits.lastOrNull { page(it) !in visited } ?: unshown)?.substringBefore('?')
-    }
-
     /** The pill: while next dev builds, and on a page's first visit: next dev compiles a page on its first request, and
      *  with a warm `.next` it says so late or never (Turbopack's `building` comes ~130 ms into a compile; loading its
      *  modules and their first render are not part of it). 0.1 s in, so that a page the prewarmer compiled does not flash
      *  it. iOS: NNDevClient.showCompiling. */
     private fun showCompiling() {
-        val route = pillRoute()
+        unshown?.let { if (!NNNavigator.awaitsContent(it)) unshown = null }
+        pending?.let { if (!NNNavigator.awaitsContent(it)) pending = null }
+        val compiling = if (building) waits.lastOrNull() else null
+        val first = waits.lastOrNull { page(it) !in visited } ?: unshown
+        val manifest = screen?.bundle?.manifest
+        val indicator = devWait.indicator(onLaunchStep == null && overlay.buttonVisible, compiling != null, first != null,
+            pending, pending?.let(::page), manifest?.get("cacheComponents") == true || manifest?.get("staticExport") != null)
+        if (indicator == NNDevWait.Indicator.SPINNER) pending = null
+        overlay.loading = indicator == NNDevWait.Indicator.RING && SystemClock.uptimeMillis() - pendingSince >= 150 && !overlay.isPill
+        pillRoute = if (indicator == NNDevWait.Indicator.PILL) (compiling ?: first)?.substringBefore('?') else null
         main.removeCallbacks(openPill)
         main.removeCallbacks(recheck)
-        if (route != null && !building && overlay.compiling == null) main.postDelayed(openPill, 100) else overlay.compiling = route
-        if (unshown != null) main.postDelayed(recheck, 250) // (until the page's first rows show, or another page is on top)
+        if (pillRoute != null && !building && overlay.compiling == null) main.postDelayed(openPill, 100) else overlay.compiling = pillRoute
+        if (pending != null) {
+            val remaining = pendingSince + 150 - SystemClock.uptimeMillis()
+            main.postDelayed(recheck, if (remaining > 0) remaining else 50)
+        } else if (unshown != null) main.postDelayed(recheck, 250) // (until the page's first rows show, or another page is on top)
     }
 
     // MARK: sockets
@@ -791,7 +812,12 @@ class NNDevClient private constructor(val config: NNDevConfig, val activity: Act
     private fun hmrMessage(m: Map<String, Any?>) {
         if (otherApp) return
         when (m["type"]) {
+            "isrManifest" -> main.post {
+                val data = m["data"] as? Map<*, *> ?: return@post
+                devWait.observe(data, ::page)
+            }
             "serverComponentChanges" -> {
+                main.post { devWait = NNDevWait() }
                 NNPrefetch.invalidate() // the pages navigations loaded (Next's HMR refresh clears its cache)
                 NNNavigator.markOthersStale(NNNavigator.top) // the other entries load again when shown (iOS markStale)
                 NNCore.post { refresh() }

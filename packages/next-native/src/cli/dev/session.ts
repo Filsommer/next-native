@@ -38,6 +38,7 @@ export interface DevTarget {
 
 export interface DevArgs {
   targets: DevTarget[];
+  host?: string;
   port: number;
   /** null: the default (3101), the next free one when taken. */
   companionPort: number | null;
@@ -54,7 +55,7 @@ const platforms = new Set<string>(['ios', 'android']);
  * `dev <platform> [its flags] [<platform> [its flags]]… [shared flags]`: each platform word starts a target and the
  * target flags after it are its own (`dev ios --device android --device`: the iPhone and the Android phone;
  * `dev ios android`: a simulator and an emulator). `--device` takes a value unless a flag, a platform word or nothing
- * follows. Shared: `--port`, `--companion-port`, `--verbose`, `--no-prewarm` (`--app`: main.ts, every command). `--serial <id>` = Android's `--device <id>`.
+ * follows. Shared: `--host`, `--port`, `--companion-port`, `--verbose`, `--no-prewarm` (`--app`: main.ts, every command). `--serial <id>` = Android's `--device <id>`.
  */
 export function parseDevArgs(argv: string[]): DevArgs {
   const out: DevArgs = { targets: [], port: 3000, companionPort: null, verbose: false, prewarm: true };
@@ -103,6 +104,7 @@ export function parseDevArgs(argv: string[]): DevArgs {
       continue;
     }
     if (a === '--port') out.port = port(a, value());
+    else if (a === '--host') out.host = value();
     else if (a === '--companion-port') out.companionPort = port(a, value());
     else if (a === '--verbose') out.verbose = true;
     else if (a === '--no-prewarm') out.prewarm = false;
@@ -142,8 +144,8 @@ export interface DevContext {
   companion(platform: Platform): Promise<Companion>;
   /** Android: the islands debugger the companion bridges (its port set by the first Android target). */
   androidDebugger?: { port: number; title: string };
-  /** iOS: the token phones attach with (set when a target is a phone). */
-  lanToken?: string;
+  /** Shared by iPhone targets. Simulators use loopback even in a mixed session. */
+  phone?: { host: string; token: string };
   logs: LogBuffer;
   stops: (() => unknown)[];
   /** Step name prefix when the session has several targets (`ios: install`). */

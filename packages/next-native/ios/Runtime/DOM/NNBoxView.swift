@@ -1266,21 +1266,68 @@ final class NNOverflowScrollView: UIScrollView {
            let touches = event.allTouches, touches.count <= 1, touches.allSatisfy({ $0.phase == .began && $0.type == .direct }),
            let x = NNScrollSnap.interruptedPage(self) {
             let old = contentOffset
-            if #available(iOS 17.4, *) { stopScrollingAndZooming() }
-            setContentOffset(CGPoint(x: x, y: old.y), animated: false)
+            interruptPager(nearest: x)
             point.x += contentOffset.x - old.x
-            // A tap to stop motion must not activate a control that slid under the finger.
-            let brake = PagerBrake(target: nil, action: nil)
-            brake.delaysTouchesBegan = true
-            addGestureRecognizer(brake)
-            DispatchQueue.main.async { [weak self] in self?.removeGestureRecognizer(brake) }
         }
         guard let hit = super.hitTest(point, with: event) else { return nil }
         return hitSubview(point, with: event) { $0 is NNBoxView } ?? hit
     }
 
+    // Keep the intended page separate from the pixels under the finger. A short flick can
+    // be caught before halfway. The next flick still counts from the previous destination.
+    private static var destinationKey: UInt8 = 0
+    private var pagerDestination: CGFloat? {
+        get { objc_getAssociatedObject(self, &Self.destinationKey) as? CGFloat }
+        set { objc_setAssociatedObject(self, &Self.destinationKey, newValue, .OBJC_ASSOCIATION_RETAIN_NONATOMIC) }
+    }
+
+    func interruptPager(nearest: CGFloat) {
+        let brake = PagerBrake(target: nil, action: nil)
+        brake.origin = isDecelerating ? pagerDestination ?? nearest : nearest
+        if #available(iOS 17.4, *) { stopScrollingAndZooming() }
+        else { setContentOffset(contentOffset, animated: false) }
+        // Block a stopping tap, but let either axis take the pan as usual.
+        brake.delaysTouchesBegan = true
+        addGestureRecognizer(brake)
+    }
+
+    fileprivate func pageTarget(_ pages: [NNScrollMath.Snap], velocity: CGFloat) -> CGFloat {
+        let brake = gestureRecognizers?.first { $0 is PagerBrake } as? PagerBrake
+        brake?.dragged = true
+        // UIKit reports the finger translation with the opposite sign to the content offset.
+        // A slow drag settles where it was released. A flick advances just one CSS page.
+        let dx = panGestureRecognizer.translation(in: self).x
+        let flick = abs(velocity) >= 0.05
+        let x = Double(flick ? (brake?.origin ?? (contentOffset.x + dx)) : contentOffset.x)
+        guard let i = pages.indices.min(by: { abs(pages[$0].at - x) < abs(pages[$1].at - x) }) else { return contentOffset.x }
+        // Reversing within this same drag can return to its start without passing it.
+        let step = flick && velocity * dx <= 0 ? (velocity > 0 ? 1 : -1) : 0
+        let page = pages[max(0, min(pages.count - 1, i + step))]
+        // A caught destination counts for paging, but a stop ahead of the finger still holds.
+        let target = CGFloat(NNScrollMath.respectingStops(pages, from: Double(contentOffset.x), to: page.at))
+        pagerDestination = target
+        return target
+    }
+
     private final class PagerBrake: UIGestureRecognizer {
-        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) { state = .recognized }
+        var origin: CGFloat = 0
+        var dragged = false
+
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) { state = .began }
+        override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) { state = .ended }
+        override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) { state = .cancelled }
+
+        override func reset() {
+            super.reset()
+            // UIKit may deliver the pan's release later in the same event. Only a tap or
+            // a gesture taken by another scroller needs a separate animated settle.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let scroll = view as? NNOverflowScrollView else { return }
+                scroll.removeGestureRecognizer(self)
+                guard !dragged, let x = NNScrollSnap.interruptedPage(scroll), x != scroll.contentOffset.x else { return }
+                scroll.setContentOffset(CGPoint(x: x, y: scroll.contentOffset.y), animated: true)
+            }
+        }
         override func canPrevent(_ other: UIGestureRecognizer) -> Bool { false }
         override func canBePrevented(by other: UIGestureRecognizer) -> Bool { false }
     }
@@ -2027,24 +2074,34 @@ enum NNScrollSnap {
     /// Use the actual CSS snap positions (including negative RTL offsets). Cards, gaps, oversize
     /// areas, inset snapports, two-axis scrollers and free/proximity strips keep UIKit's momentum.
     static func interruptedPage(_ scroll: UIScrollView) -> CGFloat? {
+        guard let (s, port) = spec(scroll, nil), isPagerCandidate(scroll, s, port) else { return nil }
+        let areas = areas(scroll)
+        guard let xs = positions(scroll, s, port: port, areas).x else { return nil }
+        let x = Double(scroll.contentOffset.x)
+        let nearest = pages(scroll, areas, xs)?.min { abs($0.at - x) < abs($1.at - x) }
+        return nearest.map { CGFloat($0.at) }
+    }
+
+    private static func isPagerCandidate(_ scroll: UIScrollView, _ style: NNComputedStyle, _ port: UIEdgeInsets) -> Bool {
         guard let box = scroll.superview as? NNBoxView, box.carousel == nil,
-              let (style, port) = spec(scroll, nil),
               ["x mandatory", "inline mandatory"].contains(style[.scrollSnapType].keyword ?? ""),
               NNScrollLatch.pans(scroll, vertical: false), !NNScrollLatch.pans(scroll, vertical: true),
-              port.left == 0, port.right == 0 else { return nil }
+              port.left == 0, port.right == 0 else { return false }
+        return true
+    }
+
+    private static func pages(_ scroll: UIScrollView, _ areas: [Area], _ xs: [Double?]) -> [NNScrollMath.Snap]? {
         let width = scroll.bounds.width, inset = scroll.adjustedContentInset
         let lo = -inset.left, hi = scroll.contentSize.width + inset.right - width
-        let areas = areas(scroll).sorted { $0.frame.minX < $1.frame.minX }
-        guard areas.count > 1, width > 0, abs(hi - lo - CGFloat(areas.count - 1) * width) < 0.5,
-              let xs = positions(scroll, style, port: port, areas).x else { return nil }
-        for (i, area) in areas.enumerated() {
-            guard let x = xs[i], abs(area.frame.width - width) < 0.5,
+        guard areas.count > 1, width > 0, abs(hi - lo - CGFloat(areas.count - 1) * width) < 0.5 else { return nil }
+        let order = areas.indices.sorted { areas[$0].frame.minX < areas[$1].frame.minX }
+        for (i, index) in order.enumerated() {
+            let area = areas[index]
+            guard let x = xs[index], abs(area.frame.width - width) < 0.5,
                   abs(area.frame.minX - CGFloat(x)) < 0.5,
                   abs(CGFloat(x) - lo - CGFloat(i) * width) < 0.5 else { return nil }
         }
-        let x = scroll.contentOffset.x
-        return areas.min { abs($0.frame.minX - x) < abs($1.frame.minX - x) }
-            .map { max(lo, min(hi, $0.frame.minX)) }
+        return order.map { (Double(max(lo, min(hi, areas[$0].frame.minX))), areas[$0].stop) }
     }
 
     /// The page (NNScreenController): the root element's `scroll-snap-type` (the viewport's: CSS Scroll Snap 1), the
@@ -2110,14 +2167,20 @@ enum NNScrollSnap {
     }
 
     private static func target(_ scroll: UIScrollView, _ s: NNComputedStyle, port: UIEdgeInsets, velocity: CGPoint, from: CGPoint? = nil, _ target: inout CGPoint) {
-        let from = from ?? scroll.contentOffset
         // no snap container: no walk of its views at each fling's release (the page's whole tree, a list's rows)
         guard (s[.scrollSnapType].keyword ?? "none") != "none" else { return }
+        let drag = from == nil
+        let from = from ?? scroll.contentOffset
         let areas = Self.areas(scroll)
         guard !areas.isEmpty else { return }
         let (xs, ys, mandatory) = positions(scroll, s, port: port, areas)
         let inset = scroll.adjustedContentInset
         if let xs {
+            if drag, mandatory, let pager = scroll as? NNOverflowScrollView, isPagerCandidate(scroll, s, port),
+               let pages = pages(scroll, areas, xs) {
+                target.x = pager.pageTarget(pages, velocity: velocity.x)
+                return
+            }
             let snaps = zip(xs, areas).compactMap { p, a in p.map { ($0, a.stop) } }
             target.x = CGFloat(NNScrollMath.choose(snaps.map(\.0), stops: snaps.map(\.1), current: Double(from.x), target: Double(target.x),
                                                    velocity: Double(velocity.x), lo: Double(-inset.left), hi: max(Double(-inset.left), Double(scroll.contentSize.width + inset.right - scroll.bounds.width)),

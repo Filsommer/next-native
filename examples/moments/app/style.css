@@ -141,6 +141,9 @@ small {
 .stage {
   padding-bottom: calc(95px + env(safe-area-inset-bottom));
 }
+.chat-page {
+  padding-bottom: env(safe-area-inset-bottom);
+}
 .dock {
   position: fixed;
   z-index: 12;
@@ -168,6 +171,7 @@ small {
 .tab[href="/"][aria-current="page"] svg {
   fill: currentColor;
 }
+.side-nav,
 .navtext,
 .wide,
 .wordmark,
@@ -771,6 +775,21 @@ small {
     border-right: 1px solid #292d31;
     border-radius: 0;
     background: #0c1014;
+  }
+  .side-nav {
+    display: flex;
+  }
+  .chat-page {
+    padding-bottom: 0;
+  }
+  /* In the app a chat fills the screen on tablets too. */
+  [data-nn-platform="ios"] .side-nav,
+  [data-nn-platform="android"] .side-nav {
+    display: none;
+  }
+  [data-nn-platform="ios"] .chat-page,
+  [data-nn-platform="android"] .chat-page {
+    margin-left: auto;
   }
   .wordmark {
     display: block;

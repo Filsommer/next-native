@@ -66,8 +66,7 @@ class NNFormControl: UIView, NNHostedElementView {
 
     override func accessibilityActivate() -> Bool {
         guard let element, let document, !NNForms.isDisabled(element) else { return false }
-        document.click(element)
-        return true
+        return NNAXElement.activate(element, in: document)
     }
 
     /// VoiceOver's swipe up / down on a range (adjustable: NNAXElement.traits): a step, as Safari's.

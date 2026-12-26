@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { logcatLine, osLogLine, previewProject, withNextNativeProblem } from '../commands/preview.ts';
+import { logcatLine, osLogLine, preview, previewProject, withNextNativeProblem } from '../commands/preview.ts';
 import { loadProject } from '../project.ts';
 
 const bin = path.resolve(import.meta.dirname, '../../../bin/next-native.mjs');
@@ -67,4 +67,9 @@ test('doctor: the Preview line, with the fix when next.config lacks withNextNati
   const bare = previewCheck(app({ 'next.config.ts': 'export default {};\n' }));
   assert.equal(bare.status, 'info');
   assert.match(bare.fix!, /^Fix: in next\.config\.ts, import \{ withNextNative \}/);
+});
+
+test('preview iPhone host: a bare --device accepts --host and validates it before building', async () => {
+  await assert.rejects(preview(['ios', '--device', '--host', 'http://mini.local']), /--host needs/);
+  await assert.rejects(preview(['android', '--device', '--host', 'mini.local']), /--host requires ios --device/);
 });

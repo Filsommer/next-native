@@ -16,7 +16,7 @@ process.env.NN_HOME = path.join(tmp, 'home'); // devices.json (the last used AVD
 const { parseDevArgs, isFrameworkJs, startupProgress, startupSpinner, waitForHello, watchFramework } = await import('../dev/session.ts');
 const { DeviceHub } = await import('../dev/hub.ts');
 const { log } = await import('../util/log.ts');
-const { answersOnLan, freePort, isPortOpen, lanAddress } = await import('../util/net.ts');
+const { answersOnLan, freePort, iphoneHost, isPortOpen, lanAddress } = await import('../util/net.ts');
 const { planNextDev, startNextDev } = await import('../next.ts');
 const { devAppKey, loadProject } = await import('../project.ts');
 const { matchesTarget } = await import('../dev/logs.ts');
@@ -520,6 +520,34 @@ test("a linked checkout's in-place edits restart the session while the session's
   } finally {
     clearInterval(churn);
     stop();
+  }
+});
+
+test('iPhone host: let the phone resolve this Mac on its link when Ethernet and Wi-Fi are both up', (t) => {
+  const ipv4 = (address: string): os.NetworkInterfaceInfo => ({
+    address, family: 'IPv4', netmask: '255.255.255.0', internal: false, cidr: address + '/24', mac: '',
+  });
+  const nics: ReturnType<typeof os.networkInterfaces> = {
+    en0: [ipv4('192.168.0.117')], en1: [ipv4('169.254.1.1')], utun0: [ipv4('10.0.0.1')],
+  };
+  t.mock.method(os, 'networkInterfaces', () => nics);
+  const local = () => 'mini.local';
+  assert.equal(iphoneHost(true, undefined, local), '192.168.0.117');
+  nics.en1!.push(ipv4('192.168.1.64'));
+  assert.equal(iphoneHost(true, undefined, local), 'mini.local');
+  assert.equal(iphoneHost(true, undefined, () => null), '192.168.0.117');
+  assert.equal(iphoneHost(false), undefined);
+});
+
+test('iPhone host: --host selects the Mac in a mixed dev session', () => {
+  const args = parseDevArgs(['ios', '--device', 'android', '--device', '--host', '192.168.1.64']);
+  assert.equal(args.host, '192.168.1.64');
+  assert.equal(iphoneHost(true, args.host), '192.168.1.64');
+  assert.equal(parseDevArgs(['ios', '--device', '--host=mini.local']).host, 'mini.local');
+  assert.throws(() => parseDevArgs(['ios', '--device', '--host']), /needs a value/);
+  assert.throws(() => iphoneHost(false, 'mini.local'), /--device/);
+  for (const bad of ['', 'http://mac', 'mac:1234', 'a,b', 'user@mac', '*.local', 'mac/path']) {
+    assert.throws(() => iphoneHost(true, bad), /--host/);
   }
 });
 

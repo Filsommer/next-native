@@ -51,6 +51,15 @@ enum NNScrollMath {
         }
     }
 
+    typealias Snap = (at: Double, stop: Bool)
+
+    /// The first `scroll-snap-stop: always` between release and destination holds the fling.
+    static func respectingStops(_ snaps: [Snap], from current: Double, to target: Double) -> Double {
+        let lo = min(current, target) + 0.5, hi = max(current, target) - 0.5
+        let passed = snaps.lazy.filter { $0.stop && $0.at > lo && $0.at < hi }
+        return passed.min(by: { abs($0.at - current) < abs($1.at - current) })?.at ?? target
+    }
+
     /// Where a scroll that lets go at `current` (heading for `target`, the fling's natural end; `velocity` signed, in the
     /// offset's direction, 0 after a drag) comes to rest: `mandatory` the snap position nearest the target, a fling going
     /// at least to the next one in its direction; `proximity` only one within a third of the snapport, else the target.
@@ -58,7 +67,7 @@ enum NNScrollMath {
     /// scroll range; RTL: negative lo).
     static func choose(_ positions: [Double], stops: [Bool], current: Double, target: Double, velocity: Double,
                        lo: Double = 0, hi: Double, viewport: Double, mandatory: Bool) -> Double {
-        var all: [(at: Double, stop: Bool)] = []
+        var all: [Snap] = []
         for (i, p) in positions.enumerated() {
             let at = min(max(p, lo), hi), stop = i < stops.count && stops[i]
             if let j = all.firstIndex(where: { abs($0.at - at) < 0.5 }) { all[j].stop = all[j].stop || stop } else { all.append((at, stop)) }
@@ -73,10 +82,7 @@ enum NNScrollMath {
             let ahead = all.map(\.at).filter { velocity > 0 ? $0 > current + 0.5 : $0 < current - 0.5 }
             if let a = nearest(ahead), velocity > 0 ? pick <= current + 0.5 : pick >= current - 0.5 { pick = a }
         }
-        // scroll-snap-stop: always: the first such position between where it let go and the pick holds it
-        let forward = pick > current
-        let passed = all.filter { $0.stop && (forward ? $0.at > current + 0.5 && $0.at < pick - 0.5 : $0.at < current - 0.5 && $0.at > pick + 0.5) }
-        if let first = passed.min(by: { abs($0.at - current) < abs($1.at - current) }) { pick = first.at }
+        pick = respectingStops(all, from: current, to: pick)
         if !mandatory, abs(pick - target) > viewport / 3 { return target }
         return pick
     }

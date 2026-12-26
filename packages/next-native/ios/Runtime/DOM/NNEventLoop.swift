@@ -86,6 +86,7 @@ public enum NNEventLoop { // public: the Lottie player (ios/Lottie) is compiled 
 /// toasts, dialogs).
 final class NNApplication: UIApplication {
     @MainActor static var eventDepth = 0
+    static let inputModality = NNDocument.InputModality()
     /// Where the touches down began, and whether one moved past the slop (a drag: its lift is no activation).
     @MainActor private static var touchStarts: [ObjectIdentifier: CGPoint] = [:]
     @MainActor private static var dragged = false
@@ -99,8 +100,10 @@ final class NNApplication: UIApplication {
         if event.type == .touches, let touches = event.allTouches {
             for t in touches {
                 let p = t.location(in: nil)
-                if t.phase == .began { Self.touchStarts[ObjectIdentifier(t)] = p }
-                else if let s = Self.touchStarts[ObjectIdentifier(t)], hypot(p.x - s.x, p.y - s.y) > 10 { Self.dragged = true }
+                if t.phase == .began {
+                    Self.inputModality.pointer = true
+                    Self.touchStarts[ObjectIdentifier(t)] = p
+                } else if let s = Self.touchStarts[ObjectIdentifier(t)], hypot(p.x - s.x, p.y - s.y) > 10 { Self.dragged = true }
             }
             if touches.allSatisfy({ $0.phase == .ended || $0.phase == .cancelled }) {
                 let drag = Self.dragged
@@ -108,9 +111,11 @@ final class NNApplication: UIApplication {
                 Self.dragged = false
                 MainActor.assumeIsolated { NNAppShell.router?.navigateGuard.userActivated(lift: true, drag: drag) }
             }
-        } else if event.type == .presses, let presses = (event as? UIPressesEvent)?.allPresses, presses.contains(where: { $0.phase == .began }),
-                  !presses.contains(where: { $0.key?.keyCode == .keyboardEscape }) {
-            MainActor.assumeIsolated { NNAppShell.router?.navigateGuard.userActivated(lift: false) }
+        } else if event.type == .presses, let presses = (event as? UIPressesEvent)?.allPresses, presses.contains(where: { $0.phase == .began }) {
+            if presses.contains(where: { $0.phase == .began && $0.key != nil }) { Self.inputModality.pointer = false }
+            if !presses.contains(where: { $0.key?.keyCode == .keyboardEscape }) {
+                MainActor.assumeIsolated { NNAppShell.router?.navigateGuard.userActivated(lift: false) }
+            }
         }
         Self.eventDepth += 1
         defer { Self.eventDepth -= 1 }

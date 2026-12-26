@@ -1,6 +1,9 @@
 // The opener leaves the virtual tree while a modal is up. A close must target its new id,
 // once, and only if a later focus change hasn't superseded the return before the snapshot.
 import android.os.Looper
+import android.view.KeyEvent
+import android.view.MotionEvent
+import dev.nextnative.app.NNNavigator
 import dev.nextnative.app.NNAXSnapshotBuilder
 import dev.nextnative.dom.NNDocument
 import dev.nextnative.dom.NNDocumentDelegate
@@ -38,6 +41,16 @@ fun main() {
         (0 until nodes.size()).firstNotNullOfOrNull { nodes.valueAt(it).takeIf { n -> n.elementId == button.id }?.id }
     }
     check(d.focusedElement == null)
+    // A native control takes the tap. No DOM element receives setPressed.
+    d.inputModality = NNNavigator.inputModality
+    val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 0f, 0f, 0)
+    NNNavigator.touched(down)
+    down.recycle()
+    check(NNFocus.focus(opener, d, scroll = false) && !d.focusVisible) { "script focus after a native tap" }
+    NNFocus.blur(d)
+    NNNavigator.key(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_TAB))
+    check(NNFocus.focus(other, d, scroll = false) && d.focusVisible) { "script focus after hardware Tab" }
+    NNFocus.blur(d)
     repeat(3) { round ->
         val before = checkNotNull(openerId())
         d.click(opener)

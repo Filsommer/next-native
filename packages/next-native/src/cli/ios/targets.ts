@@ -1,5 +1,4 @@
 import type { Project } from '../project.ts';
-import { lanAddress } from '../util/net.ts';
 import { installApp, launchApp, NotInstalledError, resolveDevice } from './devicectl.ts';
 import type { Platform } from './native-inputs.ts';
 import type { ShellBuild } from './shell-build.ts';
@@ -11,8 +10,6 @@ import { packageStamp, stampId } from '../version.ts';
 export interface AppTarget {
   platform: Platform;
   label: string;
-  /** Hostname the app uses to reach servers on this Mac. */
-  host: string;
   /** What simctl / devicectl take: simulator UDID or CoreDevice id. */
   id: string;
   /** Hardware UDID (xcodebuild destination id); equals `id` on simulators. */
@@ -30,7 +27,6 @@ export async function simulatorTarget(o: SimOptions, p: Project): Promise<AppTar
   return {
     platform: 'sim',
     label: `${device.name}${sim.slim ? ' (slim)' : ''} · ${sim.action}`,
-    host: 'localhost', // the simulator shares the host's loopback
     id: device.udid,
     udid: device.udid,
     sim,
@@ -59,7 +55,6 @@ export async function deviceTarget(query: string | undefined, p: Project): Promi
   return {
     platform: 'device',
     label: `${device.name} (${device.model}, iOS ${device.os})`,
-    host: lanAddress() ?? 'localhost',
     id: device.id,
     udid: device.udid,
     // devicectl cannot list a phone's apps (iOS 26), so the last installed hash is remembered locally.

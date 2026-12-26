@@ -225,7 +225,7 @@ class NNDevFPS(context: Context) : View(context), Choreographer.FrameCallback {
     override fun onDraw(canvas: Canvas) {
         paint.color = ink
         val scale = width / WIDTH_DP
-        val values = arrayOf(value, jsDelayMs, readings?.memoryMiB, readings?.nativeViews,
+        val values = arrayOf<Any?>(value, jsDelayMs, readings?.memoryMiB, readings?.nativeViews,
             readings?.rows?.let { "${it.built}/${it.total}" })
         for (i in labels.indices) {
             val w = if (i == labels.lastIndex) 64f else 40f

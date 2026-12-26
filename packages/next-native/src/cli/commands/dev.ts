@@ -23,7 +23,7 @@ import { appTarget } from '../ios/targets.ts';
 import { planNextDev, startNextDev } from '../next.ts';
 import { devAppKey, iosPaths, loadProject, type Project } from '../project.ts';
 import { background } from '../util/args.ts';
-import { answersOnLan, lanAddress } from '../util/net.ts';
+import { answersOnLan, iphoneHost } from '../util/net.ts';
 import { log, style } from '../util/log.ts';
 import { ms, Timeline } from '../util/timeline.ts';
 import { shellNote } from './build.ts';
@@ -67,8 +67,8 @@ export async function dev(argv: string[]): Promise<void> {
   const abort = new AbortController();
   stops.push(() => abort.abort());
 
-  const phones = targets.filter((t) => t.platform === 'ios' && t.device !== undefined);
   try {
+    const phoneHost = iphoneHost(targets.some((t) => t.platform === 'ios' && t.device !== undefined), args.host);
     // next dev's first compile (and a simulator's boot) are a cold start's long poles: next dev starts before the
     // compiler loads (~0.6 s), and its first lines reach the session's log right away. Phones reach it over the LAN
     // (Android phones through adb reverse), so with an iPhone it listens on all interfaces.
@@ -95,8 +95,8 @@ export async function dev(argv: string[]): Promise<void> {
     const nextDev = background(tl.step('next dev listening', () => startNextDev(p, {
       port: plan.port,
       reuse: plan.reuse,
-      hostname: phones.length ? '0.0.0.0' : undefined,
-      devOrigins: phones.length ? [lanAddress()].filter((a): a is string => !!a) : undefined,
+      hostname: phoneHost ? '0.0.0.0' : undefined,
+      devOrigins: phoneHost ? [phoneHost] : undefined,
       signal: abort.signal,
       onLine: (line, stream) => logs.push({ source: 'next', level: stream === 'stderr' ? 'error' : 'info', msg: line }),
       onStopped: toDevices,
@@ -113,12 +113,12 @@ export async function dev(argv: string[]): Promise<void> {
         logs.push({ source: 'next', level: 'warn', msg: menu.consequence });
       }
     }).catch(() => {}); // an unreadable source must not prevent startup
-    if (phones.length && plan.reuse && (await answersOnLan(plan.port)) === false) {
-      log.warn(`the running next dev on :${plan.port} does not answer on ${lanAddress()}: the iPhone cannot reach it (stop it, or start it with -H 0.0.0.0)`);
+    if (phoneHost && plan.reuse && (await answersOnLan(plan.port, phoneHost)) === false) {
+      log.warn(`the running next dev on :${plan.port} does not answer on ${phoneHost}: the iPhone cannot reach it (stop it, or start it with -H 0.0.0.0)`);
     }
 
     const compiler = await tl.step('load compiler', loadCompiler);
-    const lanToken = phones.length ? randomBytes(16).toString('hex') : undefined;
+    const phone = phoneHost ? { host: phoneHost, token: randomBytes(16).toString('hex') } : undefined;
     // one companion per platform (its islands resolve that platform's conditions), on the requested port or the next
     // free ones: a second session (another app, another terminal) gets its own
     let nextCompanionPort = args.companionPort ?? 3101;
@@ -132,7 +132,7 @@ export async function dev(argv: string[]): Promise<void> {
       const c = await tl.step(`${multi ? `${platform}: ` : ''}companion listening`, () => startCompanion({
         project: p, verbose, nextOrigin: `http://localhost:${plan.port}`, compiler, port: nextCompanionPort, logs, platform,
         islandsFile: platform === 'android' ? path.join(p.out, 'dev', 'android', 'islands.js') : iosPaths(p).devIslands,
-        lan: platform === 'ios' && lanToken ? { token: lanToken } : undefined,
+        lan: platform === 'ios' ? phone : undefined,
         jsDebugger: platform === 'android' ? androidDebugger : undefined,
         islandsBytecode,
         firstPayload: nextDev.then((n) => n.firstPayload, () => null),
@@ -158,7 +158,7 @@ export async function dev(argv: string[]): Promise<void> {
 
     const shared = new Map<string, unknown>();
     const ctx: Omit<DevContext, 'progress'> = {
-      p, compiler, tl, verbose, logs, stops, lanToken, androidDebugger,
+      p, compiler, tl, verbose, logs, stops, phone, androidDebugger,
       next: { port: plan.port, server: nextDev },
       companion: (platform) => companions.get(platform)!,
       prefix: '',
@@ -262,9 +262,11 @@ async function startIosTarget(ctx: DevContext, t: DevTarget): Promise<StartedTar
   const [app, shell] = await Promise.all([target, shellBuild]);
   const companion = await ctx.companion('ios');
   const companionPort = new URL(companion.origin).port;
+  const phone = platform === 'device' ? ctx.phone : undefined;
+  const host = phone?.host ?? 'localhost';
   const env = {
-    NN_DEV_SERVER: `http://${app.host}:${ctx.next.port}`,
-    NN_COMPANION: `http://${app.host}:${companionPort}${platform === 'device' && ctx.lanToken ? `/?token=${ctx.lanToken}` : ''}`,
+    NN_DEV_SERVER: `http://${host}:${ctx.next.port}`,
+    NN_COMPANION: `http://${host}:${companionPort}${phone ? `/?token=${phone.token}` : ''}`,
     NN_INITIAL_ROUTE: t.route ?? p.config.initialRoute,
     NN_DEV_APP: devAppKey(p.dir, stampId(packageStamp())),
   };

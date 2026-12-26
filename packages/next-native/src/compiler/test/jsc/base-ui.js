@@ -74,6 +74,7 @@ globalThis.__scenario = [
         "backdrop and popup parts, data-open");
       var trigger = nn.byText(-1, "Open dialog");
       nn.check(trigger.props["data-popup-open"] === "" && trigger.props["aria-expanded"] === true, "trigger: data-popup-open, aria-expanded");
+      nn.check(d.props.swipeDismissible == null && d.props.dismissible === true, "dialog sheets inherit dismissible for swipes");
       nn.check(dispatch(d, "onDismiss", { reason: "swipe" }) & 1, "onDismiss handled");
       d = overlay("dialog");
       nn.check(d && d.props.open === false && log() === "log:dialog false swipe", "closing (still mounted while native animates): " + log());

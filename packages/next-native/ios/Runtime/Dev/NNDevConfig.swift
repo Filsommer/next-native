@@ -15,6 +15,12 @@ struct NNDevConfig {
     /// `NN_DEV_APP`: the app directory's key (CLI devAppKey); the dev cache keeps it with the bundle (NNDevCache.app).
     let app: String?
 
+    /// On a cache miss wait for the companion, just like a shell built before any release.
+    /// The embedded screen and its routing (e.g. /index.txt) belong to the previous build.
+    func launchBundleRoot(cached: URL?, embedded: @autoclosure () -> URL?) -> URL? {
+        cached ?? (companion == nil ? embedded() : nil)
+    }
+
     /// Read once at launch (the preload thread may read it); a deep link replaces it.
     static var current: NNDevConfig? = {
         let env = ProcessInfo.processInfo.environment, defaults = UserDefaults.standard

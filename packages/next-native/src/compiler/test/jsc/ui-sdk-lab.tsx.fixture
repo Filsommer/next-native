@@ -34,7 +34,7 @@ export default function Lab() {
       </Dialog>
       <button onClick={() => edit(true)}>Rename</button>
       <Dialog open={editing} onOpenChange={edit}><DialogContent><input defaultValue="Porto" /></DialogContent></Dialog>
-      <Dialog presentation="sheet">
+      <Dialog presentation="sheet" closeOnOutsidePress={false}>
         <DialogTrigger>Open sheet</DialogTrigger>
         <DialogContent>Sheet body</DialogContent>
       </Dialog>
@@ -61,7 +61,7 @@ export default function Lab() {
         <SelectTrigger><SelectValue /></SelectTrigger>
         <SelectContent>{plans.map((p) => <SelectItem key={p.value} value={p.value}>{p.label}</SelectItem>)}</SelectContent>
       </Select>
-      <Drawer snapPoints={["50%", 1]}>
+      <Drawer snapPoints={["50%", 1]} dismissible={false}>
         <DrawerTrigger>Open drawer</DrawerTrigger>
         <DrawerContent>Drawer body</DrawerContent>
       </Drawer>

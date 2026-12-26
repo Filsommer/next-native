@@ -83,6 +83,7 @@ echo "== Universal links (nav/NNLinkRules.kt) over ios/Tests/Routing/universal-l
 java -cp "$NN_CP" LinkRulesTestsKt "$pkg/ios/Tests/Routing/universal-links.json" || status=1
 echo "== Go's showcase source links (dev/NNGoSource.kt) over ios/Tests/Routing/go-showcase-sources.json"
 java -cp "$NN_CP" GoSourceTestsKt "$pkg/ios/Tests/Routing/go-showcase-sources.json" || status=1
+java -cp "$NN_CP" DevWaitTestsKt || status=1
 echo "== Streamed navigations (nav/NNStreamSnapshots.kt: which snapshots of a streaming answer replace what a page shows) over tests/stream"
 java -cp "$NN_CP" StreamSnapshotsTestsKt "$here/stream" || status=1
 echo "== OTA by deployment (ota/NNDeploymentStore.kt) over src/compiler/test-fixtures/ota/vectors.json"

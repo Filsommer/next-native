@@ -164,6 +164,8 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* No tab bar here */
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 .dm-chat-header {
   flex: none;

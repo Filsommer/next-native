@@ -117,8 +117,14 @@ running session's log in another terminal, all of it or one target's (`web`: nex
 whole stream. Agent commands (`inspect`, `tap`, `screenshot`, …) and `mcp` take `--device ios|android|<name>` to pick
 the target of a session with several.
 
-Speed. `next dev` compiles each page the first time it is opened, so a dev build waits for that compile (the dev button
-grows into a `Next.js compiling /todos…` pill and the page you came from stays until the new one arrives, exactly as next dev in a browser: a route's `loading.tsx` comes with the route's compiled response, never before it; release builds embed and prefetch it); the session compiles the pages the app links to in the background once it is ready
+Speed. On the first visit to a route or while Next.js compiles it, the dev button shows a `Next.js compiling /todos…`
+pill. For later waits, the path’s own result wins. A static path gets a ring on the button after 150 ms, until the
+first content appears. A per-request path without a loading state gets a centre spinner. A new ID gets the ring if
+all known paths on that route were static. One per-request result means a spinner for new IDs. With no results,
+the app uses the spinner unless it knows about a static export or Cache Components. Code changes clear both path
+and route history. The spinner also appears when the button is hidden or the Android dev menu or inspector is open.
+In dev, `loading.tsx` arrives with the response.
+The session compiles linked pages in the background once it is ready
 (`prewarmed 31 routes in 48 s`, `--no-prewarm` turns it off; never while a device waits on next dev). A page nothing
 links to is left until opened (a draft with a build error would make next dev 16.4 answer 500 for every page); a linked
 page with a build error stops the prewarm and is named in the terminal. On Android the dev islands bundle reaches the
@@ -255,7 +261,8 @@ the home page's client components). `preview ios|android` shows what users get: 
 runs `next build` (next.config must be wrapped in `withNextNative`, which publishes the deployment the app adopts; it
 stops with the fix otherwise), `next start` on a free port from 3030 (`--port`), and installs a **release** app served
 by this Mac for this build only (the simulator and Android through `localhost`, with `adb reverse`; an iPhone through
-the Mac's LAN address) under its own id, `<bundleId>.preview` named "<name> (preview)", beside the dev build.
+the Mac's LAN address, configurable with `preview ios --device --host <name-or-IPv4>`) under its own id,
+`<bundleId>.preview` named "<name> (preview)", beside the dev build.
 `next-native.config.json` is not touched. Its logs and errors stream in the terminal (the app's console, the runtime's
 warnings, `next start`'s errors); Ctrl-C stops the server, the app stays installed. Outputs: `.next-native/preview/`.
 
@@ -378,8 +385,8 @@ Android); the floating dev button (next-native's mark; a drag moves it to any co
 on it there reopens the overlay. The button's badge also counts the screen's web islands; its menu lists them with why and
 has Highlight, Inspect, Reload and FPS + JS. While a launch waits for `next dev`'s first rows its mark draws itself. Release
 builds contain none of this. With `dev ios --device`, the phone loads pages from the Mac's LAN address, and `next dev` serves its overlay
-resources only to allowed origins. `withNextNative` adds that address to `allowedDevOrigins`; without the wrapper, add
-it yourself.
+resources only to allowed origins. When the CLI starts `next dev`, `withNextNative` adds the selected host to
+`allowedDevOrigins`. If you start Next separately or omit the wrapper, include that host in `allowedDevOrigins` yourself.
 
 ## Errors in release builds
 
@@ -501,6 +508,15 @@ the developer on the phone once. The CLI prints the fix for each of these failur
 went down while it slept (devicectl lists it `tunnelState: disconnected`) is woken by `dev` / `build` / `doctor`
 (the named phone, else the cabled one, else the only paired one) instead of "no connected iOS device"
 (checked with a mock devicectl, not yet on a phone).
+
+With both Ethernet and Wi-Fi active, `dev ios --device` and `preview ios --device` use the Mac's Bonjour name
+when available. The iPhone resolves it on its own network. If the network blocks Bonjour or you need a specific
+interface, pass the Mac's hostname or IPv4 address on the phone's network, without a scheme or port.
+
+```sh
+npx next-native dev ios --device --host 192.0.2.64
+npx next-native preview ios --device --host 192.0.2.64
+```
 
 `dev ios --device` reaches the Mac over the LAN. `next dev` listens on `0.0.0.0`, and the shell gets
 `NN_DEV_SERVER` / `NN_COMPANION` with the Mac's Wi-Fi/Ethernet address as launch environment

@@ -124,7 +124,7 @@ export async function go(argv: string[]): Promise<void> {
       // android`'s): served as source, Go compiled megabytes on the phone at every open (go-android-open-and-back)
       const islandsBytecode = platform === 'android' ? (await import('../android/dev.ts')).androidIslandsBytecode(p, { platform, hermesVariant: 'debugOptimized' }) : undefined;
       const c = await startCompanion({
-        project: p, verbose: args.verbose, nextOrigin: `http://localhost:${plan.port}`, compiler, port, logs, platform, lan: { token },
+        project: p, verbose: args.verbose, nextOrigin: `http://localhost:${plan.port}`, compiler, port, logs, platform, lan: { token, host: lan.toLowerCase() },
         islandsFile: platform === 'android' ? path.join(p.out, 'dev', 'android', 'islands.js') : iosPaths(p).devIslands,
         firstPayload: nextDev.then((n) => n.firstPayload, () => null), go: { info, page }, islandsBytecode,
       });

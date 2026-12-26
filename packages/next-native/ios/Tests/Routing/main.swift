@@ -7,6 +7,54 @@ import Foundation
 var failures: [String] = []
 func check(_ ok: Bool, _ message: @autoclosure () -> String) { if !ok { failures.append(message()) } }
 
+do {
+    var wait = NNDevWait()
+    let path = "/messages/1"
+    let messages = "/messages/[id]", posts = "/posts/[id]"
+    func choice(_ pending: String?, page: String = messages, button: Bool = true, compiling: String? = nil, first: String? = nil, cache: Bool = false) -> NNDevWait.Indicator {
+        wait.indicator(button: button, compiling: compiling, first: first, pending: pending, page: page, staticShell: cache)
+    }
+    check(choice(path, first: "/messages/1?x") == .pill("/messages/1"), "first visit")
+    check(choice(path) == .spinner, "unknown render")
+    wait.observe(path, page: messages, isStatic: true)
+    wait.observe(path, page: messages, isStatic: nil)
+    check(choice(path) == .ring, "repeat visit waiting for rows")
+    check(choice("/messages/2") == .ring, "new ID after a static sibling")
+    check(choice("/posts/1", page: posts) == .spinner, "another pattern has no answers")
+    wait.observe("/posts/1", page: posts, isStatic: false)
+    check(choice("/posts/2", page: posts) == .spinner, "new ID after a per-request sibling")
+    check(choice("/messages/2") == .ring, "per-request result stays in its own pattern")
+    wait.observe("/messages/2", page: messages, isStatic: false)
+    check(choice("/messages/2") == .spinner, "own answer corrects a static guess")
+    check(choice(path + "?tab=1") == .ring, "known static ID after a per-request sibling")
+    wait.observe(path, page: messages, isStatic: true)
+    check(choice("/messages/2") == .spinner, "known per-request ID after a static sibling")
+    check(choice("/messages/3") == .spinner, "new ID with mixed siblings")
+    wait.observe("/messages/3", page: messages, isStatic: true)
+    check(choice("/messages/3") == .ring, "own answer corrects a per-request guess")
+    check(choice(path, compiling: "/messages/2") == .pill("/messages/2"), "compile takes priority")
+    check(choice(path, button: false) == .spinner, "hidden button")
+    check(choice(path, button: false, first: "/messages/1") == .spinner, "hidden pill")
+    check(choice(nil) == .spinner, "no pending navigation")
+    check(choice("/other", page: "/other", cache: true) == .ring, "static shell")
+    wait.observe(path, page: messages, isStatic: false)
+    check(choice(path) == .spinner, "per request")
+    wait = NNDevWait()
+    check(choice("/messages/3") == .spinner, "code changes clear the path")
+    wait.observe(path, page: messages, isStatic: true)
+    check(choice("/messages/2") == .ring, "code changes clear per-request history")
+    let base = NNBasePath.app
+    defer { NNBasePath.app = base }
+    NNBasePath.app = ("/docs", true)
+    let answers = ["/docs/messages/1/": true, "/docs/messages/2/": false]
+    wait.observe(answers) { _ in messages }
+    wait.observe(answers) { _ in fatalError("unchanged answers should not need route matching") }
+    wait.observe([path: true]) { _ in messages }
+    check(choice("/messages/2?x") == .spinner && choice("/messages/3") == .spinner, "omitted per-request sibling")
+    wait.observe(["/docs/messages/2/": true]) { _ in messages }
+    check(choice("/messages/2") == .ring && choice("/messages/3") == .spinner, "changed exact answer keeps mixed history")
+}
+
 let fixture = URL(fileURLWithPath: CommandLine.arguments[1])
 let tabFixture = URL(fileURLWithPath: CommandLine.arguments.count > 2 ? CommandLine.arguments[2]
     : fixture.deletingLastPathComponent().appendingPathComponent("tab-match.json").path)

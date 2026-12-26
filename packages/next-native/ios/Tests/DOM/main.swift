@@ -4425,6 +4425,48 @@ MainActor.assumeIsolated {
           "inline center: strip \(row?.contentOffset.x ?? -1), page \(page.contentOffset.y) (Chrome 474, 1313)")
 }
 
+// The sheet's detent animation can force pending scroll view layout. Model UIKit's
+// layout pass explicitly since the command-line runner has no presented sheet.
+MainActor.assumeIsolated {
+    final class SheetContent: NNPresentedContent {
+        let surface: (glass: Bool, color: UIColor?) = (false, nil)
+        let dismissible = true, stackLevel = 0
+        var box: UIView?
+        var height: CGFloat = 100
+        func userDismissed(_ controller: NNOverlayController, reason: String) {}
+        func layout(width: CGFloat?, height: CGFloat?, in container: UIView) -> CGSize {
+            if let box {
+                if box.superview !== container { container.addSubview(box) }
+                box.frame = CGRect(x: 0, y: 100, width: width!, height: self.height - 100)
+            }
+            return CGSize(width: width!, height: self.height)
+        }
+    }
+    let d = anonDoc, content = SheetContent()
+    let sheet = NNOverlayController(content: content, document: d, mode: .sheet, regularWidth: false)
+    let win = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+    sheet.prepare(width: 402)
+    sheet.view.frame = win.bounds
+    win.addSubview(sheet.view)
+    sheet.view.layoutIfNeeded()
+    let list = d.createElement("div", props: ["style": .object(["overflowY": .string("auto")])])
+    let html = d.createElement("html", props: [:])
+    d.append(list, to: html); d.setRoot(html); d.flush()
+    let box = list.box!.view, host = box.contentHost as! UIScrollView
+    host.frame = .zero
+    content.box = box
+    for height in [210, 300] {
+        content.height = CGFloat(height)
+        sheet.layoutContent()
+        UIView.animate(withDuration: 0.25) { sheet.view.layoutIfNeeded() }
+        let keys = host.layer.animationKeys() ?? []
+        check(host.frame == box.bounds && !keys.contains { $0.hasPrefix("bounds") || $0.hasPrefix("position") },
+              "sheet content at \(height) has its full frame before detent animation: \(host.frame) \(keys)")
+    }
+    UIView.animate(withDuration: 0.25) { content.height += 50; sheet.layoutContent(); sheet.view.layoutIfNeeded() }
+    check(host.layer.animationKeys()?.contains { $0.hasPrefix("position") } == true, "an existing animated resize still moves the list")
+}
+
 // A layout while UIKit pulls past the end must leave the elastic offset alone.
 // Even assigning the current frame to UIScrollView can reset that offset.
 MainActor.assumeIsolated {
@@ -4604,24 +4646,26 @@ MainActor.assumeIsolated {
 }
 
 // A new touch can interrupt a mandatory horizontal pager. Only uniform edge-to-edge pages
-// settle immediately (panel positions can run from negative x to zero in RTL).
+// qualify (panel positions can run from negative x to zero in RTL).
 MainActor.assumeIsolated {
     let d = anonDoc
-    func pager(_ extra: NNObject = [:], widths: [Double] = [402, 402, 402]) -> NNElement {
+    func pager(_ extra: NNObject = [:], widths: [Double] = [402, 402, 402], stops: [Int] = []) -> NNElement {
         let style: NNObject = ["display": .string("flex"), "height": .number(100), "overflowX": .string("auto"),
             "overflowY": .string("hidden"), "scrollSnapType": .string("x mandatory")]
         let el = d.createElement("div", props: ["style": .object(style.merging(extra) { $1 })])
-        for width in widths {
+        for (i, width) in widths.enumerated() {
             let item = d.createElement("div", props: ["style": .object(["width": .number(width), "height": .number(100),
-                "flexShrink": .number(0), "scrollSnapAlign": .string("start"), "scrollSnapStop": .string("always")])])
+                "flexShrink": .number(0), "scrollSnapAlign": .string("start"),
+                "scrollSnapStop": .string(stops.contains(i) ? "always" : "normal")])])
             d.append(item, to: el)
         }
         return el
     }
     let body = d.createElement("body", props: [:])
-    let strips = [pager(), pager(["direction": .string("rtl")]), pager(widths: [392, 412, 402]),
+    let strips = [pager(stops: [0, 1, 2]), pager(["direction": .string("rtl")]), pager(widths: [392, 412, 402]),
                   pager(["scrollPaddingLeft": .number(16)]), pager(["scrollSnapType": .string("x proximity")]),
-                  pager(["overflowY": .string("auto")]), pager(["scrollSnapType": .string("both mandatory")])]
+                  pager(["overflowY": .string("auto")]), pager(["scrollSnapType": .string("both mandatory")]),
+                  pager(["direction": .string("rtl")], widths: [402, 402, 402, 402], stops: [1]), pager()]
     for strip in strips { d.append(strip, to: body) }
     let html = d.createElement("html", props: [:])
     d.append(body, to: html); d.setRoot(html); d.flush()
@@ -4636,8 +4680,43 @@ MainActor.assumeIsolated {
     let offsets = [interrupted(0, 379), interrupted(0, 402), interrupted(0, 425),
                    interrupted(1, -379), interrupted(1, -790)]
     check(offsets == [402, 402, 402, -402, -804], "pager interrupted at full pages \(offsets)")
-    for i in 2..<hosts.count { check(interrupted(i, 379) == nil, "regular scrolling for non-pager \(i)") }
-    let scroll = hosts[0]
+    for i in 2...6 { check(interrupted(i, 379) == nil, "regular scrolling for non-pager \(i)") }
+    // A flick can project beyond the adjacent page even with the fast deceleration rate.
+    // No scroll-snap-stop on these slides. This limit only applies to finger paging.
+    func flick(_ host: UIScrollView, at x: CGFloat, toward projected: CGFloat) -> CGFloat {
+        host.contentOffset.x = x
+        var target = CGPoint(x: projected, y: 0)
+        NNScrollSnap.target(host, velocity: CGPoint(x: projected > x ? 5 : -5, y: 0), &target)
+        return target.x
+    }
+    guard let plain = hosts.last as? NNOverflowScrollView, let scroll = hosts[0] as? NNOverflowScrollView,
+          let mixed = hosts[7] as? NNOverflowScrollView else { check(false, "pager: missing overflow host"); return }
+    let pages = [flick(plain, at: 145, toward: 804), flick(plain, at: 659, toward: 0),
+                 flick(hosts[1], at: -145, toward: -804), flick(hosts[1], at: -659, toward: 0)]
+    check(pages == [402, 402, -402, -402], "one page per flick, including RTL \(pages)")
+    plain.contentOffset = .zero
+    check(NNScrollSnap.snapped(plain, CGPoint(x: 804, y: 0), by: true).x == 804, "unrestricted scripted paging")
+    plain.contentOffset.x = 267
+    plain.interruptPager(nearest: 402)
+    check(plain.contentOffset.x == 267, "catching a pager must not move the photo")
+    let forward = flick(plain, at: 347, toward: 450)
+    let reverse = flick(plain, at: 218, toward: 165)
+    check(forward == 804 && reverse == 0, "flick from a caught page: \(forward), \(reverse)")
+    var slow = plain.contentOffset
+    NNScrollSnap.target(plain, velocity: .zero, &slow)
+    check(slow.x == 402, "a slow drag settles on the nearest page")
+    // Two short flicks. The second catches the first on the way to 402 and lifts
+    // before reaching it. A normal slide lets the same flick advance to 804.
+    scroll.contentOffset.x = 204
+    scroll.interruptPager(nearest: 402)
+    let held = [flick(scroll, at: 281, toward: 804), flick(scroll, at: 523, toward: 0)]
+    check(held == [402, 402], "interrupted flicks must respect always in either direction \(held)")
+    check(flick(plain, at: 281, toward: 804) == 804, "an unmarked slide allows the next flick through")
+    check(flick(scroll, at: 425, toward: 804) == 804, "a stop behind the release does not trap the flick")
+    mixed.contentOffset.x = -267
+    mixed.interruptPager(nearest: -402)
+    check(flick(mixed, at: -347, toward: -804) == -402, "mixed RTL pager holds the marked slide")
+    check(flick(mixed, at: -425, toward: -804) == -804, "mixed RTL pager advances past a reached stop")
     scroll.contentOffset = .zero
     let end = CGPoint(x: 804, y: 0)
     check(NNScrollSnap.snapped(scroll, end) == end && NNScrollSnap.snapped(scroll, end, by: true).x == 402,
@@ -5385,7 +5464,21 @@ do {
     check(f(body).minX == 8, "whole-page web island gone: the body's own margin again: \(f(body))")
 }
 
-private final class OverlayPage: UIView { @objc let scrollView = UIScrollView() } // NNWebKit.scrollView(of:)
+private final class OverlayPage: UIView {
+    @objc let scrollView = UIScrollView() // NNWebKit.scrollView(of:)
+    var snapshotRect: CGRect?
+}
+
+// UIKit has no composited window to snapshot in the command-line DOM runner.
+extension NNWebIslandView {
+    override func resizableSnapshotView(from rect: CGRect, afterScreenUpdates updated: Bool, withCapInsets insets: UIEdgeInsets) -> UIView? {
+        guard let page = webView as? OverlayPage else {
+            return super.resizableSnapshotView(from: rect, afterScreenUpdates: updated, withCapInsets: insets)
+        }
+        page.snapshotRect = rect
+        return UIView()
+    }
+}
 
 // A page can report its fixed boxes before its first nonzero height. Whole-page islands then scroll
 // with the screen, while an island in an independent scrollport still needs the screen's overlay layer.
@@ -5549,6 +5642,19 @@ MainActor.assumeIsolated {
     check(owner(1) && original(120, 150) === v2, "web pan: one owner still needs the screen")
     close(v2)
     check(owner(0), "web pan: last close restores the original recognizer")
+    // A focused trigger paints outside the card. The extra reach reserved for a popup is not trigger ink.
+    v1.received(["type": "outset", "ink": [3, 5, 7, 9]])
+    let painted = v1.bounds.inset(by: UIEdgeInsets(top: -5, left: -3, bottom: -9, right: -7))
+    for _ in 0..<2 {
+        v1.received(["type": "reach", "on": true])
+        v1.received(["type": "overlay", "drawn": true, "promoted": false])
+        let still = v1.subviews.last
+        check(p1.snapshotRect == painted && still?.frame == painted && still?.isUserInteractionEnabled == false,
+              "web overlay: opening snapshot keeps the focus ring, got \(String(describing: still?.frame)), expected \(painted)")
+        v1.received(["type": "overlay", "drawn": true, "promoted": true])
+        check(still?.superview == nil, "web overlay: portal replaces the opening snapshot")
+        close(v1)
+    }
     promote(v1, 3, x: 20)
     promote(v2, 4, x: 160)
     close(v2)
@@ -5754,6 +5860,14 @@ MainActor.assumeIsolated {
         check(["Highlight", "Inspect", "Reload", "FPS + JS"].allSatisfy(all.contains) && dev.panel.isDescendant(of: dev.button) && open.width == 316 && open.height > 150,
               "dev menu (\(corner)): the button's glass grew into the menu (style 1, though 5 was saved), its tools: \(all), \(open)")
         check(dev.fps.isHidden && !dev.fps.enabled, "FPS starts off")
+        // The slow-load timer fires while the menu is open. The same arc must follow the mark back.
+        dev.loading = true
+        let ring = dev.button.content.layer.sublayers?.last
+        dev.setOpen(false)
+        check(ring?.position == dev.mark.center, "dev menu (\(corner)): ring at \(String(describing: ring?.position)), mark at \(dev.mark.center) after closing")
+        dev.loading = false
+        check(ring?.superlayer == nil, "dev menu (\(corner)): ring removed after wait")
+        dev.setOpen(true)
         dev.run(.fps)
         inside("FPS")
         check(!dev.isOpen && !dev.fps.isHidden && dev.mark.isHidden && dev.fps.frame == dev.grip.frame && dev.button.frame.width == NNDevFPS.preferredWidth,
@@ -7448,6 +7562,17 @@ do {
     _ = diskWait([])
     NNScriptCookies.file = saved
     try? FileManager.default.removeItem(at: dir)
+}
+
+// A dev shell may embed the preceding static export. It must start the same way as a clean shell.
+do {
+    let server = URL(string: "http://localhost:6200")!, companion = URL(string: "http://localhost:6201")!
+    let release = URL(fileURLWithPath: "/app/nn"), cache = URL(fileURLWithPath: "/cache/dev")
+    let dev = NNDevConfig(server: server, companion: companion, initialRoute: nil)
+    check(dev.launchBundleRoot(cached: nil, embedded: release) == nil, "first dev launch waits for the companion after export")
+    check(dev.launchBundleRoot(cached: cache, embedded: release) == cache, "dev relaunch uses the dev cache")
+    let standalone = NNDevConfig(server: server, companion: nil, initialRoute: nil)
+    check(standalone.launchBundleRoot(cached: nil, embedded: release) == release, "without a companion the shell still has its bundle")
 }
 
 // a route payload as Next 16.4's client takes one (fetch-server-response.js:129-139): text/x-component, from a static
@@ -15801,8 +15926,39 @@ do {
     let order = NNFocus.order(d).map(NNFocus.label)
     let want = ["#t1", "#t2", "#b1", "#l1", "#d0", "#cb", "#rm", "#sum", "#w1", "#plain", "#solid"]
     check(order == want, "Tab order \(order), Chrome's \(want)")
+    // A native control takes the tap. No DOM element receives setPressed.
+    d.inputModality = NNApplication.inputModality
+    NNApplication.inputModality.pointer = true
+    NNFocus.focus(b1, in: d)
+    check(d.focusedElement === b1 && !b1.state.contains(.focusVisible), "script focus after a native tap")
+    NNFocus.blur(d); d.focusStart = nil
+    // VoiceOver can activate a button or a form control without a preceding key or focus event.
+    final class FocusOnClick: NNDocumentDelegate {
+        let target: NNElement
+        init(_ target: NNElement) { self.target = target }
+        func document(_ document: NNDocument, dispatch event: String, to element: NNElement, payload: [String: Any]) -> NNEventResult {
+            guard event == "click" else { return [] }
+            NNFocus.focus(target, in: document)
+            return [.stopPropagation, .preventDefault]
+        }
+    }
+    withExtendedLifetime(FocusOnClick(b1)) { handler in
+        d.delegate = handler
+        let sources: [(String, UIView?)] = [("button", plain.boxView), ("checkbox", NNForms.control(cb, in: d))]
+        for (name, source) in sources {
+            NNApplication.inputModality.pointer = true
+            check(source?.accessibilityActivate() == true, "accessibility activation of \(name)")
+            d.flush()
+            check(d.focusedElement === b1 && b1.state.contains(.focusVisible) && b1.style?[.backgroundColor].color == NNColor(r: 0, g: 0, b: 1),
+                  "visible focus in \(name) accessibility click after native tap")
+            NNFocus.blur(d); d.focusStart = nil
+        }
+        d.delegate = nil
+    }
+    NNApplication.inputModality.pointer = true
     // Tab from nothing: the first; Shift-Tab wraps to the last
     NNFocus.move(d, forward: true); d.flush()
+    check(!NNApplication.inputModality.pointer && d.focusVisible, "hardware Tab after a native tap restores visible focus")
     let first = d.focusedElement.map(NNFocus.label)
     NNFocus.move(d, forward: false); d.flush()
     check(first == "#t1" && d.focusedElement.map(NNFocus.label) == "#solid", "Tab → \(first ?? "-"), Shift-Tab wraps → \(d.focusedElement.map(NNFocus.label) ?? "-")")
@@ -26763,6 +26919,222 @@ MainActor.assumeIsolated {
     for (points, want) in [(["148px", "0.5", "0.92"], 2), (["0.92", "148px"], 0), (["30rem", "0.4"], 0), (["200px", "0.1"], 0), (["1"], 0)] {
         let i = NNOverlayController.largestSnapIndex(points, max: 800, rem: 16)
         check(i == want, "persistent-glass-sheet: the highest of the snap points \(points) in 800 is #\(i), want #\(want)")
+    }
+}
+
+// A page can already receive taps between a sheet's committed swipe and UIKit's didDismiss.
+// Deliver those two callbacks separately and hit test the exposed part of the transition container.
+MainActor.assumeIsolated {
+    final class DismissLog: NNDocumentDelegate {
+        var events: [String] = []
+        var reasons: [String] = []
+        var detail = "first"
+        var keepOpen = false
+        func document(_ document: NNDocument, dispatch event: String, to element: NNElement, payload: [String: Any]) -> NNEventResult {
+            events.append(event)
+            if event == "dismiss" {
+                reasons.append(payload["reason"] as? String ?? "")
+                if keepOpen { return [.preventDefault] }
+                detail = ""
+                document.setProps(element, ["open": .bool(false)])
+            }
+            return [.handled]
+        }
+    }
+    let d = NNDocument(styles: batchStyles, fonts: fonts, env: NNStyleEnv(dark: false, width: 402, height: 874))
+    let log = DismissLog()
+    d.delegate = log
+    let el = d.createElement("nn-overlay", props: ["kind": .string("drawer"), "open": .bool(true)])
+    let sheet = d.overlays.overlay(el)!
+    let c = NNOverlayController(content: sheet, document: d, mode: .sheet, regularWidth: false)
+    sheet.controller = c
+    func drainEvents() { CFRunLoopRunInMode(.defaultMode, 0, false) }
+
+    // UIKit keeps the sheet for both gestures when either is blocked. Only the allowed gesture reaches JS.
+    log.keepOpen = true
+    for (outside, swipe) in [(false, true), (true, false), (false, false)] {
+        d.setProps(el, ["dismissible": .bool(outside), "swipeDismissible": .bool(swipe)])
+        sheet.decision = (.sheet, "test")
+        let held = NNOverlayController(content: sheet, document: d, mode: .sheet, regularWidth: false)
+        sheet.controller = held
+        check(held.isModalInPresentation, "UIKit must keep a sheet with a blocked gesture")
+        held.presentationControllerDidAttemptToDismiss(held.presentationController!)
+        drainEvents()
+        held.outsideTapped()
+        drainEvents()
+        let expected = swipe ? ["swipe"] : outside ? ["outside-press"] : []
+        check(log.reasons == expected && sheet.isOpen && !sheet.dismissing,
+              "swipe=\(swipe), outside=\(outside) asks only for \(expected): \(log.reasons)")
+        log.reasons = []
+    }
+
+    sheet.controller = c
+    d.setProps(el, ["dismissible": .bool(true), "swipeDismissible": .bool(true)])
+    check(!c.isModalInPresentation, "a dismissible sheet follows the swipe")
+    // UIKit's dimming tap must wait for the overlay's tap. Otherwise it starts an exit even
+    // when the first request is refused, exposing the page to the second touch.
+    let delegate: UIGestureRecognizerDelegate = c
+    let tap = UITapGestureRecognizer()
+    func takesPrecedence(over other: UIGestureRecognizer) -> Bool {
+        delegate.gestureRecognizer?(tap, shouldBeRequiredToFailBy: other) == true
+    }
+    check(takesPrecedence(over: UITapGestureRecognizer()) && !takesPrecedence(over: UIPanGestureRecognizer()),
+          "a modal sheet asks JS before UIKit can dismiss on tap, leaving native pans alone")
+    for _ in 0..<2 { c.outsideTapped(); drainEvents() }
+    check(log.reasons == ["outside-press", "outside-press"] && sheet.controller === c && !sheet.dismissing,
+          "both prevented outside taps stay with the same sheet: \(log.reasons)")
+    d.setProps(el, ["modal": .bool(false)])
+    check(!takesPrecedence(over: UITapGestureRecognizer()), "a persistent sheet leaves page taps alone")
+    d.setProps(el, ["modal": .bool(true)])
+    log.keepOpen = false
+    log.events = []
+    log.reasons = []
+    func transition() -> UIView {
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        c.view.frame = CGRect(x: 0, y: 600, width: 402, height: 274)
+        container.addSubview(c.view)
+        return container
+    }
+    func catchesTap(_ container: UIView) -> Bool {
+        guard let hit = container.hitTest(CGPoint(x: 10, y: 10), with: nil) else { return false }
+        return hit !== container
+    }
+    // The tab bar and a web island need not be children of the document. Simulate a
+    // sibling control in the same window and hit test before UIKit supplies a container.
+    let host = UIViewController(), page = UIButton()
+    let w = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+    w.addSubview(host.view)
+    page.frame = w.bounds
+    w.addSubview(page)
+    w.isHidden = false
+    defer { w.isHidden = true }
+    d.overlays.host = host
+    func pageHit() -> Bool { w.hitTest(CGPoint(x: 10, y: 10), with: nil) === page }
+    let accepted = transition()
+    w.addSubview(accepted)
+    // UIKit moves a wrapper and stops hit-testing the panel itself during a committed swipe.
+    let wrapper = UIView(frame: c.view.frame)
+    accepted.addSubview(wrapper)
+    c.view.frame = wrapper.bounds
+    wrapper.addSubview(c.view)
+    wrapper.isUserInteractionEnabled = false
+    c.commitSheetDismissal(in: accepted)
+    c.commitSheetDismissal(in: accepted)
+    drainEvents()
+    check(log.events == ["dismiss"] && log.reasons == ["swipe"] && log.detail.isEmpty && sheet.dismissing, "sheet commit asks once before exit: \(log.events)")
+    check(!catchesTap(accepted), "JS accepted the swipe: the page takes the next tap before didDismiss")
+    func coversTab() -> Bool {
+        CATransaction.flush()
+        guard let hit = accepted.hitTest(CGPoint(x: 272, y: 838), with: nil) else { return false }
+        return hit !== accepted
+    }
+    check(coversTab(), "an accepted swipe still shields the tab under the moving sheet")
+    wrapper.frame.origin.y = 850
+    check(!coversTab(), "the tab becomes tappable as the sheet clears it")
+    accepted.removeFromSuperview()
+    log.detail = "second"
+    c.presentationControllerDidDismiss(c.presentationController!)
+    drainEvents()
+    check(pageHit(), "an accepted dismissal leaves the native page controls interactive")
+    check(log.detail == "second" && log.events == ["dismiss", "closed"] && !sheet.dismissing,
+          "sheet completion must not clear the next selection: \(log.events), \(log.detail)")
+
+    log.keepOpen = true
+    log.events = []
+    d.setProps(el, ["open": .bool(true)])
+    sheet.controller = c
+    c.commitSheetDismissal(in: transition(), reason: "outside-press")
+    drainEvents()
+    c.presentationControllerDidDismiss(c.presentationController!)
+    drainEvents()
+    check(log.events == ["dismiss"] && log.reasons == ["swipe", "outside-press"] && sheet.isOpen && sheet.controller == nil && !sheet.dismissing,
+          "a kept-open sheet is ready for one new presentation without closed: \(log.events)")
+
+    sheet.controller = c
+    c.commitSheetDismissal(in: transition())
+    drainEvents()
+    c.presentationControllerDidDismiss(c.presentationController!)
+    check(!pageHit(), "a refused swipe covers native page controls between presentations")
+    let next = NNOverlayController(content: sheet, document: d, mode: .sheet, regularWidth: false)
+    sheet.controller = next
+    check(!pageHit(), "the returning modal still covers the page before it has a container")
+    sheet.detachedAt = CACurrentMediaTime()
+    check(pageHit(), "detaching during re-entry frees the page")
+    sheet.detachedAt = nil
+    d.setProps(el, ["open": .bool(false)])
+    check(pageHit(), "a late close during re-entry frees the page")
+    d.setProps(el, ["open": .bool(true)])
+    // No real UIKit presentation follows in this window. Even a dropped presentation
+    // must release the temporary view once the scheduled flush has run.
+    drainEvents()
+    RunLoop.main.run(until: Date() + 0.02)
+    check(pageHit() && w.subviews.last === page, "a missing presentation leaves no backdrop")
+
+    sheet.controller = c
+    let container = transition()
+    c.commitSheetDismissal(in: container)
+    drainEvents()
+    check(catchesTap(container), "JS refused the swipe: the sheet still takes the tap during exit")
+    d.setProps(el, ["open": .bool(false)])
+    check(!catchesTap(container), "a late close releases the page during exit")
+    d.setProps(el, ["open": .bool(true)])
+    sheet.detachedAt = CACurrentMediaTime()
+    check(!catchesTap(container), "a parked page no longer takes taps during exit")
+    sheet.detachedAt = nil
+    c.view.removeFromSuperview()
+    check(!catchesTap(container), "a sheet gone without didDismiss cannot block the page")
+    container.addSubview(c.view)
+    d.overlays.forgetting(el)
+    check(!catchesTap(container), "unmount releases the page even with open still true")
+}
+
+// A programmatic sheet exit needs an interaction controller. On iOS 26 a window
+// can hit-test the page correctly and UIKit still drops that touch before sendEvent.
+MainActor.assumeIsolated {
+    for childMode: NNOverlayController.Mode? in [nil, .sheet, .modal] {
+        let d = NNDocument(styles: batchStyles, fonts: fonts, env: NNStyleEnv(dark: false, width: 402, height: 874))
+        let host = UIViewController(), window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        func make(_ mode: NNOverlayController.Mode) -> (NNElement, NNOverlayController) {
+            let el = d.createElement("nn-overlay", props: ["kind": .string("drawer"), "open": .bool(true)])
+            let sheet = d.overlays.overlay(el)!
+            sheet.decision = (mode == .sheet ? .sheet : .modal, "test")
+            let c = NNOverlayController(content: sheet, document: d, mode: mode, regularWidth: false)
+            sheet.controller = c
+            return (el, c)
+        }
+        var sheets = [make(.sheet)]
+        let parent = sheets[0].1
+        if childMode == nil, let sheet = parent.sheetPresentationController {
+            sheet.detents = [.medium(), .large()]
+            sheet.selectedDetentIdentifier = .medium
+        }
+        if let childMode {
+            // simctl spawn has no scene to finish presenting the parent. Link the child first.
+            sheets.append(make(childMode))
+            window.addSubview(parent.view)
+            parent.present(sheets[1].1, animated: false)
+        }
+        host.present(parent, animated: false)
+        check(parent.presentingViewController === host && parent.transitioningDelegate == nil, "UIKit owns the sheet until JS closes it")
+        if childMode != nil { check(parent.presentedViewController === sheets[1].1, "both controllers are presented before unmount") }
+        for (el, _) in sheets { d.overlays.forgetting(el) }
+        for (_, c) in sheets {
+            let delegate = c.transitioningDelegate
+            let animator = delegate?.animationController?(forDismissed: c)
+            let interaction = animator.flatMap { delegate?.interactionControllerForDismissal?(using: $0) }
+            if childMode == .modal {
+                check(delegate == nil, "a mixed stack keeps UIKit's dismissal")
+            } else {
+                check(interaction != nil, "each dismissed sheet needs an interactive exit for page taps (stacked: \(childMode != nil))")
+                // No scene here to sample the fade. Check its public destination on each sheet.
+                let sheet = c.sheetPresentationController
+                check(sheet?.largestUndimmedDetentIdentifier == (childMode == nil ? .medium : .large),
+                      "the exit undims the page through the current detent (stacked: \(childMode != nil))")
+            }
+        }
     }
 }
 

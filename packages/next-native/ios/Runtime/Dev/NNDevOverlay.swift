@@ -66,6 +66,40 @@ final class NNDevOverlay: NSObject, UIGestureRecognizerDelegate {
     /// route renders and the browser's progress bar, instead of a blank page that looks frozen.
     var busy = false { didSet { mark.isDrawing = busy || isPill } }
 
+    var buttonVisible: Bool {
+        !isCovered && button.window?.isHidden == false && !stage.isHidden && !button.isHidden && button.alpha > 0
+    }
+
+    /// A plain dev load leaves the button at its usual size.
+    // Let UIKit move the ring with the mark in the menu's spring while the arc spins independently.
+    private var ring: UIView?
+    var loading: Bool {
+        get { ring != nil }
+        set {
+            guard newValue != loading else { return }
+            guard newValue else { ring?.removeFromSuperview(); ring = nil; return }
+            let host = UIView()
+            host.isUserInteractionEnabled = false
+            host.center = mark.center
+            let arc = CAShapeLayer()
+            arc.path = UIBezierPath(arcCenter: .zero, radius: 18, startAngle: 0, endAngle: .pi * 1.4, clockwise: true).cgPath
+            arc.fillColor = nil
+            arc.strokeColor = mark.tintColor.resolvedColor(with: mark.traitCollection).cgColor
+            arc.lineWidth = 2
+            arc.lineCap = .round
+            host.layer.addSublayer(arc)
+            button.content.addSubview(host)
+            ring = host
+            if !UIAccessibility.isReduceMotionEnabled {
+                let spin = CABasicAnimation(keyPath: "transform.rotation")
+                spin.byValue = 2 * Double.pi
+                spin.duration = 0.85
+                spin.repeatCount = .infinity
+                arc.add(spin, forKey: "spin")
+            }
+        }
+    }
+
     /// The app waits on next dev for the route `compiling`, which it compiles (NNDevClient): the button grows into a pill,
     /// its mark drawing itself and `Next.js compiling /todos…` beside it (next dev's indicator says `Compiling` beside its N
     /// in the browser), and shrinks back when the page arrives (nil). The page's own centred spinner stays hidden meanwhile
@@ -231,6 +265,7 @@ final class NNDevOverlay: NSObject, UIGestureRecognizerDelegate {
         let bottom = min(host.bounds.height - safe.bottom, bar ?? .infinity) - 8
         area = CGRect(x: safe.left + 12, y: safe.top + 8, width: host.bounds.width - safe.left - safe.right - 24, height: bottom - safe.top - 8)
         menu.layout()
+        ring?.center = mark.center
     }
 
     /// `body`, as one spring (at once with Reduce Motion, or off screen).

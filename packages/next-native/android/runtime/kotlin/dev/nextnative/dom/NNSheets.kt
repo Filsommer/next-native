@@ -24,8 +24,8 @@
 //   * `position: fixed` boxes inside a sheet's content (an inline Select's positioner in a Sheet) go to the top fixed
 //     layer, above the sheets (NNPositioning).
 // Events to JS on the nn-overlay (after main reports): opened, dismiss {reason: swipe | outside-press | escape-key},
-// closed, snapPointChange {index, snapPoint}. A user dismissal takes the sheet down first and asks JS after, as UIKit
-// does: kept open (preventDefault), it is presented again.
+// closed, snapPointChange {index, snapPoint}. A user dismissal asks JS as the exit starts. If kept open
+// (preventDefault), the sheet is presented again after the exit.
 
 package dev.nextnative.dom
 
@@ -48,7 +48,7 @@ class NNSheetSpec(
     @JvmField val route: Boolean,
     /** False: main takes it down (JS closed it), then reports `gone`. */
     @JvmField val open: Boolean,
-    /** A drag or a tap on the scrim may take it down (not an AlertDialog's). Back always may (Escape on the web). */
+    /** A tap on the scrim may take it down. Back always may (Escape on the web). */
     @JvmField val dismissible: Boolean,
     @JvmField val width: Int,
     @JvmField val contentHeight: Int,
@@ -85,6 +85,7 @@ class NNSheetSpec(
     /** A vaul Drawer's `fadeFromIndex` (0: none): no scrim at the detents below it, fading in on the way to it (iOS:
      *  largestUndimmedDetentIdentifier). */
     @JvmField val fadeFrom: Int = 0,
+    @JvmField val swipeDismissible: Boolean = dismissible,
 )
 
 class NNSheet internal constructor(val key: String, val route: Boolean, document: NNDocument) {
@@ -689,6 +690,7 @@ class NNSheets internal constructor(private val document: NNDocument) {
             val selected = snaps?.indexOf(el?.props?.get("snapPoint")?.string)?.coerceAtLeast(0) ?: 0
             val modal = sheet.route || !nonModal(el)
             NNSheetSpec(sheet.key, sheet.root, sheet.route, open = !sheet.closing, dismissible = dismissible,
+                swipeDismissible = if (sheet.route) dismissible else el?.props?.get("swipeDismissible")?.bool ?: dismissible,
                 width = Math.round(sheet.width * d), contentHeight = Math.round(sheet.contentHeight * d),
                 surface = if (style == 2) NNColor(0.0, 0.0, 0.0, 0.0) else surface,
                 dark = document.env.dark, snapPoints = snaps, snapPoint = selected, rem = document.rootRem.toFloat(),
@@ -807,13 +809,18 @@ class NNSheets internal constructor(private val document: NNDocument) {
         sheet.element?.let { send(it, "opened", emptyMap()) }
     }
 
-    /** Main took the sheet down: after JS closed it (`reason` null: `closed`), or the user did (a drag, a tap on the
-     *  scrim, back: `dismiss {reason}`, then `closed` once JS has closed it; kept open, it is presented again). */
-    fun gone(key: String, reason: String?) {
+    /** A modal dismissal has committed. Dispatch before any input on the exposed page. */
+    fun commitDismiss(key: String, reason: String) {
+        val sheet = overlaySheets.values.firstOrNull { it.key == key && !it.closing } ?: return
+        val el = sheet.element ?: return
+        if (document.element(el.id) === el) document.dispatch("dismiss", el, mapOf("reason" to reason), bubbles = false)
+    }
+
+    /** Main finished the exit. Send closed once JS has closed the sheet, or present it again. */
+    fun gone(key: String) {
         val (el, sheet) = overlaySheets.entries.firstOrNull { it.value.key == key }?.toPair() ?: return
+        // A handler can unmount the overlay with its last open prop still true.
         if (document.element(el.id) !== el) { overlaySheets.remove(el); drop(sheet); return }
-        // JS commits inside the call: whether it closed shows at once
-        if (reason != null && !sheet.closing) document.dispatch("dismiss", el, mapOf("reason" to reason), bubbles = false)
         if (el.props["open"]?.bool != true) {
             overlaySheets.remove(el)
             drop(sheet)

@@ -14,6 +14,7 @@ globalThis.__scenario = [
       var o = overlay();
       nn.check(o && o.props.kind === "drawer" && o.props.open === true, "the drawer's nn-overlay, open: " + JSON.stringify(o && o.props));
       nn.check(o.props.grabber === false, "no system grabber (MAIN: " + JSON.stringify(o.props.grabber) + ")");
+      nn.check(o.props.dismissible === false && o.props.swipeDismissible === true, "disablePointerDismissal still allows a swipe");
       nn.check(!!nn.find(o.id, function (n) { return n.props.className === "app-grabber"; }), "the app's handle is in the sheet");
     },
   },

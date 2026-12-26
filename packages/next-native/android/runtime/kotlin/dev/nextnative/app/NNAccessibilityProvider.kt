@@ -537,7 +537,12 @@ class NNAccessibilityProvider(private val host: NNScreenView, private val screen
                 if (!activates(s.node) || s.node.disabled || s.elementId == 0) return false
                 val document = screen.document
                 val id = s.elementId
-                NNCore.post { document.element(id)?.let { document.click(it) } }
+                NNCore.post {
+                    val element = document.element(id) ?: return@post
+                    // TalkBack can click without ACTION_FOCUS. The handler may move focus itself.
+                    document.pointerInput = false
+                    document.click(element)
+                }
                 lastFocus = virtualViewId
                 send(virtualViewId, AccessibilityEvent.TYPE_VIEW_CLICKED)
                 return true

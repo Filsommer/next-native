@@ -138,13 +138,12 @@ class NNSheetLayer(context: Context) : dev.nextnative.render.NNFillGroup(context
     /** NNInput: the box under (`x`, `y`) in the topmost covering sheet's content; null (and `blocked`) when a sheet
      *  covers the point without content there (the scrim, the handle). */
     fun hitTest(input: NNInput, x: Float, y: Float): NNInput.Hit? {
-        val top = sheets.values.filter { it.covers || it.holds(x - it.left, y - it.top) }.maxByOrNull { it.spec.order } ?: return null
+        val top = sheets.values.filter { it.takes(x - it.left, y - it.top) }.maxByOrNull { it.spec.order } ?: return null
         return top.hitContent(input, x - top.left, y - top.top)
     }
 
-    /** A sheet takes a touch at (`x`, `y`) (this layer's coordinates): a modal one covers the screen, a persistent one
-     *  (NNSheetSpec.modal false) only its panel; the page behind takes the rest. */
-    fun takes(x: Float, y: Float): Boolean = sheets.values.any { it.covers || it.holds(x - it.left, y - it.top) }
+    /** A sheet takes a touch at (`x`, `y`) in this layer's coordinates. */
+    fun takes(x: Float, y: Float): Boolean = sheets.values.any { it.takes(x - it.left, y - it.top) }
 
     // a touch on the layer outside every sheet (none covers) goes to the views below
     override fun onTouchEvent(event: MotionEvent): Boolean = false
@@ -208,9 +207,7 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
         private set(v) {
             val was = onScreen
             field = v
-            // off or gone: no touch reaches it (its scrim would take them), nothing draws
-            val shown = v == State.ENTERING || v == State.UP || v == State.LEAVING
-            visibility = if (shown) View.VISIBLE else View.INVISIBLE
+            updateVisibility()
             if (v == State.GONE && removeWhenGone) layer.removeSheet(this) else layer.changed()
             if (was != onScreen) NNToastLayer.current?.restack() // the toasts go below it or above again
         }
@@ -222,16 +219,23 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
     val isUp: Boolean get() = state == State.ENTERING || state == State.UP || state == State.OFF && entersByItself
     /** On screen: coming in, up or going. */
     val onScreen: Boolean get() = state != State.GONE && state != State.OFF
-    /** It takes the touches over the screen (the scrim is there): a modal sheet on screen. */
-    val covers: Boolean get() = onScreen && spec.modal
+    /** The panel can finish leaving before nn-core removes it or re-presents it after a refusal. */
+    val covers: Boolean get() = spec.modal && (onScreen ||
+        state == State.GONE && dismissedByUser && !spec.route && spec.open && !removeWhenGone)
+
+    // Keep the transparent scrim in Android's touch order until JS accepts the dismissal.
+    private fun updateVisibility() {
+        visibility = if (onScreen || covers) View.VISIBLE else View.INVISIBLE
+    }
+
     /** A persistent sheet on screen takes a touch on its panel. */
     fun holds(x: Float, y: Float): Boolean = onScreen && !spec.modal && inPanel(x, y)
     /** A persistent sheet's room for the app's tab bar below it (px; the keyboard covers both). */
     private val barRoom: Int get() = if (spec.modal) 0 else spec.barBottom
     /** A route sheet waits for the navigator to bring it in (enter); an overlay's comes in by itself. */
     private val entersByItself: Boolean get() = !spec.route
-    /** Called once a route sheet's own exit (a drag, the scrim) ended; the navigator pops its entries. */
-    private var userReason: String? = null
+    /** A user dismissal waits for gone before an open spec can present the sheet again. */
+    private var dismissedByUser = false
 
     // geometry (px): the panel's height, its resting translation (a detent) and the detents
     private var panelHeight = 0
@@ -280,8 +284,11 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
             !next.open && (state == State.UP || state == State.ENTERING || state == State.OFF) -> dismiss(null, 0f)
             // opened again while going; a route sheet's exit is the navigator's (its pages pop when it ends) unless `vanish`
             // began it: its spec stays open, and a commit of the page it takes down must not bring it back
-            next.open && state == State.LEAVING && userReason == null && (!next.route || vanishing) -> enter(animated = true)
-            next.open && state == State.GONE && !next.route -> { userReason = null; enter(animated = true) } // kept open after a dismissal
+            next.open && state == State.LEAVING && !dismissedByUser && (!next.route || vanishing) -> enter(animated = true)
+            // Until gone has been processed, queued commits can still say open for the presentation we just left.
+            // Only a new presentation (including one JS kept open) has a new order.
+            next.open && state == State.GONE && !next.route && next.order != old.order -> enter(animated = true)
+            state == State.GONE -> updateVisibility() // a close can arrive after the animation
             next.open && state == State.OFF && entersByItself -> post { if (state == State.OFF) enter(animated = true) }
             // a route sheet the navigator did not bring in (a slot filled on a page already shown): in by itself
             next.open && state == State.OFF && next.route -> post { if (state == State.OFF && layer.screen?.hasShown == true && layer.isShown) enter(animated = true) }
@@ -461,10 +468,11 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
 
     /** In from below (or at rest at once: `animated` false), the scrim fading in. */
     fun enter(animated: Boolean, then: (() -> Unit)? = null) {
+        removeWhenGone = false // Re-entry cancels any removal requested by the interrupted vanish.
         // the slide needs the geometry: once laid out (the transaction that creates a sheet adds its view)
         if (width == 0 && animated) { state = State.ENTERING; post { if (state == State.ENTERING) enter(animated, then) }; return }
         state = State.ENTERING
-        userReason = null
+        dismissedByUser = false
         if (animated) NNDevHooks.keyboardTrace?.invoke("sheet enters", -1) // (test hooks: the keyboard's timing vs the sheet)
         panel.animate().cancel(); scrim.animate().cancel()
         if (!animated) {
@@ -519,10 +527,16 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
         then?.invoke()
     }
 
-    /** JS closed it (`reason` null), or the user did: out, then nn-core (or the navigator) hears it. */
+    /** JS closed the sheet (`reason` null), or the user requested a close. */
     fun dismiss(reason: String?, velocity: Float) {
         if (state == State.LEAVING || state == State.GONE) return
-        userReason = reason
+        dismissedByUser = reason != null
+        // Let JS close before the next tap can open another sheet. Keep the panel until the
+        // animation ends: gone still delivers closed or re-presents a sheet JS kept open.
+        if (reason != null) layer.screen?.let { s ->
+            val key = spec.key
+            NNCore.post { s.document.sheets.commitDismiss(key, reason) }
+        }
         exit(velocity) { left() }
     }
 
@@ -536,7 +550,7 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
                 settle(rest, SETTLE_MS)
                 return
             }
-            userReason = reason
+            dismissedByUser = true
             exit(velocity) { state = State.GONE; layer.screen?.let { NNNavigator.routeSheetDismissed(it) } }
             return
         }
@@ -547,8 +561,7 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
         state = State.GONE
         val s = layer.screen ?: return
         val key = spec.key
-        val reason = userReason
-        NNCore.post { s.document.sheets.gone(key, reason) }
+        NNCore.post { s.document.sheets.gone(key) }
     }
 
     /** Down off screen with the scrim fading out (`velocity`: a fling's, px/s, downwards). */
@@ -605,10 +618,17 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
     private var tracker: VelocityTracker? = null
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
 
-    /** A persistent sheet takes the touches that go down on its panel only: the panel reaches below its clip (a detent:
-     *  behind the tab bar), where its scroll view would take what is the app's own bar's (app/NNTabBarSlot). */
+    /** NNInput and Android must agree on the down. Only an accepted overlay close exposes
+     *  the page during exit. The moving panel itself still absorbs the whole gesture. */
+    fun takes(x: Float, y: Float): Boolean {
+        if (state == State.GONE) return covers
+        val closed = state == State.LEAVING && !spec.route && (!spec.open || removeWhenGone)
+        return onScreen && (spec.modal && !closed || inPanel(x, y))
+    }
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN && !spec.modal && !holds(ev.x, ev.y)) return false
+        if (state == State.GONE) return covers // absorb without starting a scrim tap during re-entry
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN && !takes(ev.x, ev.y)) return false
         return super.dispatchTouchEvent(ev)
     }
 
@@ -735,7 +755,7 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
         val top = detents.minOrNull() ?: 0f
         val lowest = detents.maxOrNull() ?: 0f
         if (t < top) t = top - rubber(top - t) // above the highest detent: resists
-        if (t > lowest && (!spec.dismissible || !spec.modal)) t = lowest + rubber(t - lowest) // not dismissible, persistent: resists
+        if (t > lowest && (!spec.swipeDismissible || !spec.modal)) t = lowest + rubber(t - lowest) // not dismissible, persistent: resists
         panel.translationY = t
         scrim.alpha = scrimFor(t)
     }
@@ -760,9 +780,9 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
         val projected = t + velocity * FLING_PROJECTION
         val lowest = detents.maxOrNull() ?: 0f
         // a persistent sheet pulled below its lowest detent springs back and asks JS (UIKit's didAttemptToDismiss)
-        if (!spec.modal && (t > lowest + ASK_PULL * d || velocity > DISMISS_VELOCITY * d && t > lowest)) {
+        if (spec.swipeDismissible && !spec.modal && (t > lowest + ASK_PULL * d || velocity > DISMISS_VELOCITY * d && t > lowest)) {
             askDismiss()
-        } else if (spec.dismissible && spec.modal && (projected > lowest + (panelHeight - lowest) * 0.5f || velocity > DISMISS_VELOCITY * d && t > lowest)) {
+        } else if (spec.swipeDismissible && spec.modal && (projected > lowest + (panelHeight - lowest) * 0.5f || velocity > DISMISS_VELOCITY * d && t > lowest)) {
             dismissByUser("swipe", max(velocity, 0f))
             return
         }
@@ -794,7 +814,7 @@ class NNSheetView(context: Context, private val layer: NNSheetLayer, spec: NNShe
     /** The content's box under (`x`, `y`) (this view's coordinates), null when the point is on the scrim, the handle
      *  or the surface around the content. */
     fun hitContent(input: NNInput, x: Float, y: Float): NNInput.Hit? {
-        if (!inPanel(x, y)) return null
+        if (state == State.LEAVING || state == State.GONE || !inPanel(x, y)) return null
         val c = content ?: return null
         // panel → scroll → content: their translations and scroll offsets
         val px = x - panel.left

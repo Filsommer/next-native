@@ -287,6 +287,7 @@ final class NNRouter: UIViewController, NNNavigator, UIGestureRecognizerDelegate
         if #available(iOS 26, *) { env.liquidGlass = true } // before the first render: <html data-nn-glass> (NNTreeRenderer)
         env.reduceTransparency = UIAccessibility.isReduceTransparencyEnabled // (no glass drawn under it)
         let document = NNDocument(styles: bundle.styles, fonts: bundle.fonts, env: env)
+        document.inputModality = NNApplication.inputModality
         document.resolveAsset = bundle.resolveAsset
         document.images = bundle.manifest.images
         let screen = NNScreenController(route: route, document: document, overrides: nnGeneratedOverrides)

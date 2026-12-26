@@ -8,6 +8,7 @@ import { page } from "./viewport.js";
 // background, not faded out (opacity 0, unless a fade runs: a closed menu's backdrop, `opacity-0`, draws nothing). The
 // rects of what takes touches (not `pointer-events: none`: a click-through box's children may) take them there; a touch
 // elsewhere goes to the native page and is a press outside here.
+const FOCUS_RING_MAX = 8; // CSS px
 const INK_MAX = 96; // CSS px
 
 // Computed shadows have px lengths. Ignore commas inside colors and leave the hit box alone.
@@ -18,7 +19,7 @@ function shadowInk(ink, out, value, rings, el) {
     const lengths = shadow.match(/-?[\d.]+px/g);
     if (!lengths || lengths.length < 2) continue;
     const [x, y, blur = 0, spread = 0] = lengths.map(parseFloat);
-    if (rings && !x && !y && !blur && spread > 0 && spread <= 8 && el.contains(document.activeElement)) {
+    if (rings && !x && !y && !blur && spread > 0 && spread <= FOCUS_RING_MAX && el.contains(document.activeElement)) {
       rings.set(el, Math.max(rings.get(el) || 0, spread));
     }
     const radius = spread + 1.5 * blur;
@@ -65,6 +66,14 @@ export function watchOverlays(container, post, reportField) {
     const dropping = preview;
     preview = null;
     const c = container.getBoundingClientRect(), ink = [0, 0, 0, 0], rects = [];
+    // WebKit can paint focus before the outset round trip. A popup then snapshots
+    // that clipped paint. Keep the field and its :focus-within wrapper at a stable
+    // origin from the first paint, without changing their touch rectangles.
+    const reserve = webkit ? new Set() : null;
+    if (reserve) for (const field of container.querySelectorAll(`input:is(${TRIGGER})`)) {
+      reserve.add(field);
+      reserve.add(field.parentElement);
+    }
     let animated = false;
     const walk = (parent, clipped) => { // (fixed boxes anywhere; the ink of what no clipping or faded box holds)
       for (const el of parent.children) {
@@ -116,7 +125,7 @@ export function watchOverlays(container, post, reportField) {
           // On blur native can shrink the WebView one paint before the page
           // removes its matching offset. Keep small focus rings reserved on
           // the returning field or its wrapper, without enlarging hit rects.
-          const reserved = focusRings?.get(el);
+          const reserved = reserve?.has(el) ? FOCUS_RING_MAX : focusRings?.get(el);
           if (reserved) for (let i = 0; i < 4; i++) {
             const edge = Math.ceil(out[i] + reserved);
             if (edge <= INK_MAX) ink[i] = Math.max(ink[i], edge);

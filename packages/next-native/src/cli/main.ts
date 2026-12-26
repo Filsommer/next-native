@@ -10,6 +10,7 @@ const usage = `Usage: next-native <command> [options]
                                 [--no-build-server]
                e.g. dev ios · dev android · dev ios android · dev ios --device android --device (the phones)
                no --device: a simulator / the online emulator (boots one if no devices are online); bare --device: the connected phone;
+               --host <name|IPv4>   hostname or IPv4 address the iPhone uses to reach this Mac (ios --device)
                next dev: this app's running one is used, else a free port from --port; companion: a free one from 3101
                --no-prewarm: next dev compiles each page on its first visit only (default: the pages the app links to, in the background)
   go           [--ios|--android] [--port 3000] [--companion-port 3101]   try the app in Next Native Go on a phone (still
@@ -19,7 +20,7 @@ const usage = `Usage: next-native <command> [options]
                updates.publicKeys (the app would never update over the air; docs/guides/ota-signing.md); this flag goes on
                --archive [--no-export]: the App Store .xcarchive, then its .ipa (never uploaded; docs/guides/store-release.md)
   run ios      [--release] [--sim <udid>] [--device [id]] [--skip-next-build]
-  preview ios|android [--sim <udid>] [--device [id]] [--serial <id>] [--port <n>] [--skip-next-build]
+  preview ios|android [--sim <udid>] [--device [id]] [--serial <id>] [--host <name|IPv4>] [--port <n>] [--skip-next-build]
                the production build (next build + next start on this Mac) in a release app beside the dev build
   bench ios    [--runs 20] [--sim <udid>] [--device [id]] [--expo-app <ExpoBaseline.app>] [--skip-next-build]
   build android  [--release|--debug] [--aab] [--skip-next-build] [--server-deployment] [--bundle-only] [--allow-unsigned-server]

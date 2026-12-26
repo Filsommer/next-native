@@ -307,7 +307,13 @@ final class NNAXElement: UIAccessibilityElement {
         if let card = card(of: node) { return activate(card) } // a card's text: the card (not a tap at the text's centre)
         guard let el = node.element, NNAccessibility.interactiveRoles.contains(node.role) || node.role == "image" && el.closest({ $0.tag == "a" }) != nil,
               let doc = NNDocument.of(el), !node.disabled else { return false }
-        doc.click(el)
+        return activate(el, in: doc)
+    }
+
+    static func activate(_ element: NNElement, in document: NNDocument) -> Bool {
+        // A click handler can move focus before VoiceOver sends any other input.
+        document.pointerInput = false
+        document.click(element)
         return true
     }
 

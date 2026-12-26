@@ -1005,9 +1005,12 @@ final class NNWebIslandView: UIView, NNHostedElementView, NNKeyboardField {
         reach = 0 // the layer is the screen's
         orderOverlay(host)
         // Keep the last composited trigger in the card until the portal is ready.
+        // Ink can grow before WebKit commits its new origin. Snapshot in the card's coordinates
+        // so the last composited frame stays in place, including the focus ring.
+        let crop = paintedBounds
         if host.fixedZ == nil, !bounds.isEmpty,
-           let still = resizableSnapshotView(from: bounds, afterScreenUpdates: false, withCapInsets: .zero) {
-            still.frame = bounds
+           let still = resizableSnapshotView(from: crop, afterScreenUpdates: false, withCapInsets: .zero) {
+            still.frame = crop
             still.isUserInteractionEnabled = false
             addSubview(still)
             promotionSnapshot = still
@@ -1055,6 +1058,10 @@ final class NNWebIslandView: UIView, NNHostedElementView, NNKeyboardField {
         webView?.layer.opacity = 1
     }
 
+    private var paintedBounds: CGRect {
+        bounds.inset(by: UIEdgeInsets(top: -ink.top, left: -ink.left, bottom: -ink.bottom, right: -ink.right))
+    }
+
     /// The page back in the island's box.
     private func leaveOverlay() {
         guard let host = overlayHost, let webView else { return }
@@ -1062,8 +1069,7 @@ final class NNWebIslandView: UIView, NNHostedElementView, NNKeyboardField {
         // Keep only the visible card, never a screen-sized copy of the popup.
         // Include the same paint outsets as the returning WebView. Cropping
         // to layout bounds briefly cuts off a still-focused field's ring.
-        let painted = bounds.inset(by: UIEdgeInsets(top: -ink.top, left: -ink.left, bottom: -ink.bottom, right: -ink.right))
-        let box = convert(painted, to: host).intersection(host.bounds)
+        let box = convert(paintedBounds, to: host).intersection(host.bounds)
         if promotionSnapshot == nil, host.fixedZ == nil, window != nil, !box.isEmpty,
            let still = host.resizableSnapshotView(from: box, afterScreenUpdates: false, withCapInsets: .zero) {
             still.frame = host.convert(box, to: self)

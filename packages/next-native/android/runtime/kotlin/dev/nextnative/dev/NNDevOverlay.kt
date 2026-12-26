@@ -146,6 +146,35 @@ class NNDevOverlay(val activity: Activity) {
     var busy = false
         set(value) { field = value; mark.drawing = value || isPill }
 
+    // The menu reuses the button's surface and the inspector panel sits above it.
+    val buttonVisible: Boolean get() = !isOpen && !inspecting() && !covered() && button.isShown && button.alpha > 0f
+
+    /** A plain dev load leaves the button at its usual size. */
+    private var ring: View? = null
+    var loading: Boolean
+        get() = ring != null
+        set(value) {
+            if (value == loading) return
+            if (!value) { ring?.let { button.content.removeView(it) }; ring = null; return }
+            val arc = object : View(activity) {
+                val pen = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    style = android.graphics.Paint.Style.STROKE
+                    strokeCap = android.graphics.Paint.Cap.ROUND
+                    strokeWidth = dp(2f)
+                }
+                override fun onDraw(canvas: android.graphics.Canvas) {
+                    pen.color = mark.color
+                    val spin = android.animation.ValueAnimator.areAnimatorsEnabled()
+                    val angle = if (spin) android.os.SystemClock.uptimeMillis() % 850 * 360f / 850 else 0f
+                    canvas.drawArc(dp(1f), dp(1f), dp(37f), dp(37f), angle, 252f, false, pen)
+                    if (spin) postInvalidateOnAnimation()
+                }
+            }
+            button.content.addView(arc)
+            arc.put(markAt.x - dp(19f), markAt.y - dp(19f), dp(38f), dp(38f))
+            ring = arc
+        }
+
     /** The app waits on next dev compiling the route `compiling` (NNDevClient): the button grows into a pill, its mark
      *  drawing itself and `Next.js compiling /todos…` beside it (next dev's indicator says `Compiling` beside its N in the
      *  browser), and shrinks back when the page arrives (null). A wait without a compile (a slow server) leaves it a
@@ -341,6 +370,7 @@ class NNDevOverlay(val activity: Activity) {
 
     private fun render() {
         if (!::menu.isInitialized) return
+        if (loading && !buttonVisible) loading = false
         button.error = hasErrors && !isOpen && !isPill // (compiling is normal work: the pill is neutral, the badge says the errors)
         mark.color = if (!button.error && (highlighted() || inspecting())) button.colors.accent else button.ink
         val visible = showsFPS && !isOpen && !isPill

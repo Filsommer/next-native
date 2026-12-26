@@ -37,9 +37,10 @@ fun main() {
     val barH = 200
     val unsafe = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)
     val box = unsafe.javaClass.getMethod("allocateInstance", Class::class.java).invoke(unsafe, NNBox::class.java) as NNBox // (never read here)
-    fun spec(modal: Boolean, barBottom: Int) = NNSheetSpec("s", box, route = false, open = true, dismissible = false, width = w, contentHeight = 3000, surface = null,
-        dark = false, snapPoints = listOf("0.2", "1"), snapPoint = 0, rem = 16f, clearsBottom = true, haptics = false, order = 1, style = 0, grabber = true,
-        cornerRadius = null, z = 0, label = "drawer", modal = modal, barBottom = barBottom)
+    fun spec(modal: Boolean, barBottom: Int, open: Boolean = true, route: Boolean = false, dismissible: Boolean = false) =
+        NNSheetSpec("s", box, route = route, open = open, dismissible = dismissible, width = w, contentHeight = 3000, surface = null,
+            dark = false, snapPoints = listOf("0.2", "1"), snapPoint = 0, rem = 16f, clearsBottom = true, haptics = false, order = 1, style = 0, grabber = true,
+            cornerRadius = null, z = 0, label = "drawer", modal = modal, barBottom = barBottom)
 
     for (modal in listOf(false, true)) {
         val log = ArrayList<String>()
@@ -61,12 +62,13 @@ fun main() {
         layout()
         sheet.showAtRest()
         sheet.requestLayout(); layout()
-        fun touch(vararg ys: Float): List<String> {
+        fun touch(vararg ys: Float, afterDown: (() -> Unit)? = null): List<String> {
             log.clear()
             val t = SystemClock.uptimeMillis()
             for ((i, y) in ys.withIndex()) {
                 val e = MotionEvent.obtain(t, t + i * 16L, if (i == 0) MotionEvent.ACTION_DOWN else MotionEvent.ACTION_MOVE, 400f, y, 0)
                 root.dispatchTouchEvent(e); e.recycle()
+                if (i == 0) afterDown?.invoke()
             }
             val e = MotionEvent.obtain(t, t + ys.size * 16L, MotionEvent.ACTION_UP, 400f, ys.last(), 0)
             root.dispatchTouchEvent(e); e.recycle()
@@ -77,10 +79,45 @@ fun main() {
         val edge = touch(h - barH + 2f)
         val above = touch(h - barH - 40f)
         val page = touch(400f)
+        if (modal) {
+            // The outside tap dismisses only the top sheet. JS unmounts it during exit.
+            val initial = spec(true, 0, dismissible = true)
+            val top = NNSheetView(context, layer, initial)
+            layer.addView(top)
+            top.update(initial, View(context))
+            layout()
+            top.showAtRest()
+            val outside = touch(400f, 401f)
+            check(outside.isEmpty() && top.state == NNSheetView.State.LEAVING && sheet.isUp) { "closing tap: $outside" }
+            top.vanish()
+            top.getChildAt(1).translationY += 300f
+            val lower = touch(h - barH - 40f)
+            check(lower == listOf("content DOWN", "content UP")) { "nested: $lower" }
+            check(touch(400f).isEmpty()) { "nested: reached the page" }
+            top.finishAnimation()
+        }
         // a finger that went down on the panel stays the sheet's over the bar
         val down = touch(h - barH - 40f, h - barH / 2f - 10f, h - barH / 2f)
         if (modal) {
             check(listOf(onBar, edge, above, page, down).all { l -> l.none { it.startsWith("bar") || it.startsWith("page") } }) { "$m: takes every touch: $onBar $edge $above $page $down" }
+            for (reason in listOf(null, "escape-key", "outside-press", "swipe")) {
+                sheet.update(spec(true, barH), content)
+                sheet.showAtRest()
+                if (reason != null) sheet.dismissByUser(reason, 0f)
+                check(touch(400f).isEmpty()) { "$reason: still open in JS" }
+                val held = touch(400f, 420f) { sheet.update(spec(true, barH, open = false), content) }
+                check(held.isEmpty()) { "$reason: gesture already on the scrim reached the page: $held" }
+                val drag = touch(400f, 450f, 510f)
+                val expected = listOf("page DOWN", "page MOVE", "page MOVE", "page UP")
+                check(drag == expected && sheet.state == NNSheetView.State.LEAVING) { "$reason: page drag during exit: $drag" }
+                check(touch(h - barH - 40f).isEmpty()) { "$reason: leaving panel took a click or passed it through" }
+                sheet.finishAnimation()
+            }
+            sheet.update(spec(true, barH, route = true), content)
+            sheet.showAtRest()
+            sheet.dismissByUser("swipe", 0f)
+            check(touch(400f).isEmpty()) { "route swipe: the navigator owns the exit" }
+            sheet.finishAnimation()
         } else {
             check(onBar == listOf("bar DOWN", "bar UP")) { "$m: a tap on the app's own bar: $onBar" }
             check(edge == listOf("bar DOWN", "bar UP")) { "$m: a tap at the bar's top edge: $edge" }

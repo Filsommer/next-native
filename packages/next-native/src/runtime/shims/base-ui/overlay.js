@@ -180,6 +180,7 @@ export function renderPortal(ctx, props, attrs) {
     for: ctx.id,
     modal: ctx.modal !== false,
     dismissible: ctx.dismissible,
+    swipeDismissible: ctx.swipeDismissible,
     nested: ctx.parent ? ctx.parent.id : undefined,
     ...ctx.native,
   }, children);

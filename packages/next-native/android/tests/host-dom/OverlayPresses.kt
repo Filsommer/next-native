@@ -149,7 +149,17 @@ fun main() {
     check(r.second == listOf("nested:outside-press")) { "a page press with a Dialog opened from the persistent sheet closes the Dialog only (Chrome 157): $r" }
     r = press(inDialog)
     check(r.second.isEmpty()) { "a press inside that Dialog closes nothing: $r" }
-    shut(nested, sheet)
+    shut(nested)
+    // The sheet layer must receive both policies, even if they change while the sheet is open.
+    for (swipe in listOf(true, false)) {
+        d.setProps(sheet, mapOf("modal" to b(true), "dismissible" to b(!swipe), "swipeDismissible" to b(swipe)))
+        flush()
+        val spec = d.sheets.specs().firstOrNull { it.label == "drawer" && it.open }
+        check(spec != null && spec.modal && spec.swipeDismissible == swipe && spec.dismissible == !swipe) {
+            "expected swipe=$swipe, outside=${!swipe}, got ${spec?.swipeDismissible}, ${spec?.dismissible}"
+        }
+    }
+    shut(sheet)
 
     for (f in failures) println("FAIL overlay presses: $f")
     println("overlay presses: ${checked - failures.size}/$checked passed")

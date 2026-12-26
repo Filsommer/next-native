@@ -76,6 +76,8 @@ globalThis.__scenario = [
     name: "presentation sheet: data-native-overlay sheet and data-presentation; alert dialog not dismissible",
     run: function () {
       nn.tap(nn.byText(-1, "Open sheet"));
+      var sheet = overlay("dialog").props;
+      nn.check(sheet.dismissible === false && sheet.swipeDismissible === true, "closeOnOutsidePress=false still allows a swipe");
       var popup = part(overlay("dialog"), "popup");
       nn.check(popup.props["data-native-overlay"] === "sheet" && popup.props["data-presentation"] === "sheet", "sheet: " + JSON.stringify(popup.props));
       nn.tap(nn.byText(-1, "Delete"));
@@ -142,6 +144,7 @@ globalThis.__scenario = [
       nn.tap(slot(sel, "select-item", "Free"));
       nn.tap(slot(-1, "drawer-trigger"));
       var dr = overlay("drawer");
+      nn.check(dr.props.dismissible === false && dr.props.swipeDismissible === false, "dismissible=false blocks both gestures");
       nn.check(dr && JSON.stringify(dr.props.snapPoints) === '["0.5","1"]' && dr.props.snapPoint === "0.5", "drawer detents: " + JSON.stringify(dr && dr.props));
       nn.tap(nn.byText(-1, "Toast"));
       var toaster = nn.find(-1, function (n) { return n.tag === "nn-toaster"; });

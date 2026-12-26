@@ -15,7 +15,7 @@ import { nextBuild, startNextStart } from '../next.ts';
 import { loadProject, type Project } from '../project.ts';
 import { allowBare, background } from '../util/args.ts';
 import { log, style, UserError } from '../util/log.ts';
-import { freePort, lanAddress } from '../util/net.ts';
+import { freePort, iphoneHost } from '../util/net.ts';
 import { ms, Timeline } from '../util/timeline.ts';
 import { buildIOS, shellNote } from './build.ts';
 import { applyDistDir } from '../../compiler/next-config.ts';
@@ -62,6 +62,7 @@ export async function preview(argv: string[]): Promise<void> {
       sim: { type: 'string' },
       serial: { type: 'string' },
       port: { type: 'string' },
+      host: { type: 'string' },
       headless: { type: 'boolean' },
       'skip-next-build': { type: 'boolean' },
       verbose: { type: 'boolean' },
@@ -69,15 +70,14 @@ export async function preview(argv: string[]): Promise<void> {
   });
   const platform = positionals[0];
   if (platform !== 'ios' && platform !== 'android') throw new UserError(`expected "ios" or "android" (got ${platform ?? 'nothing'})`);
+  const phone = platform === 'ios' && values.device !== undefined;
+  const lan = iphoneHost(phone, values.host);
   const p = loadProject();
   await applyDistDir(p.dir, 'release');
   const problem = withNextNativeProblem(p.dir);
   if (problem) throw new UserError(problem);
   const verbose = !!values.verbose;
   const port = values.port ? Number(values.port) : await freePort(PORT);
-  const phone = platform === 'ios' && values.device !== undefined;
-  const lan = phone ? lanAddress() : null;
-  if (phone && !lan) throw new UserError('no LAN address: the iPhone reaches this Mac over Wi-Fi or Ethernet (connect one)');
   const pp = previewProject(p, `http://${lan ?? 'localhost'}:${port}`);
   const tl = new Timeline({ progress: true });
 

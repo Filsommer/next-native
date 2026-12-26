@@ -204,7 +204,7 @@ test('a Base UI Drawer is a sheet without the system grabber: Base UI has no han
   fs.symlinkSync(path.join(REPO, 'node_modules'), path.join(dir, 'node_modules'));
   fs.mkdirSync(path.join(dir, 'app'));
   fs.writeFileSync(path.join(dir, 'app/lab.tsx'), '"use client";\nimport { Drawer } from "@base-ui/react/drawer";\n'
-    + 'export default function Lab() {\n  return <Drawer.Root open swipeDirection="down" modal><Drawer.Portal><Drawer.Backdrop /><Drawer.Viewport>'
+    + 'export default function Lab() {\n  return <Drawer.Root open swipeDirection="down" modal disablePointerDismissal><Drawer.Portal><Drawer.Backdrop /><Drawer.Viewport>'
     + '<Drawer.Popup className="sheet"><div className="app-grabber" aria-hidden="true" /><Drawer.Title>Market Hours</Drawer.Title>'
     + '<Drawer.Content>rows</Drawer.Content></Drawer.Popup></Drawer.Viewport></Drawer.Portal></Drawer.Root>;\n}\n');
   fs.writeFileSync(path.join(dir, 'package.json'), '{"name":"drawer-lab","private":true}');

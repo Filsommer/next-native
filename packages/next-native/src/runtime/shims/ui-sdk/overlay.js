@@ -115,6 +115,7 @@ export function useSdkRoot(props, kind, defaults = {}, extra) {
   if (!ctx.mounted) presented.current = null;
   else if (presented.current === null) presented.current = presentation === "sheet" || (presentation === "auto" && compactTouch()) ? "sheet" : "";
   ctx.presented = presented.current;
+  if (kind === "drawer" || (kind === "dialog" && ctx.presented === "sheet")) ctx.swipeDismissible = dismissible;
   // a controller's open() resolves when it closes again
   const wasOpen = useRef(ctx.open);
   useLayoutEffect(() => {

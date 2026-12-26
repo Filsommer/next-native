@@ -495,7 +495,13 @@ test('other machines (dev --device) only load the dev bundle, with the session t
   const req = (remoteAddress: string, path: string, headers: Record<string, string> = {}) =>
     ({ socket: { remoteAddress }, headers: { host: '192.168.1.5:3101', ...headers }, method: 'GET' }) as unknown as http.IncomingMessage;
   const url = (p: string) => new URL(p, 'http://companion');
-  const lan = { token: 't0k3n' };
+  const lan = { token: 't0k3n', host: 'mini.local' };
+  const named = { host: 'mini.local:3101' };
+  assert.equal(refusal(req('192.168.1.9', '/', named), url('/__nn/ws?token=t0k3n'), lan), null);
+  assert.match(refusal(req('192.168.1.9', '/', named), url('/__nn/ws'), lan)!, /needs the session token/);
+  assert.match(refusal(req('192.168.1.9', '/', named), url('/__nn/logs?token=t0k3n'), lan)!, /only available on this Mac/);
+  assert.match(refusal(req('127.0.0.1', '/', named), url('/__nn/logs'), lan)!, /not allowed/);
+  assert.match(refusal(req('192.168.1.9', '/', { host: 'other.local:3101' }), url('/__nn/ws?token=t0k3n'), lan)!, /not allowed/);
   assert.match(refusal(req('192.168.1.9', '/'), url('/__nn/manifest.json'), undefined)!, /only accepts connections from this Mac/);
   assert.equal(refusal(req('192.168.1.9', '/'), url('/__nn/manifest.json?token=t0k3n'), lan), null);
   assert.equal(refusal(req('::ffff:192.168.1.9', '/', { 'x-nn-token': 't0k3n' }), url('/__nn/islands.js'), lan), null);

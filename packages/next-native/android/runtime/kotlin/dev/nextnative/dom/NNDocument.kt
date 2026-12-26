@@ -1468,7 +1468,13 @@ class NNDocument(styles: NNStyleTable, fonts: NNFonts, env: NNStyleEnv) {
     /** The last focused radio of each group. Weak keys do not keep removed controls alive. */
     internal var visitedRadios: java.util.WeakHashMap<NNElement, String>? = null
     var focusVisible = false
-    var pointerInput = false
+    // Screens share the last input, including a tab built before the tap that reveals it.
+    // The activity writes on main and focus reads on nn-core.
+    class InputModality { @Volatile var pointer = false }
+    var inputModality = InputModality()
+    var pointerInput: Boolean
+        get() = inputModality.pointer
+        set(value) { inputModality.pointer = value }
     /** Main hears where focus went (app/NNScreen: TalkBack follows it). */
     var onFocus: ((NNElement) -> Unit)? = null
     /** Live regions (dom/NNLiveRegions): `aria-live` / status / alert elements and what they said last. */

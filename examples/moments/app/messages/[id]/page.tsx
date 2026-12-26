@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
-import { people } from "../../../people";
-import Messages from "../Messages";
+import { people } from "../../people";
+import { SideNav } from "../../side-nav";
+import Messages from "../../(tabs)/messages/Messages";
 
 // The demo only has the conversations below. No server creates extra ones.
 export const dynamicParams = false;
@@ -13,5 +14,12 @@ export default async function Conversation({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const user = Number(id);
   if (!Number.isInteger(user) || user < 1 || user >= people.length) notFound();
-  return <Messages user={user} />;
+  return (
+    <>
+      <main className="stage chat-page">
+        <Messages user={user} />
+      </main>
+      <SideNav current="/messages" />
+    </>
+  );
 }

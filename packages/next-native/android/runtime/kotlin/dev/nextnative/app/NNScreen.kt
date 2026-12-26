@@ -230,6 +230,7 @@ class NNScreen(bundle: NNBundle, route: String) : NNDocumentDelegate {
 
     // nn-core
     val document = NNDocument(bundle.styles, bundle.fonts, NNStyleEnv(dark = false, width = 0.0, height = 0.0, platform = "android", deviceKind = NNRuntime.device.getValue("kind")))
+        .apply { inputModality = NNNavigator.inputModality }
     /** The route's viewport export has `viewportFit: 'cover'` (SPEC §10.5): the page is edge to edge, env(safe-area-inset-*)
      *  the system bars and cutout; otherwise the page is inset by them and env() is 0, as in Chrome. nn-core. */
     @Volatile var cover = false

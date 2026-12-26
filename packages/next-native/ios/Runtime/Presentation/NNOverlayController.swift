@@ -5,7 +5,7 @@
 // and centered popup are drawn as on the web (the modal). Its content is the document's boxes for the overlay's
 // parts, in an NNDocumentView (touches press and click elements as on the page) inside a scroll view, which
 // NNKeyboard insets so a focused field stays above the keyboard. Escape (hardware keyboard, VoiceOver's two-finger
-// scrub) and outside taps ask JS to close it; swipes and taps outside sheets and popovers are UIKit's.
+// scrub) and outside taps ask JS to close it. UIKit handles sheet swipes and taps outside popovers.
 
 import UIKit
 
@@ -15,7 +15,7 @@ protocol NNPresentedContent: AnyObject {
     func layout(width: CGFloat?, height: CGFloat?, in container: UIView) -> CGSize
     /// A sheet's or popover's surface: the system's glass, or the content's CSS background (nil: the system's).
     var surface: (glass: Bool, color: UIColor?) { get }
-    /// A swipe or an outside tap may take it down.
+    /// An outside tap may take it down. An overlay can set a separate swipe policy.
     var dismissible: Bool { get }
     /// The user took it down (`controller`'s swipe, outside tap).
     func userDismissed(_ controller: NNOverlayController, reason: String)
@@ -148,7 +148,7 @@ final class NNOverlayController: UIViewController, UISheetPresentationController
         super.viewDidAppear(animated)
         timing?.appeared()
         timing = nil
-        // a sheet UIKit keeps for its content (`asksBeforeDismiss`) reports no tap on the dimmed page: caught here
+        // Overlay sheets and routes with navigation listeners ask before closing on an outside tap.
         if mode == .sheet, dimmedTap == nil, let container = presentationController?.containerView {
             let tap = UITapGestureRecognizer(target: self, action: #selector(dimmedTapped(_:)))
             tap.cancelsTouchesInView = false
@@ -159,12 +159,18 @@ final class NNOverlayController: UIViewController, UISheetPresentationController
     }
 
     private weak var dimmedTap: UITapGestureRecognizer?
+    private weak var sheetExit: UIViewPropertyAnimator?
 
-    /// A tap on the dimmed page while UIKit keeps the sheet for its content: the attempt UIKit does not report.
+    // Let JS refuse the tap before UIKit starts an exit that would expose the page to a second tap.
+    // Only the dimmed area participates (shouldReceive below). Pans still belong to UIKit.
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+        mode == .sheet && overlay?.nonModal == false && other is UITapGestureRecognizer
+    }
+
     @objc private func dimmedTapped(_ g: UITapGestureRecognizer) {
-        guard content?.asksBeforeDismiss == true, content?.nonModal != true, !super.isModalInPresentation, let pc = presentationController,
+        guard overlay != nil || content?.asksBeforeDismiss == true, content?.nonModal != true, !super.isModalInPresentation, let pc = presentationController,
               let container = pc.containerView, !view.convert(view.bounds, to: container).contains(g.location(in: container)) else { return }
-        presentationControllerDidAttemptToDismiss(pc)
+        if overlay != nil { tappedOutside() } else { presentationControllerDidAttemptToDismiss(pc) }
     }
 
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { g === dimmedTap }
@@ -238,6 +244,9 @@ final class NNOverlayController: UIViewController, UISheetPresentationController
             place(size)
             if abs(size.height - contentSize.height) > 0.5 {
                 contentSize = size
+                // Finish pending content layout in its own animation context. Otherwise
+                // animateChanges can grow a newly mounted scroll view's clip from zero.
+                contentView.layoutIfNeeded()
                 updateDetents(animated: true)
             }
             applySnapPoint(animated: true)
@@ -608,6 +617,33 @@ final class NNOverlayController: UIViewController, UISheetPresentationController
         content?.dismissible ?? true
     }
 
+    // UIKit lets the page receive taps during the exit. Ask JS to close before a tap can open
+    // another sheet, but only once the drag has committed. A tap on the dimming view starts
+    // non-interactively. Route sheets keep their navigation decision at didDismiss.
+    func presentationControllerWillDismiss(_ presentationController: UIPresentationController) {
+        guard mode == .sheet, overlay != nil, let coordinator = transitionCoordinator else { return }
+        if coordinator.isInteractive {
+            coordinator.notifyWhenInteractionChanges { [weak self] context in
+                if !context.isInteractive && !context.isCancelled { self?.commitSheetDismissal(in: context.containerView) }
+            }
+        } else {
+            commitSheetDismissal(in: coordinator.containerView, reason: "outside-press")
+        }
+    }
+
+    func commitSheetDismissal(in container: UIView, reason: String = "swipe") {
+        guard let overlay, overlay.controller === self, !overlay.dismissing else { return }
+        overlay.dismissing = true
+        if let element = overlay.element, NNFocus.isModalOverlay(element) {
+            let backdrop = MovingPanel(frame: container.bounds)
+            backdrop.panel = view
+            backdrop.sheet = self
+            backdrop.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            container.insertSubview(backdrop, at: 0)
+        }
+        overlay.overlays?.dispatch(overlay, "dismiss", ["reason": reason])
+    }
+
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         content?.userDismissed(self, reason: mode == .sheet ? "swipe" : "outside-press")
     }
@@ -617,6 +653,7 @@ final class NNOverlayController: UIViewController, UISheetPresentationController
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        if gestureRecognizer === dimmedTap, view.bounds.contains(touch.location(in: view)) { return false }
         guard let popup = overlay?.popup?.boxView, popup.window != nil else { return true }
         // A portalled menu can extend past the card. Its own outside-press handling
         // owns the touch, including a press on an option below the dialog.
@@ -660,6 +697,99 @@ final class NNOverlayController: UIViewController, UISheetPresentationController
         "\(mode.rawValue) \(Int(contentSize.width.rounded()))×\(Int(contentSize.height.rounded()))"
     }
     #endif
+}
+
+// On iOS 26, UIKit hit-tests the exposed page during a noninteractive dismissal but
+// discards the touch before UIApplication.sendEvent. Start interactive, as for a swipe,
+// and commit immediately.
+extension NNOverlayController: UIViewControllerTransitioningDelegate, UIViewControllerAnimatedTransitioning, UIViewControllerInteractiveTransitioning {
+    // UIKit animates each sheet in a joint dismissal. A single noninteractive
+    // transition blocks touches for the stack. Leave mixed stacks to UIKit.
+    @discardableResult
+    func prepareSheetExit() -> Bool {
+        guard mode == .sheet, route == nil, content?.nonModal != true else { return false }
+        if let above = presentedViewController {
+            guard let sheet = above as? NNOverlayController, sheet.prepareSheetExit() else { return false }
+        }
+        // Committing an interactive exit clears UIKit's dimming in one frame.
+        // Fade to the current detent first. Targeting a higher detent can leave
+        // the dimming intercepting taps until the end of the dismissal.
+        if let sheet = sheetPresentationController,
+           let current = sheet.selectedDetentIdentifier ?? sheet.detents.first?.identifier {
+            sheet.animateChanges { sheet.largestUndimmedDetentIdentifier = current }
+        }
+        transitioningDelegate = self
+        return true
+    }
+
+    func animationController(forDismissed dismissed: UIViewController) -> UIViewControllerAnimatedTransitioning? { self }
+    func interactionControllerForDismissal(using animator: UIViewControllerAnimatedTransitioning) -> UIViewControllerInteractiveTransitioning? { self }
+    func transitionDuration(using context: UIViewControllerContextTransitioning?) -> TimeInterval { 0.5 }
+
+    func startInteractiveTransition(_ context: UIViewControllerContextTransitioning) {
+        context.finishInteractiveTransition()
+        animateTransition(using: context)
+    }
+
+    // UIKit hit-tests the final frame. Keep taps on the moving panel off the page.
+    private final class MovingPanel: UIView {
+        weak var panel: UIView?
+        weak var sheet: NNOverlayController?
+
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+            guard let panel, let superview, panel.isDescendant(of: superview) else { return false }
+            // While JS holds a swiped modal open, cover the dimmed area too. Once
+            // accepted (even by unmount), only the visible panel should take taps.
+            if let sheet, let overlay = sheet.overlay, overlay.controller === sheet, overlay.dismissing,
+               overlay.detachedAt == nil, let element = overlay.element, NNFocus.isModalOverlay(element) {
+                return super.point(inside: point, with: event)
+            }
+            // The sheet can move on an ancestor layer, leaving its own frame at (0, 0).
+            guard let moving = panel.layer.presentation(), let here = layer.presentation() else {
+                return panel.convert(panel.bounds, to: self).contains(point)
+            }
+            return moving.convert(moving.bounds, to: here).contains(point)
+        }
+    }
+
+    func animateTransition(using context: UIViewControllerContextTransitioning) {
+        guard let panel = context.view(forKey: .from) else { return context.completeTransition(true) }
+        let container = context.containerView
+        let shield = MovingPanel(frame: container.bounds)
+        shield.panel = panel
+        container.addSubview(shield)
+        let animator = UIViewPropertyAnimator(duration: transitionDuration(using: context), dampingRatio: 1) {
+            if UIAccessibility.prefersCrossFadeTransitions { panel.alpha = 0 }
+            else { panel.frame.origin.y = container.bounds.maxY }
+        }
+        animator.addCompletion { _ in
+            shield.removeFromSuperview()
+            context.completeTransition(!context.transitionWasCancelled)
+        }
+        sheetExit = animator
+        animator.startAnimation()
+    }
+
+    // A replacement is ready. Shorten the exit once so UIKit can present it.
+    func finishSheetExit() {
+        guard let animator = sheetExit else { return }
+        sheetExit = nil
+        (presentedViewController as? NNOverlayController)?.finishSheetExit()
+        // Let the current flush register the pending presentation before calling its completion.
+        DispatchQueue.main.async {
+            guard animator.state == .active else { return }
+            // Completing removes the dimming with the container. While the panel
+            // still has visible travel, give the fade time to catch up.
+            animator.pauseAnimation()
+            let remaining = 1 - animator.fractionComplete
+            if remaining > 0.05 {
+                animator.continueAnimation(withTimingParameters: nil, durationFactor: remaining)
+                return
+            }
+            animator.stopAnimation(false)
+            animator.finishAnimation(at: .end)
+        }
+    }
 }
 
 /// A tooltip next to its trigger (`--native-presentation: callout`): the popup drawn as CSS styles it, above the
@@ -801,6 +931,7 @@ extension NNOverlayController {
     /// At the file's end, so release builds keep the line numbers of the code above (`!` traps carry them).
     func outsideTapped() {
         guard let pc = presentationController else { return }
+        if mode == .sheet, overlay != nil { tappedOutside(); return }
         if isModalInPresentation { presentationControllerDidAttemptToDismiss(pc); return } // (UIKit's attempt)
         guard presentationControllerShouldDismiss(pc) else { return }
         presentingViewController?.dismiss(animated: true) { [weak self] in self?.presentationControllerDidDismiss(pc) }

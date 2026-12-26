@@ -31,7 +31,9 @@ test('build --server-deployment: the bundle has the server\'s files and pages, t
     if (name in blobs) return res.end(blobs[name]);
     if (req.headers['next-router-segment-prefetch'] === '/_tree') return res.setHeader('content-type', 'text/x-component'), res.end('0:{"b":"server_key"}\n');
     res.statusCode = 404; res.end();
-  }).listen(0);
+  });
+  // Match the request address. On macOS a wildcard socket can share a loopback fixture's port.
+  await new Promise<void>((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
   after(() => server.close());
   const serverUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
   const projectDir = path.join(tmp, 'app'), dir = path.join(tmp, 'bundle');

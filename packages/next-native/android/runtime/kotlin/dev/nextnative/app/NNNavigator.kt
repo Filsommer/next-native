@@ -2350,9 +2350,11 @@ object NNNavigator {
     private val askedAhead = HashSet<String>()
     private var touchedAt = 0L
     private var touchDown = false
+    val inputModality = dev.nextnative.dom.NNDocument.InputModality()
 
     /** A touch in the activity's window (MainActivity). Main. */
     fun touched(ev: android.view.MotionEvent) {
+        if (ev.actionMasked == android.view.MotionEvent.ACTION_DOWN) inputModality.pointer = true
         touchedAt = android.os.SystemClock.uptimeMillis()
         touchDown = ev.actionMasked != android.view.MotionEvent.ACTION_UP && ev.actionMasked != android.view.MotionEvent.ACTION_CANCEL
     }
@@ -3331,6 +3333,8 @@ object NNNavigator {
     private var tabDown = 0L
 
     fun key(e: android.view.KeyEvent): Boolean {
+        if (e.action == android.view.KeyEvent.ACTION_DOWN && !e.isSystem &&
+            e.flags and android.view.KeyEvent.FLAG_SOFT_KEYBOARD == 0) inputModality.pointer = false
         val code = e.keyCode
         if (e.action == android.view.KeyEvent.ACTION_UP) {
             if (code == keyTaken) { keyTaken = -1; return true }

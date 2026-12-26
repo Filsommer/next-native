@@ -107,7 +107,7 @@ fun main() {
     events.clear()
     d.setProps(kept, mapOf("open" to b(false)))
     flush()
-    d.sheets.gone("o${kept.id}", null)
+    d.sheets.gone("o${kept.id}")
     flush()
     check(events == listOf("kept closed"), "the drawer JS kept open closes as any sheet: closed once ($events)")
 

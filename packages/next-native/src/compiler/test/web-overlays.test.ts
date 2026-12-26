@@ -25,6 +25,10 @@ class El {
   role = '';
   id = '';
   getAttribute(name: string) { return name === 'role' ? this.role || null : null; }
+  querySelectorAll(sel: string): El[] {
+    assert.match(sel, /^input:is\(.*role="combobox"/);
+    return this.children.flatMap(c => c.tagName === 'INPUT' && c.role === 'combobox' ? [c] : c.querySelectorAll(sel));
+  }
   closest(_sel: string): El | null { for (let e: El | null = this; e; e = e.parentElement) if (e.trigger) return e; return null; }
   style = { setProperty() {}, removeProperty(_key: string) {} };
 }
@@ -626,6 +630,34 @@ test('web island outset includes a transitioning shadow on an empty box without 
   slot.cs.boxShadow = 'none';
   o.check();
   assert.deepEqual(outset().ink, [0, 0, 0, 0]);
+});
+
+test('WebKit has room for a popup field’s ring before the first focused paint', async () => {
+  const box = { ...screen, width: 328, height: 32 };
+  const input = new El(css(), { ...box, left: 1, top: 1, width: 280, height: 30 });
+  input.tagName = 'INPUT';
+  input.role = 'combobox';
+  const group = new El(css({ overflowX: 'visible', overflowY: 'visible' }), box).add(input);
+  const card = new El(css(), box).add(group);
+  const g = globalThis as any;
+  const previous = g.window;
+  g.window = { webkit: { messageHandlers: {} } };
+  try {
+    const { o, posted } = await watch(new El(css()).add(card), card);
+    const outset = () => posted.filter(m => m.type === 'outset').at(-1);
+    const before = outset();
+    for (let i = 0; i < 2; i++) {
+      g.document.activeElement = input;
+      group.cs.boxShadow = 'black 0px 0px 0px 3px';
+      o.check();
+      assert.ok(before.ink.every((v: number) => v >= 3), 'the first paint still uses the unfocused viewport');
+      assert.deepEqual(outset().ink, before.ink, 'no late change of origin before the popup opens');
+      assert.deepEqual(outset().rects, []);
+      g.document.activeElement = null;
+      group.cs.boxShadow = 'none';
+      o.check();
+    }
+  } finally { g.window = previous; }
 });
 
 test('a focused popup sends late ring bounds before the return snapshot', async () => {

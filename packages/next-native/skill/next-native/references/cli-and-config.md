@@ -71,9 +71,12 @@ npx next-native --version                      # or -v
   time and never while the app waits on a page the user opened: the log says `prewarmed 31 routes in 48 s`. A linked
   page with a build error stops it (`prewarm stopped: next dev answered /x with a build error (…)`): next dev then
   answers 500 for every page until that page compiles; fix it, or restart with `--no-prewarm`.
-  While the app waits on next dev compiling, and on a page's first visit of the session until its first rows, the dev
-  button grows into a `Next.js compiling /todos…` pill (the page shown stays; no spinner in the page's middle; on
-  iOS the dev tools sit in a window of their own, over the app's sheets). `--no-prewarm` turns the prewarm off.
+  The dev button shows a `Next.js compiling /todos…` pill on the first visit or during a build. Then a static path
+  gets a ring on the dev button from 150 ms until the first content. A per-request path without a loading state
+  gets a centre spinner. A new ID gets the ring if every known path on that route was static. Any per-request
+  result means a spinner for new IDs. With no results, the ring needs a known static export or Cache Components.
+  Each path’s own result takes over when it arrives. Code changes clear both histories.
+  On iOS the button sits above sheets. `--no-prewarm` turns prewarming off.
   Release builds are prebuilt and prefetched: none of this applies to them.
 * Android dev: the islands bundle reaches the app as Hermes bytecode compiled on the Mac (`islands as Hermes bytecode
   in … ms`), so the app does not compile it at launch. The first attach of the islands debugger reloads them as source

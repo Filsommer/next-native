@@ -73,6 +73,9 @@ final class NNDevClient: NNRouterDevHooks {
     private var visited: Set<String> = []
     /// The route whose first answer's headers came and whose page shows nothing of it yet.
     private var unshown: String?
+    private var devWait = NNDevWait()
+    /// A repeat navigation, timed from the request through the first visible rows (headers can arrive much earlier).
+    private var pending: (route: String, since: CFTimeInterval)?
     private var opening: DispatchWorkItem?
     private var recheck: DispatchWorkItem?
     /// The links the screens showed this session, told to the CLI once each (`linked`).
@@ -533,7 +536,7 @@ final class NNDevClient: NNRouterDevHooks {
     func routerDidRender(_ router: NNRouter) {
         if router.top?.source == .loading { mark("rows"); goShows(router, at: "rows") }
         if router.top?.payload != nil { overlay.busy = holding > 0 } // a held screen still waits (ensure)
-        if unshown != nil { showCompiling() }
+        if unshown != nil || pending != nil { showCompiling() }
         overlay.raise()
     }
 
@@ -569,6 +572,7 @@ final class NNDevClient: NNRouterDevHooks {
     func router(_ router: NNRouter, didFail error: Error, for route: String) {
         overlay.busy = false // the page says it could not load
         unshown = nil
+        pending = nil
         showCompiling()
         report(.fetch, "Could not refresh \(route)", error)
         // next dev answers a route it cannot compile or render with 500: its page shows why
@@ -612,7 +616,10 @@ final class NNDevClient: NNRouterDevHooks {
     private func hmrMessage(_ message: [String: Any]) {
         if otherApp { return }
         switch message["type"] as? String {
+        case "isrManifest":
+            if let data = message["data"] as? [String: Any] { devWait.observe(data, page: page) }
         case "serverComponentChanges":
+            devWait = NNDevWait()
             guard let router else { return }
             router.markStale(except: router.top) // every tab's entries
             router.invalidatePrefetches() // the pages navigations loaded (Next's HMR refresh clears its cache)
@@ -658,9 +665,10 @@ final class NNDevClient: NNRouterDevHooks {
     private func wait(_ route: String, _ waiting: Bool) {
         if waiting {
             waits.append(route)
+            if visited.contains(page(route)), awaitsContent(route) { pending = (route, CACurrentMediaTime()) }
         } else if let at = waits.firstIndex(of: route) {
             waits.remove(at: at)
-            if visited.insert(page(route)).inserted, let top = router?.top, top.payload == nil, top.requestPath ?? top.route == route { unshown = route }
+            if visited.insert(page(route)).inserted, awaitsContent(route) { unshown = route }
         }
         companion?.send(["type": "route-fetch", "route": route, "waiting": !waits.isEmpty]) // (`route`: the one that changed)
         showCompiling()
@@ -676,34 +684,49 @@ final class NNDevClient: NNRouterDevHooks {
         router?.bundle?.routeTable?.match(route)?.page.page ?? String(route.prefix { $0 != "?" })
     }
 
+    private func awaitsContent(_ route: String) -> Bool {
+        guard let top = router?.top else { return false }
+        return top.payload == nil && (top.requestPath ?? top.route) == route
+    }
+
     /// The pill: while next dev builds, and on a page's first visit until its first rows show: next dev compiles a page on
     /// its first request, and with a warm `.next` it says so late or never (Turbopack's `building` comes ~130 ms into a
     /// compile; loading its modules and their first render are not part of it). 0.1 s in, so that a page the prewarmer
     /// compiled does not flash it.
     private func showCompiling() {
-        if let route = unshown, router?.top.map({ $0.payload != nil || ($0.requestPath ?? $0.route) != route }) != false { unshown = nil }
-        let first = waits.last { !visited.contains(page($0)) } ?? unshown
-        let route = Self.goLaunchStep != nil ? nil : (building ? waits.last : nil) ?? first
+        if let unshown, !awaitsContent(unshown) { self.unshown = nil }
+        if let pending, !awaitsContent(pending.route) { self.pending = nil }
+        let manifest = router?.bundle?.manifest
+        let indicator = devWait.indicator(button: Self.goLaunchStep == nil && overlay.buttonVisible,
+            compiling: building ? waits.last : nil, first: waits.last { !visited.contains(page($0)) } ?? unshown,
+            pending: pending?.route, page: pending.map { page($0.route) },
+            staticShell: manifest?.cacheComponents == true || manifest?.staticExport != nil)
+        if indicator == .spinner { pending = nil }
+        let route: String?
+        if case .pill(let path) = indicator { route = path } else { route = nil }
+        let remaining = 0.15 - (CACurrentMediaTime() - (pending?.since ?? 0))
+        overlay.loading = indicator == .ring && remaining <= 0 && !overlay.isPill
         opening?.cancel()
         opening = nil
         if let route, !building, overlay.compiling == nil {
-            let work = DispatchWorkItem { [weak self] in self?.overlay.compiling = String(route.prefix { $0 != "?" }) }
+            let work = DispatchWorkItem { [weak self] in self?.overlay.compiling = route }
             opening = work
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: work)
         } else {
-            overlay.compiling = route.map { String($0.prefix { $0 != "?" }) }
+            overlay.compiling = route
         }
         quietSpinner()
         recheck?.cancel()
-        guard unshown != nil else { return }
+        guard unshown != nil || pending != nil else { return }
         let work = DispatchWorkItem { [weak self] in self?.showCompiling() } // (another page may come on top without a render)
         recheck = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: work)
+        let delay = indicator == .ring && remaining > 0 ? remaining : 0.25
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
     }
 
     /// The page's centred spinner stays hidden while the dev button says what the wait is.
     private func quietSpinner() {
-        router?.screen?.loadingQuiet = opening != nil || overlay.compiling != nil || overlay.isPill
+        router?.screen?.loadingQuiet = overlay.buttonVisible && (pending != nil || opening != nil || overlay.compiling != nil || overlay.isPill)
     }
 
     /// The tools' window (the in-app inspector goes there too, above the dev button).
