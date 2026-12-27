@@ -26,7 +26,7 @@ status=0
 # These tests use the API 37 shell context for EditText and ListView (ControlTestContext.kt).
 feedback=""
 if [ -z "${NN_VIEWS:-}" ] && [ "$("${adb[@]}" shell getprop ro.build.version.sdk | tr -d '\r')" = 37 ]; then
-  feedback="AccessibilityFeedback AccessibilityActivation ToggleLabels EditBeforeSubmit DevNavigationWait"
+  feedback="AccessibilityFeedback AccessibilityActivation ToggleLabels EditBeforeSubmit DevNavigationWait LaunchRecreation"
 fi
 for t in ${NN_VIEWS:-IntlCompatibility ControlledAnchor SystemBars SheetBarTouches SheetDismissal PageBandsRecord ViewTransitionAnimations BackgroundPosition ScrollSnapStops WebIslandTouches WebScrollParent ScrollEdge VirtualServerTabs DialogFocusReturn ScrollFlingShift SVGBBox SVGShapeMotion MediaTexture OverrideLayout DragRehost SegmentSlideHold ImageDecodeSize BlendGroup DevFPS ShadowFastPath LiveDrawing RecurringText $feedback}; do
   # (adb shell passes the exit code on)

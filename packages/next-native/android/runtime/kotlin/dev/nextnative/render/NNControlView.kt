@@ -23,6 +23,7 @@ package dev.nextnative.render
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.Context
+import android.content.DialogInterface
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -79,10 +80,20 @@ class NNControlView(context: Context, density: Float) : ViewGroup(context) {
             return (maxOf(x, y) + 0.05) / (minOf(x, y) + 0.05)
         }
 
-        /** The open `<select>` list (a dialog window of its own, main). */
+        /** The open form dialog (main thread), also checked at the deployment safe point. Dialog.isShowing
+         *  is true as soon as show() returns, even before the first traversal attaches the decor view. */
         private var picker: java.lang.ref.WeakReference<AlertDialog>? = null
-        /** A `<select>`'s list is open over the screen: presented (NNDeployments' safe point waits, as for a sheet). */
         val pickerShowing: Boolean get() = picker?.get()?.isShowing == true
+
+        /** Two taps can reach nn-core before the first dialog takes focus. Check at presentation time, including
+         *  hidden inputs. Only the current date dialog can hand off to a clock. A queued second OK from that
+         *  date then finds the clock in its place. */
+        internal fun showPickerDialog(dialog: AlertDialog, replacing: DialogInterface? = null): Boolean {
+            if (picker?.get()?.takeIf { it.isShowing } !== replacing) return false
+            dialog.show()
+            picker = java.lang.ref.WeakReference(dialog)
+            return true
+        }
     }
 
     private var spec: NNControlSpec? = null
@@ -525,8 +536,7 @@ class NNControlView(context: Context, density: Float) : ViewGroup(context) {
                         override fun onScroll(v: android.widget.AbsListView, first: Int, count: Int, total: Int) = grey(v)
                     }) }
             }
-            picker = java.lang.ref.WeakReference(dialog)
-            dialog.show()
+            showPickerDialog(dialog)
             return
         }
         if (s.platformLook) return showDropdown(s, options)
@@ -544,8 +554,7 @@ class NNControlView(context: Context, density: Float) : ViewGroup(context) {
         } else builder.setSingleChoiceItems(options, s.selected, choose)
         val dialog = builder.create()
         if (hasDisabled) describeChoices(dialog.listView)
-        picker = java.lang.ref.WeakReference(dialog)
-        dialog.show()
+        showPickerDialog(dialog)
     }
 
     // MARK: `--native-look: platform` (style/NNNativeLook)

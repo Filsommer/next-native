@@ -157,7 +157,7 @@ object NNColorPicker {
             .setNegativeButton("Cancel", null)
             .setPositiveButton("Set") { _, _ -> val v = hex(chosen); NNCore.post { c.colorPicked(v) } }
             .create()
-        dialog.show()
+        if (!NNControlView.showPickerDialog(dialog)) return
         // Chrome's dialog frame (measured): the screen less 10 dp a side (at most 560 dp), 24 dp corners, a 32 % scrim and,
         // light, its #faf8fe surface (the system dialog's background is inset and narrower); dark keeps the theme's surface
         dialog.window?.let { w ->

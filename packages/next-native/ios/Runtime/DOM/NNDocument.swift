@@ -847,10 +847,23 @@ public final class NNDocument {
     }
     private var attributeTargets: [ObjectIdentifier: AttributeTarget]?
 
+    /// Pruning a parked route needs the same selector updates as closing it on screen,
+    /// without scheduling another flush. Local descendant selectors use the subtree walk.
+    func markTopLayerDirty(_ el: NNElement, attribute: String) {
+        el.rules = nil
+        markSubtreeDirty(el)
+        if let routes = styles.invalidation.related[attribute] { markRelatedDirty(el, routes) }
+    }
+
+    private func invalidateRelated(_ el: NNElement, _ routes: NNAttributeIndex.Routes) {
+        markRelatedDirty(el, routes)
+        setNeedsFlush()
+    }
+
     /// Walk the selector tree (transparent wrappers skipped) from a changed test to
     /// possible subjects. Mark only candidates in the active sheets. The ordinary
     /// parent-first cascade then propagates inheritance, including custom properties.
-    private func invalidateRelated(_ el: NNElement, _ routes: NNAttributeIndex.Routes) {
+    private func markRelatedDirty(_ el: NNElement, _ routes: NNAttributeIndex.Routes) {
         for (path, entries) in routes {
             var nodes = [el]
             for step in path {
@@ -893,7 +906,6 @@ public final class NNDocument {
                 node.styleDirty = true
             }
         }
-        setNeedsFlush()
     }
 
     // Keep style selectors, native overrides and the cascade's non-paint
@@ -2544,8 +2556,9 @@ public final class NNDocument {
         updateSticky()
         textVisibilityPending = true
         if !readingLayout { finishTextVisibility() }
+        let fragmentNavigation = anchoring.fragmentNavigation
         delegate?.documentDidLayout(self)
-        applyVirtualShift(shift)
+        if anchoring.fragmentNavigation == fragmentNavigation { applyVirtualShift(shift) }
     }
 
     /// A scroll moved anchors or the viewport: the anchored boxes a scroll can move placed again (scroll compensation,

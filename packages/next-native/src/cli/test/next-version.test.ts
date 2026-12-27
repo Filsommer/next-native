@@ -11,6 +11,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { NEXT_INSTALL, NEXT_MINORS, NEXT_NEWEST_MINOR, NEXT_RANGE, NEXT_VERIFIED, nextSupport } from '../../compiler/next-version.ts';
 import { requireSupportedNext } from '../link.ts';
+import { installStarter } from '../create.ts';
+import { recordedStarter } from './recorded-starter.ts';
 import { repoGitEnv } from '../../compiler/test/repo-git.ts';
 
 const pkg = fileURLToPath(new URL('../../../', import.meta.url));
@@ -74,6 +76,16 @@ test('build, run, preview and bench stop on a Next outside the range, unless tol
   assert.doesNotMatch(past, /next 16\.6\.0|unknown option/);
   assert.match(past, /nothing/);
   fs.rmSync(dir, { recursive: true });
+});
+
+test('create recognises the recorded default page for NEXT_INSTALL', (t) => {
+  assert.equal(NEXT_INSTALL, '~16.5.0',
+    `Refresh cli/test/create-next-app from create-next-app@${NEXT_INSTALL} --yes --app --use-npm --skip-install, then update this pin`);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-starter-version-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const app = recordedStarter(dir);
+  installStarter(dir, []);
+  assert.ok(fs.existsSync(path.join(app, 'hello/page.tsx')), 'create no longer recognises the default TypeScript + Tailwind starter');
 });
 
 test('the public and package quick starts use the newest verified create-next-app', () => {

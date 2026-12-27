@@ -4,13 +4,88 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
-import { addNextNative, appIdentity, create, createNextAppArgs, nextNativeSpec } from '../create.ts';
+import { addNextNative, appIdentity, create, createNextAppArgs, installStarter, nextNativeSpec } from '../create.ts';
+import { recordedStarter } from './recorded-starter.ts';
 import { NEXT_INSTALL } from '../../compiler/next-version.ts';
 import { pkgDir } from '../project.ts';
 import { run } from '../util/exec.ts';
 import { packageCommand } from '../util/package-command.js';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'nn-create-'));
+
+function checkScreens(app: string) {
+  const page = fs.readFileSync(path.join(app, 'page.tsx'), 'utf8');
+  assert.match(page, /from ["']next\/link["']/);
+  assert.match(page, /<Link\b[^>]*href=["']\/hello["']/);
+  assert.ok(fs.statSync(path.join(app, 'hello/page.tsx')).isFile());
+  assert.match(fs.readFileSync(path.join(app, 'pick-photo.tsx'), 'utf8'), /<input\b[^>]*type=["']file["']/);
+}
+
+test('create recognises the default page in src/app with CRLF', (t) => {
+  const dir = tmp();
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const app = recordedStarter(dir, true);
+  const page = path.join(app, 'page.tsx');
+  fs.writeFileSync(page, fs.readFileSync(page, 'utf8').replace(/\r?\n/g, '\r\n'));
+  installStarter(dir, ['--import-alias', '~/*']);
+  checkScreens(app);
+});
+
+for (const [change, edit] of Object.entries({
+  metadata: (page: string) => page + 'export const metadata = { title: "Keep me" };\n',
+  section: (page: string) => page.replace('</main>', '<section>Keep me</section></main>'),
+  wording: (page: string) => page.replace('Deploy Now', 'Launch'),
+  classes: (page: string) => page.replace('bg-zinc-50', 'bg-red-50'),
+})) {
+  test(`create preserves a custom page with Next's logos and links: ${change}`, (t) => {
+    const dir = tmp();
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const app = recordedStarter(dir);
+    const page = path.join(app, 'page.tsx');
+    const custom = edit(fs.readFileSync(page, 'utf8'));
+    fs.writeFileSync(page, custom);
+    const files = fs.readdirSync(app);
+    installStarter(dir, []);
+    assert.equal(fs.readFileSync(page, 'utf8'), custom);
+    assert.deepEqual(fs.readdirSync(app), files);
+  });
+}
+
+for (const options of [['--empty'], ['--js'], ['--javascript'], ['--no-tailwind'], ['--api'],
+  ['--example', 'hello-world'], ['-e', 'hello-world'], ['--example=hello-world'], ['-ehello-world']]) {
+  test(`create keeps even a matching page with ${options.join(' ')}`, (t) => {
+    const dir = tmp();
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const app = recordedStarter(dir);
+    const page = fs.readFileSync(path.join(app, 'page.tsx'));
+    const files = fs.readdirSync(app);
+    installStarter(dir, options);
+    assert.deepEqual(fs.readdirSync(app), files);
+    assert.deepEqual(fs.readFileSync(path.join(app, 'page.tsx')), page);
+  });
+}
+
+for (const change of ['other page', 'missing logo', 'no Tailwind', 'existing hello', 'existing picker', 'read failed', 'rename failed']) {
+  test(`create leaves no partial starter: ${change}`, (t) => {
+    const dir = tmp();
+    t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+    const app = recordedStarter(dir);
+    if (change === 'other page') fs.writeFileSync(path.join(app, 'page.tsx'), 'export default function Home() { return null; }');
+    if (change === 'missing logo') fs.unlinkSync(path.join(dir, 'public/next.svg'));
+    if (change === 'no Tailwind') fs.writeFileSync(path.join(app, 'globals.css'), '');
+    if (change === 'existing hello') fs.mkdirSync(path.join(app, 'hello'));
+    if (change === 'existing picker') fs.writeFileSync(path.join(app, 'pick-photo.tsx'), 'mine');
+    const snapshot = () => fs.readdirSync(app, { recursive: true, encoding: 'utf8' }).sort().map((name) => {
+      const file = path.join(app, name);
+      return [name, fs.statSync(file).isFile() && fs.readFileSync(file)];
+    });
+    const before = snapshot();
+    if (change === 'read failed') t.mock.method(fs, 'readFileSync', () => { throw new Error('unreadable'); }, { times: 1 });
+    if (change === 'rename failed') t.mock.method(fs, 'renameSync', () => { throw new Error('read only'); });
+    installStarter(dir, []);
+    assert.deepEqual(snapshot(), before);
+  });
+}
 
 test('create runs the official create-next-app at the newest supported Next, never latest', () => {
   assert.deepEqual(createNextAppArgs('my-app', 'pnpm', ['--src-dir']),
@@ -80,6 +155,8 @@ test('Windows create passes the directory and options literally through scaffold
   const root = tmp();
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const record = path.join(root, 'argv');
+  const fixture = path.join(root, 'fixture');
+  recordedStarter(fixture);
   const npm = path.join(root, 'tools & helpers', 'npm-cli.js');
   fs.mkdirSync(path.dirname(npm));
   fs.writeFileSync(npm, `
@@ -92,14 +169,15 @@ test('Windows create passes the directory and options literally through scaffold
       fs.mkdirSync('node_modules/' + cli.slice(0, cli.lastIndexOf('/')), {recursive: true});
       fs.copyFileSync(process.argv[1], 'node_modules/' + cli);
     } else if (args[0] !== 'init') {
-      fs.mkdirSync(args[0], {recursive: true});
+      fs.cpSync(process.env.FIXTURE, args[0], {recursive: true});
       fs.writeFileSync(args[0] + '/package.json', '{}');
     }
   `);
   const folder = process.platform === 'win32' ? "it's here" : 'a "quoted" folder';
   const dir = path.join(root, `spaces & echo surprise & %PATH% ^ (${folder})`, 'app');
   const options = ['--import-alias', '"quoted" & %TEMP% ^ (x)/*'];
-  await create([dir, ...options], 'win32', { npm_execpath: npm, RECORD: record });
+  await create([dir, ...options], 'win32', { npm_execpath: npm, RECORD: record, FIXTURE: fixture });
+  checkScreens(path.join(dir, 'app'));
   assert.deepEqual(fs.readFileSync(record, 'utf8').trim().split('\n').map((l) => JSON.parse(l)), [
     ['install', '--ignore-scripts'], createNextAppArgs(dir, 'npm', options).slice(2),
     ['install', '--no-audit', '--no-fund'], ['init'],

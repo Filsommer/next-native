@@ -22,10 +22,12 @@ cd my-app
 npx next-native dev ios   # or npx next-native dev android
 ```
 
-`create` runs the official `create-next-app`, installs `@next-native/core` and runs `init`. Any
-`create-next-app` options you pass after the folder name pass through. To pin the latest verified
-Next.js release directly, run `npx create-next-app@16.5.0 my-app --yes --use-npm`, then follow the
-existing-app steps below in `my-app`.
+`create` runs the official `create-next-app`, installs `@next-native/core` and runs `init`. On the
+default TypeScript and Tailwind starter, it also replaces the first page and adds `/hello` and a
+photo picker, all in plain Next.js code. Any `create-next-app` options you pass after the folder
+name pass through. To pin the latest verified Next.js release directly, run
+`npx create-next-app@16.5.0 my-app --yes --use-npm`, then follow the existing-app steps below in
+`my-app`.
 
 ## Requirements
 

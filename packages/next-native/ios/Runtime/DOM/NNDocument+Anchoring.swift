@@ -73,6 +73,13 @@ final class NNBoxAnchor {
 struct NNScrollAnchoring {
     /// The page's anchor.
     var page = NNAnchor()
+    /// A resolved fragment supersedes both the old page anchor and any row correction
+    /// calculated before the router scrolled. Nested layouts can calculate new corrections.
+    private(set) var fragmentNavigation = 0
+    mutating func didNavigateToFragment() {
+        page = NNAnchor()
+        fragmentNavigation &+= 1
+    }
     /// The page's anchor y before this flush's layout (nil: the page anchors nothing in this flush).
     var before: CGFloat? { page.before }
     /// The viewport the last layout had: a new one is a resize (the screen anchors it).
@@ -114,10 +121,16 @@ extension NNDocument {
         if !anchoring.boxes.isEmpty { anchorBoxesAfterLayout() }
         guard anchoring.page.before != nil, let rootBox = root?.box,
               let moved = anchoring.page.moved(in: rootBox, origin: rootBox.layoutFrame.isNull ? 0 : rootBox.layoutFrame.minY) else { return }
-        // less what the lists that are not the anchor scrolled the page by (a list above the anchor: its growth moved
-        // the anchor, and the list scrolled the page by it); the anchor list's own correction stays (its top did not move)
+        // UIKit may already have clamped contentOffset as contentSize shrank. Anchor from the
+        // pre-layout position. Growth above the anchor is included in moved, but a virtual
+        // anchor's own row correction isn't (its top didn't move).
+        guard abs(moved) >= 0.01 || !listShifts.isEmpty, let scroll = NNScreenController.of(self)?.scrollView else { return }
         let owner = anchoring.page.owner
-        let shift = moved - CGFloat(listShifts.reduce(0) { $1.list.container === owner ? $0 : $0 + $1.by })
+        let rows = listShifts.reduce(0) { $1.list.container === owner ? $0 + $1.by : $0 }
+        let top = -scroll.adjustedContentInset.top
+        let end = max(top, scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height)
+        let target = min(max(anchoring.page.top + moved + CGFloat(rows), top), end)
+        let shift = target - scroll.contentOffset.y
         if abs(shift) >= 0.01 { applyVirtualShift(Double(shift)) } // the screen's scroll reports it to window listeners
         anchoring.page.top = virtual.visibleRect.minY
     }

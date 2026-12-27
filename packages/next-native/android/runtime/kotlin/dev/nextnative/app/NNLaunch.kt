@@ -46,7 +46,9 @@ object NNLaunch {
     /** Waits (main) until the bundle is loaded or failed; the screen, or null. */
     fun awaitScreen(ms: Long): NNScreen? {
         loaded.await(ms, java.util.concurrent.TimeUnit.MILLISECONDS)
-        return screen
+        // A second recreation can arrive while the first replacement's open is queued on nn-core.
+        // The detached document drops every mount. Queue the bind behind that open instead.
+        return screen?.takeUnless { it.isDetached }
     }
     private val marks = LinkedHashMap<String, Double>()
 

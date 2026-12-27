@@ -52,3 +52,35 @@ public enum NNPhotoPicker { // public: the Camera module (modules/camera) calls 
 @objc public protocol NNPhotoPickerDelegate {
     @objc(picker:didFinishPicking:) func picker(_ picker: UIViewController, didFinishPicking results: [NSObject])
 }
+
+/// PHPicker doesn't call its delegate on a swipe. A presenter dismissing its stack calls neither delegate.
+/// Keep one cancellation per presentation, consumed before any asynchronous work on a selection.
+public final class NNPickerDismissal: NSObject, UIAdaptivePresentationControllerDelegate {
+    private static var key: UInt8 = 0
+    private var cancel: (() -> Void)?
+
+    public static func watch(_ picker: UIViewController, cancel: @escaping () -> Void) {
+        let observer = NNPickerDismissal()
+        observer.cancel = cancel
+        objc_setAssociatedObject(picker, &key, observer, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        // Files owns its presentation delegate and sends documentPickerWasCancelled on a swipe.
+        if !(picker is UIDocumentPickerViewController) { picker.presentationController?.delegate = observer }
+    }
+
+    /// The picker delegate won the race with dismissal. Ignore duplicate or late callbacks from this picker.
+    public static func finish(_ picker: UIViewController) -> Bool {
+        guard let observer = objc_getAssociatedObject(picker, &key) as? NNPickerDismissal, observer.cancel != nil else { return false }
+        observer.cancel = nil
+        return true
+    }
+
+    public func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        let action = cancel
+        cancel = nil
+        action?()
+    }
+
+    deinit {
+        if let cancel { DispatchQueue.main.async { cancel() } }
+    }
+}

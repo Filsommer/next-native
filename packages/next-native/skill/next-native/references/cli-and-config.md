@@ -85,6 +85,9 @@ npx next-native --version                      # or -v
 * Ports are picked automatically: next dev from `--port` (3000), the companion from 3101 (`--companion-port`), so
   several sessions (apps, worktrees) run side by side. Read the real ones from `.next-native/dev.json`
   (`next`, `targets[].companion`) instead of assuming 3000/3101.
+* `create` runs `create-next-app`, installs `@next-native/core` and runs `init`; on the default TypeScript and
+  Tailwind starter, it replaces `app/page.tsx` and adds `app/hello/page.tsx` and `app/pick-photo.tsx` (under `src/app`
+  with `--src-dir`).
 * `init` wraps next.config in `withNextNative`, adds `/.next-native/` to `.gitignore`, clears Turbopack's cache after
   a change and points agents at this skill (an `AGENTS.md` block, `.claude/skills/next-native`, `.agents/skills/next-native`). `link` does the same
   for a checkout after declaring `"@next-native/core": "file:<relative path>"` and running `npm install`. Inside other

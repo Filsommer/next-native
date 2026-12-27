@@ -478,7 +478,7 @@ class NNControl(val element: NNElement, val document: NNDocument, val kind: Int)
     }
 
     /** The picker closed without a choice: `cancel` (it does not bubble). */
-    fun pickCancelled() { filePicking = false; document.dispatch("cancel", element, bubbles = false) }
+    fun pickCancelled() { filePicking = false; document.dispatch("cancel", element) }
 
     /** The file picker could not open (no activity, nothing handles the intent): the next request may try again. */
     fun pickFailed() { filePicking = false }

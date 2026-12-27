@@ -75,6 +75,8 @@ npx next-native dev android
 
 If several emulators are running, pass `--device` with a name from the list.
 
+In a new app, tap **Next page** to see a native screen change, or **Pick a photo** to open the photo picker.
+
 ## Make a change
 
 Leave `dev` running, edit some text in `app/page.tsx` and save. The app updates right away.

@@ -35,6 +35,15 @@ export default function Listeners() {
   useEffect(() => {
     const o = outer.current, i = inner.current;
     i.addEventListener("animationend", e => log.push([e instanceof AnimationEvent, e.target === i, e.animationName, e.elapsedTime, e.pseudoElement, e.cancelable].join(":")), {once: true});
+    const form = o.querySelector("form"), file = form.firstElementChild;
+    const cancel = e => {
+      e.preventDefault();
+      log.push([e.currentTarget.localName, e.bubbles, e.cancelable, e.defaultPrevented].join(":"));
+    };
+    file.addEventListener("cancel", cancel);
+    form.addEventListener("cancel", cancel);
+    o.querySelector("dialog").addEventListener("cancel", cancel);
+    document.addEventListener("cancel", e => log.push("doc:" + (e.target === file)), { once: true });
     const abort = new AbortController();
     globalThis.__abortEnd = () => abort.abort();
     i.addEventListener("transitionend", e => log.push([e instanceof TransitionEvent, e.propertyName, e.elapsedTime, e.bubbles].join(":")), {signal: abort.signal});
@@ -61,6 +70,8 @@ export default function Listeners() {
       <button ref={inner} onMouseEnter={() => log.push("R-i:in")}
         onMouseLeave={(e) => { log.push("R-i:out:" + (e.relatedTarget === outer.current)); if (globalThis.__stopAt === "inner") e.stopPropagation(); }}
         onClick={() => { log.push("R-i"); setN((x) => x + 1); }}>tap {n}</button>
+      <form onCancel={e => log.push("react:" + e.bubbles + ":" + e.cancelable)}><input type="file" /></form>
+      <dialog />
     </section>
   );
 }
@@ -134,6 +145,16 @@ globalThis.__scenario = [
     var b = nn.find(-1, function (n) { return n.tag === "button"; }), s = nn.find(-1, function (n) { return n.tag === "section"; });
     nn.check(b.props.$events.indexOf("onPointerEnter") >= 0 && b.props.$events.indexOf("onClick") >= 0, JSON.stringify(b.props.$events));
     nn.check(s.props.$events.indexOf("onPointerDown") >= 0 && s.props.$events.indexOf("onClick") >= 0, JSON.stringify(s.props.$events));
+  } },
+  { name: "file cancel bubbles and cannot be prevented; dialog cancel stays local and preventable", run: function () {
+    var file = nn.find(-1, n => n.tag === "input"), dialog = nn.find(-1, n => n.tag === "dialog");
+    __log.length = 0;
+    var result = fire(-1, file.id, "onCancel");
+    __nnDispatch(0, "onCancel", JSON.stringify({ $nnTarget: file.id, $nnEvent: serial }));
+    nn.check(!(result & 4) && __log.join(" ") === "input:true:false:false form:true:false:false react:true:false doc:true", "file cancel: " + __log.join(" "));
+    __log.length = 0;
+    result = __nnDispatch(dialog.id, "onCancel", JSON.stringify({ $nnTarget: dialog.id }));
+    nn.check((result & 4) && __log.join(" ") === "dialog:false:true:true", "dialog cancel: " + __log.join(" "));
   } },
   { name: "CSS end events bubble once and retire the last ref subscription", run: function () {
     var button = function () { return nn.find(-1, function (n) { return n.tag === "button"; }); };

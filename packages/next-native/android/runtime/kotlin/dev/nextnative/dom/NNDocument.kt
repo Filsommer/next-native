@@ -731,10 +731,23 @@ class NNDocument(styles: NNStyleTable, fonts: NNFonts, env: NNStyleEnv) {
     private val attributeHosts = setOf("div", "section", "header", "main", "article", "aside", "nav", "footer", "p", "span", "strong", "small")
     private var attributeTargets: LinkedHashMap<NNElement, Boolean>? = null
 
+    /** Pruning a parked route needs the same selector updates as closing it on screen,
+     * without scheduling another flush. Local descendant selectors use the subtree walk. */
+    internal fun markTopLayerDirty(el: NNElement, attribute: String) {
+        el.rules = null
+        markSubtreeDirty(el)
+        styles.invalidation.related[attribute]?.let { markRelatedDirty(el, it) }
+    }
+
+    private fun invalidateRelated(el: NNElement, routes: Routes) {
+        markRelatedDirty(el, routes)
+        setNeedsFlush()
+    }
+
     /** Follow the selector tree through transparent wrappers. Only candidates in
      * active sheets are dirty. The ordinary parent-first cascade propagates
      * inheritance, including custom properties. */
-    private fun invalidateRelated(el: NNElement, routes: Routes) {
+    private fun markRelatedDirty(el: NNElement, routes: Routes) {
         for ((path, entries) in routes) {
             var nodes = setOf(el)
             for (step in path) {
@@ -771,7 +784,6 @@ class NNDocument(styles: NNStyleTable, fonts: NNFonts, env: NNStyleEnv) {
             }
             for (node in nodes) if (!node.styleDirty && node.rules?.entries?.any { it in entries } == true) node.styleDirty = true
         }
-        setNeedsFlush()
     }
 
     // Keep style selectors, native overrides and the cascade's non-paint

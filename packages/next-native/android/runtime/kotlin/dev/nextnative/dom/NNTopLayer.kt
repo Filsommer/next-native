@@ -292,7 +292,7 @@ class NNTopLayer(private val document: NNDocument) {
         // the UA's `dialog:-internal-dialog-in-top-layer` (as Chrome's sheet): until the dialog is out of the layer, so it
         // keeps its place while it leaves (`:modal` goes at close)
         if (kind == MODAL) el.overrideAttribute(":in-top-layer", "")
-        stateChanged(el)
+        stateChanged(el, kind)
         if (kind == MODAL) return
         val auto = autofocusField(el)?.let { NNForms.control(it, document) }
         if (auto != null) auto.focus()
@@ -307,17 +307,15 @@ class NNTopLayer(private val document: NNDocument) {
         e.closed = true
         el.attributeOverrides?.remove(":modal")
         el.attributeOverrides?.remove(":popover-open")
-        stateChanged(el)
+        stateChanged(el, e.kind)
         if (e.kind == MODAL) return NNFocus.dialogClosed(el, e.previousFocus, document) // NNFocus
         val back = e.previousFocus?.takeIf { connected(it) }?.let { NNForms.control(it, document) }
         if (back != null) back.focus()
         else if (document.focusedControl?.element?.closest { it === el } != null) NNForms.endEditing(document)
     }
 
-    private fun stateChanged(el: NNElement) {
-        el.styleDirty = true
-        el.rules = null
-        document.relativesChanged(el, attributes = true)
+    private fun stateChanged(el: NNElement, kind: String) {
+        document.markTopLayerDirty(el, if (kind == MODAL) ":modal" else ":popover-open")
         document.contentChanged(el)
         document.setNeedsFlush()
         updateCloseable()
@@ -343,6 +341,11 @@ class NNTopLayer(private val document: NNDocument) {
             val root = rootOf(e.element)
             if (root === document.root) return@removeAll false
             centered.remove(e.element)
+            // Popovers are not restored. Leaving :popover-open behind unhides a box that hidePopover cannot close.
+            if (e.isPopover) {
+                e.element.attributeOverrides?.remove(":popover-open")
+                document.markTopLayerDirty(e.element, ":popover-open")
+            }
             if (root.parkedEnv != null && e.kind == MODAL && !e.closed) {
                 val dialogs = root.parkedDialogs ?: ArrayList<Entry>().also { root.parkedDialogs = it }
                 dialogs.add(e)

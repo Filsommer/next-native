@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.0.3
+
+- **New apps**: on the default TypeScript and Tailwind starter, `npx @next-native/core create` replaces the first page and adds `/hello` and a photo picker. Tap "Next page" to see a native screen change, or "Pick a photo" to open the phone's photo picker. The same plain Next.js code runs on the website too.
+- **iPhone pickers**: the photo, file and camera pickers open again after you swipe them away.
+- **iPhone scrolling**: when you are scrolled down a list and removing items above makes the page much shorter, it no longer scrolls past the top and leaves a blank screen. A link to a `#section` on a page that is still loading or changing height now lands on that section instead of jumping back.
+- **Android start**: an app no longer stays blank when Android rebuilds its screen while it is still opening, for example just after the phone was turned on.
+- **Android pickers**: tapping a date, time, color or select field twice quickly no longer opens two pickers on top of each other.
+- **Android passkeys**: you can try again right away when you leave the app while choosing a passkey. Before, sign-in stayed blocked for up to 15 seconds.
+- **Popovers**: a web popover that was open when the page changed is closed when you come back, as in the browser. Before, you could not close it.
+- **File inputs**: when you cancel a file picker, the `cancel` event now reaches the form and page around the input, as on the web.
+
+This version has new native code: build your app again and send it to the stores to get these fixes.
+
 ## 1.0.2
 
 - **iPhone and iPad sheets**: you can tap the next photo while the sheet slides closed, whether you swipe down, tap outside or use a button. If your app keeps a dialog or drawer open after a swipe, taps no longer press the page behind it while the sheet slides down and comes back. Alert dialogs shown as a sheet stay open when you swipe them. Content no longer jumps while a sheet changes size.

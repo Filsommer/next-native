@@ -2980,9 +2980,10 @@ final class NNRouter: UIViewController, NNNavigator, UIGestureRecognizerDelegate
         // (a server list's row not built yet has no element: the list builds it, virtual-lists-on-demand)
         let el = Self.element(fragment, in: screen.document.root) ?? (fragment.isEmpty ? nil : screen.document.revealServerRow(withID: fragment))
         if target { screen.document.setTarget(el) }
-        if let el { NNFormsBridge.scrollIntoView(el, in: screen.document); return true }
-        guard fragment.isEmpty || fragment.lowercased() == "top" else { return false }
-        scrollToTop(animated: NNFormsBridge.scrollsSmoothly(screen.document.root))
+        guard el != nil || fragment.isEmpty || fragment.lowercased() == "top" else { return false }
+        screen.document.anchoring.didNavigateToFragment()
+        if let el { NNFormsBridge.scrollIntoView(el, in: screen.document) }
+        else { scrollToTop(animated: NNFormsBridge.scrollsSmoothly(screen.document.root)) }
         return true
     }
 

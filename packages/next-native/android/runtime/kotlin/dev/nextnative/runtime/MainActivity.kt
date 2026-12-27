@@ -61,6 +61,7 @@ open class MainActivity : Activity() {
     private var screen: NNScreen? = null
     @Volatile private var mounted = false
     private var marked = false
+    private var firstDraw: ViewTreeObserver.OnPreDrawListener? = null
     /** When the first draw began waiting for the launch screen's client components (uptime ms; 0: not yet). */
     private var holdSince = 0L
     private var viewport: NNViewport? = null
@@ -308,10 +309,12 @@ open class MainActivity : Activity() {
                     if (now - holdSince < limit) { h.postInvalidateOnAnimation(); return false }
                 }
                 h.viewTreeObserver.removeOnPreDrawListener(this)
+                firstDraw = null
                 if (!marked) {
                     marked = true
                     NNLaunch.mark("firstDraw")
                     Choreographer.getInstance().postFrameCallback {
+                        if (isDestroyed) return@postFrameCallback
                         NNSplash.firstFrame()
                         val contentReady = {
                             if (NNLaunch.bench) {
@@ -358,7 +361,7 @@ open class MainActivity : Activity() {
                 }
                 return true
             }
-        })
+        }.also { firstDraw = it })
         ref = java.lang.ref.WeakReference(this)
         dev.nextnative.app.NNDevHooks.activity?.invoke(this, intent, false) // debug builds: the dev client starts
     }
@@ -369,6 +372,9 @@ open class MainActivity : Activity() {
     @Volatile private var launchFragment: String? = null
 
     private fun bind(s: NNScreen) {
+        // A preload can finish during activity recreation. This activity's queued bind would take
+        // the screen back from its replacement and send subsequent mounts to the old window.
+        if (isDestroyed) return
         val h = host ?: return
         container?.let { dev.nextnative.app.NNSplash.installLate(this, it) } // (before the screen's first frame)
         screen = s
@@ -582,6 +588,8 @@ open class MainActivity : Activity() {
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        // singleTask clears the chooser for any new intent, including links and taps claimed by a module.
+        dev.nextnative.js.NNWebAuthn.relaunched()
         if (NNDiagnostics.ON && debuggable && intent.getBooleanExtra("NNDumpTree", false)) {
             dev.nextnative.render.NNImages.softwareBitmaps = true
             NNNavigator.dumpVisible(this)
@@ -607,6 +615,10 @@ open class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        // Android can preserve the window across recreation. A still-unmounted host must stop
+        // vetoing that window's draws before the next activity takes over.
+        firstDraw?.let { host?.viewTreeObserver?.removeOnPreDrawListener(it) }
+        firstDraw = null
         if (ref?.get() === this) ref = null
         dev.nextnative.js.NNWebDialog.activityDestroyed(this) // JS waiting for an answer gets "dismissed"
         // what process-lived objects hold of this activity goes (stability-native droid-b: each kept it, its window's

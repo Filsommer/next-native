@@ -35,7 +35,7 @@ const MEDIA = { load: "onLoad", loadstart: "onLoadStart", durationchange: "onDur
   emptied: "onEmptied", nncuechange: "onNnCueChange", nnlottie: "onNnLottie" }; // nncuechange: a text track's active cues (forms.js
 // textTracks); nnlottie: the native Lottie player's events, their `detail` from the payload (shims/lottie-player.js)
 // a dialog's, popover's or details' events (DOM/NNTopLayer, NNDetails): they do not bubble; `beforetoggle` is cancelable
-// when opening (its payload says), `cancel` always (ToggleEvent's oldState / newState come in the payload)
+// when opening (its payload says), dialog `cancel` always (ToggleEvent's oldState / newState come in the payload)
 const TOGGLE = { toggle: "onToggle", beforetoggle: "onBeforeToggle", close: "onClose", cancel: "onCancel" };
 const CSS_END = { animationend: "onAnimationEnd", transitionend: "onTransitionEnd" };
 const NATIVE_NAME = { ...CSS_END, focusin: "onFocus", focusout: "onBlur", dblclick: "onDoubleClick", ...MEDIA, ...TOGGLE };
@@ -56,7 +56,7 @@ const TO_WINDOW = new Set(["fullscreenchange"]); // a non-bubbling native event 
 // document keeps its own listener list of these types (web/document.js), the window's EventTarget is the global's.
 export const DOC_TYPES = new Set(["click", "dblclick", "pointerdown", "pointerup", "pointermove", "pointercancel", "pointerover", "pointerout",
   "mousedown", "mouseup", "mousemove", "mouseover", "mouseout", "keydown", "focus", "blur", "focusin", "focusout", "input", "change",
-  "submit", "reset", "touchstart", "touchmove", "touchend", "touchcancel", ...Object.keys(CSS_END)]);
+  "submit", "reset", "cancel", "touchstart", "touchmove", "touchend", "touchcancel", ...Object.keys(CSS_END)]);
 export const FULLSCREEN = "onFullscreenchange"; // native's name of it (NNIslands.dispatch: "on" + the type capitalized)
 const NON_BUBBLING = new Set(["focus", "blur", "pointerenter", "pointerleave", "mouseenter", "mouseleave", "scroll", "invalid", ...Object.keys(MEDIA), ...Object.keys(TOGGLE)]);
 // React dispatches these to each element they concern, not along a path (native sends them to each listening element)
@@ -222,15 +222,20 @@ export const focused = { el: null };
 // not cancelable (Chrome 157 + React 19.3.1, form-validity-focus): focus / blur / input / change and enter / leave
 const NOT_CANCELABLE = new Set(["scroll", "pointerenter", "pointerleave", "mouseenter", "mouseleave", "focus", "focusin", "blur", "focusout",
   "input", "change", "fullscreenchange", "touchcancel", ...Object.keys(CSS_END)]);
-// (`cancelable: false` in the payload: a scroll's touchmoves and touchend, uncancelable in Chrome)
-const cancelableType = (type, payload) => (type in TOGGLE ? type === "cancel" || (type === "beforetoggle" && !!payload.cancelable)
-  : payload.cancelable !== false && !NOT_CANCELABLE.has(type) && !(type in MEDIA) && !CAPTURE_TYPES.has(type));
+// Native gives a file input's cancel a bubbling event serial. A dialog's cancel has none and can veto closing.
+const bubblesType = (type, payload) => type === "cancel" ? payload.$nnEvent != null : !NON_BUBBLING.has(type);
+function cancelableType(type, payload) {
+  if (type === "cancel") return !bubblesType(type, payload);
+  if (type in TOGGLE) return type === "beforetoggle" && !!payload.cancelable;
+  // A scroll's touchmoves and touchend carry `cancelable: false`.
+  return payload.cancelable !== false && !NOT_CANCELABLE.has(type) && !(type in MEDIA) && !CAPTURE_TYPES.has(type);
+}
 // the event path above an island's elements (Chrome's: <body>, <html>, the document, the window)
 const documentPath = () => { const d = g.__nnDocument; return d ? [d.body, d.documentElement, d, g] : []; };
 function domEvent(type, payload, target, path) {
   // as the interface Chrome dispatches it (a tap's click is a PointerEvent, a key a KeyboardEvent: web/events.js)
   const Ctor = eventClass(type);
-  const e = new Ctor(type, { bubbles: !NON_BUBBLING.has(type), cancelable: cancelableType(type, payload), composed: !(type in TOGGLE) });
+  const e = new Ctor(type, { bubbles: bubblesType(type, payload), cancelable: cancelableType(type, payload), composed: !(type in TOGGLE) });
   if (type === "animationend" || type === "transitionend") {
     const key = type === "animationend" ? "animationName" : "propertyName";
     Object.assign(e, { [key]: payload[key], elapsedTime: payload.elapsedTime, pseudoElement: payload.pseudoElement });
@@ -353,7 +358,7 @@ function dispatchOne(inst, name, payload, targetOf, tree, react) {
   // enter/leave alone, to exactly the elements it entered or left: those reach React's handlers here
   // (a stylus held above the screen hovers as a pen: Android's NNInput.hover)
   if (PER_ELEMENT.has(name)) return segment(inst, name, payload, [inst], true, name === "onScroll" || payload.pointerType === "mouse" || payload.pointerType === "pen" ? react : null, null);
-  // no serial: an event that does not bubble (native's toggle, close, cancel, command), or an older native: this element alone
+  // no serial: an event that does not bubble (native's toggle, close, dialog cancel, command), or an older native: this element alone
   if (serial == null) { const t = targetOf(payload.$nnTarget, inst); return segment(t, name, payload, [inst], t === inst, react, null); }
   if (current && current.serial === serial && current.name === name) {
     if (current.done.has(inst.nnId)) return current.stopped ? STOP_PROPAGATION : 0;
@@ -554,7 +559,7 @@ function reactEvent(name, payload, target, currentTarget, state) {
     ...fields,
     type: types[types.length - 1] === "focusin" ? "focus" : types[types.length - 1] === "focusout" ? "blur" : types[types.length - 1],
     // the native event's (an onInvalid handler reads `cancelable`; onFocus / onInput / onBlur: false, Chrome + React 19)
-    bubbles: !NON_BUBBLING.has(types[types.length - 1]), cancelable: cancelableType(types[types.length - 1], payload),
+    bubbles: bubblesType(types[types.length - 1], payload), cancelable: cancelableType(types[types.length - 1], payload),
     target,
     currentTarget,
     timeStamp: performance.now(),

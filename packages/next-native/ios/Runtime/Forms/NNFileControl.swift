@@ -25,7 +25,8 @@ struct NNPickedFile {
 final class NNFileControl: NNDrawnControl {
     private(set) var files: [NNPickedFile] = []
     private var directory: URL?
-    private var picking = false
+    private(set) var picking = false
+    private weak var activePicker: UIViewController?
 
     override init(element: NNElement, document: NNDocument) {
         super.init(element: element, document: document)
@@ -34,7 +35,13 @@ final class NNFileControl: NNDrawnControl {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    deinit { if let directory { try? FileManager.default.removeItem(at: directory) } }
+    deinit {
+        if let directory { try? FileManager.default.removeItem(at: directory) }
+        // Removing the input leaves a picker with no delegate to close it on Cancel.
+        if let picker = activePicker {
+            DispatchQueue.main.async { if NNPickerDismissal.finish(picker) { picker.dismiss(animated: true) } }
+        }
+    }
 
     /// Chrome's `C:\fakepath\<name>` of the first file; setting "" empties the list (other values are ignored).
     override var value: String {
@@ -131,9 +138,15 @@ final class NNFileControl: NNDrawnControl {
             picker = documents
         }
         guard let picker else { return false }
-        picking = true
+        beginPicking(picker)
         presenter.present(picker, animated: true)
         return true
+    }
+
+    func beginPicking(_ picker: UIViewController) {
+        picking = true
+        activePicker = picker
+        NNPickerDismissal.watch(picker) { [weak self] in self?.cancelled() }
     }
 
     /// `accept` as content types: MIME types and wildcards, `.ext` extensions; anything when empty.
@@ -170,8 +183,8 @@ final class NNFileControl: NNDrawnControl {
     }
 
     private func chose(_ picked: [NNPickedFile], in dir: URL) {
-        picking = false
         guard !picked.isEmpty else { try? FileManager.default.removeItem(at: dir); return cancelled() }
+        picking = false
         setFiles(picked, in: dir)
         NNEventLoop.afterEvent { [weak self] in
             guard let self, let el = element, let document else { return }
@@ -184,7 +197,7 @@ final class NNFileControl: NNDrawnControl {
         picking = false
         NNEventLoop.afterEvent { [weak self] in
             guard let self, let el = element, let document else { return }
-            document.dispatch("cancel", at: el, bubbles: false)
+            document.dispatch("cancel", at: el)
         }
     }
 
@@ -213,11 +226,14 @@ final class NNFileControl: NNDrawnControl {
 
 extension NNFileControl: UIDocumentPickerDelegate {
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard NNPickerDismissal.finish(controller) else { return }
         let sources = urls.map { (url: $0, name: String?.none) }
         DispatchQueue.global(qos: .userInitiated).async { self.finish(sources, cleanup: true) }
     }
 
-    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { cancelled() }
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        if NNPickerDismissal.finish(controller) { cancelled() }
+    }
 }
 
 #if NN_NO_CAMERA // no code of the app opens the camera (src/cli/permissions.ts usesCamera): no camera API reference in the binary
@@ -240,6 +256,7 @@ extension NNFileControl: UIImagePickerControllerDelegate, UINavigationController
     }
 
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+        guard NNPickerDismissal.finish(picker) else { return }
         picker.dismiss(animated: true)
         let movie = info[.mediaURL] as? URL
         let image = info[.originalImage] as? UIImage
@@ -252,6 +269,7 @@ extension NNFileControl: UIImagePickerControllerDelegate, UINavigationController
     }
 
     func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+        guard NNPickerDismissal.finish(picker) else { return }
         picker.dismiss(animated: true)
         cancelled()
     }
@@ -260,6 +278,7 @@ extension NNFileControl: UIImagePickerControllerDelegate, UINavigationController
 
 extension NNFileControl: NNPhotoPickerDelegate {
     func picker(_ picker: UIViewController, didFinishPicking results: [NSObject]) {
+        guard NNPickerDismissal.finish(picker) else { return }
         picker.dismiss(animated: true)
         let providers = results.compactMap { $0.value(forKey: "itemProvider") as? NSItemProvider }
         guard !providers.isEmpty else { return cancelled() }

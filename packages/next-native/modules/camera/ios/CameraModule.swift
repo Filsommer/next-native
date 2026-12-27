@@ -47,6 +47,7 @@ final class CameraModule: NSObject, NNModule {
             return promise.reject("E_NO_CAMERA", "this device has no camera")
         }
         pending = (promise, (options["maxSize"] as? NSNumber)?.intValue ?? 1024)
+        NNPickerDismissal.watch(picker) { [weak self] in self?.settle(nil, source: nil) }
         presenter.present(picker, animated: true)
     }
 
@@ -87,6 +88,7 @@ final class CameraModule: NSObject, NNModule {
 
 extension CameraModule: UIImagePickerControllerDelegate, UINavigationControllerDelegate {
     func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
+        guard NNPickerDismissal.finish(picker) else { return }
         picker.dismiss(animated: true)
         guard let image = info[.originalImage] as? UIImage, let maxSize = pending?.maxSize else { return settle(nil, source: "camera") }
         DispatchQueue.global(qos: .userInitiated).async {
@@ -98,6 +100,7 @@ extension CameraModule: UIImagePickerControllerDelegate, UINavigationControllerD
     }
 
     func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+        guard NNPickerDismissal.finish(picker) else { return }
         picker.dismiss(animated: true)
         settle(nil, source: nil)
     }
@@ -105,6 +108,7 @@ extension CameraModule: UIImagePickerControllerDelegate, UINavigationControllerD
 
 extension CameraModule: NNPhotoPickerDelegate {
     func picker(_ picker: UIViewController, didFinishPicking results: [NSObject]) {
+        guard NNPickerDismissal.finish(picker) else { return }
         picker.dismiss(animated: true)
         guard let provider = results.first?.value(forKey: "itemProvider") as? NSItemProvider, let maxSize = pending?.maxSize else {
             return settle(nil, source: nil)

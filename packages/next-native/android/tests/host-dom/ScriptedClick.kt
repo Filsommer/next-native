@@ -48,7 +48,7 @@ fun main() {
     val fi = e("input", "fi", mapOf("type" to s("file"), "hidden" to NNValue.Bool(true)))
     val pop = e("div", "pop", mapOf("popover" to s("auto")), listOf(d.createText("pop")))
     d.setRoot(e("html", "html", kids = listOf(e("body", "body", kids = listOf(e("div", "wrap", kids = listOf(
-        fi, u, lb, lc, pv, tx, e("form", "fm", kids = listOf(e("input", "q", mapOf("name" to s("q"), "defaultValue" to s("x"))), sb)),
+        e("form", "files", kids = listOf(fi)), u, lb, lc, pv, tx, e("form", "fm", kids = listOf(e("input", "q", mapOf("name" to s("q"), "defaultValue" to s("x"))), sb)),
         e("fieldset", "fs", mapOf("disabled" to NNValue.Bool(true)), listOf(ds)), pop)))))))
     fun on(el: NNElement) = NNForms.control(el, d)?.checked ?: false
     d.topLayer.showPopover(pop)
@@ -65,7 +65,9 @@ fun main() {
     check(first == 1) { "fi.click(); fi.click(): $first picker requests (Chrome, iOS: 1)" }
     val open = pickers(1) { check(!fc.openPicker()) { "showPicker() with the picker open: true (iOS: false)" } }
     check(open == 0) { "showPicker() with the picker open: $open picker requests (0)" }
+    log.clear()
     fc.pickCancelled()
+    check(log == listOf("fi:cancel", "files:cancel")) { "file cancel should bubble to the form once: $log" }
     val again = pickers(2) { d.click(fi, scripted = true) }
     check(again == 1) { "fi.click() twice after a cancel: $again picker requests (1)" }
     fc.filesPicked(listOf(dev.nextnative.forms.NNPickedFile("/tmp/a.png", "a.png", "image/png", 1L, 0.0)), java.io.File("/tmp/nn-host-none"))

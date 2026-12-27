@@ -50,6 +50,10 @@ object NNWebAuthn {
 
     fun cancel() { if (supported) Api34.cancel() }
 
+    /** A new intent to the singleTask activity clears the chooser above it. Credential Manager
+     *  can omit its callback in this case. A normal resume can still have a successful result in flight. */
+    fun relaunched() { if (supported) Api34.relaunched() }
+
     /** "androidx.credentials.TYPE_GET_PUBLIC_KEY_CREDENTIAL_DOM_EXCEPTION/androidx.credentials.TYPE_NOT_ALLOWED_ERROR"
      *  → "NotAllowedError"; the framework's own types → NotAllowedError (cancel, no provider, no credential), as Chrome. */
     internal fun domName(type: String): String {
@@ -148,11 +152,18 @@ object NNWebAuthn {
             done(if (type == null) "UnknownError" else domName(type), if (user) "" else message ?: "")
         }
 
-        /** JS has rejected already (AbortError / its timeout): the sheet goes, nothing more is answered. */
+        fun relaunched() {
+            val done = finish ?: return
+            cancel()
+            done("NotAllowedError", "")
+        }
+
+        /** Disarm the callback before cancellation, including any result delivered during cancel(). */
         fun cancel() {
-            signal?.cancel()
+            val token = signal
             signal = null
             finish = null
+            token?.cancel()
         }
     }
 }

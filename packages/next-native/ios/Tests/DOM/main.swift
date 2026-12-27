@@ -10394,13 +10394,13 @@ do {
     let sb = e("button", "sb", [:], [d.createText("sb")]), ds = e("button", "ds", [:], [d.createText("ds")]), tx = e("input", "tx", ["name": .string("tx")])
     let fi = e("input", "fi", ["type": .string("file"), "hidden": .bool(true)]), pop = e("div", "pop", ["popover": .string("auto")], [d.createText("pop")])
     d.setRoot(e("html", "html", [:], [e("body", "body", [:], [e("div", "wrap", [:], [
-        fi, u, lb, lc, pv, tx, e("form", "fm", [:], [e("input", "q", ["name": .string("q"), "defaultValue": .string("x")]), sb]),
+        e("form", "files", [:], [fi]), u, lb, lc, pv, tx, e("form", "fm", [:], [e("input", "q", ["name": .string("q"), "defaultValue": .string("x")]), sb]),
         e("fieldset", "fs", ["disabled": .bool(true)], [ds]), pop])])])); d.flush()
     func checked(_ el: NNElement) -> Bool { NNForms.control(el, in: d)?.checked ?? false }
     _ = d.topLayer.showPopover(pop); d.flush()
     var got: [String] = []
     for el in [fi, u, lb, pv, sb, ds, tx] { log.log = []; d.click(el, scripted: true); d.flush(); got.append(log.log.joined(separator: " ")) }
-    let want = ["fi:click wrap:click", "u:click wrap:click u:input u:change", "lb:click wrap:click lc:click wrap:click lc:input lc:change",
+    let want = ["fi:click files:click wrap:click", "u:click wrap:click u:input u:change", "lb:click wrap:click lc:click wrap:click lc:input lc:change",
                 "pv:click wrap:click", "sb:click fm:click wrap:click fm:submit", "", "tx:click wrap:click"]
     for (i, el) in [fi, u, lb, pv, sb, ds, tx].enumerated() {
         check(got[i] == want[i], "juno-gap-file-input-click: \(el.props["id"]?.string ?? "?").click(): \(got[i]) (want \(want[i]))")
@@ -10410,6 +10410,49 @@ do {
           "juno-gap-file-input-click: after the scripted clicks \(state) (Chrome: u, lc checked, pv not, no focus, the popover open)")
     d.click(u); d.flush() // a tap: light dismiss
     check(!d.topLayer.isOpen(pop) && !checked(u), "juno-gap-file-input-click: a tap outside the popover still closes it (and toggles u)")
+
+    // Photos reports a completed swipe only through the presentation delegate. Signals from an old
+    // picker must not cancel the next presentation or an already completed selection.
+    let control = d.hostedView(for: fi) as! NNFileControl
+    let picker = UIViewController(), next = UIViewController()
+    func swipe(_ picker: UIViewController) {
+        if let sheet = picker.presentationController { sheet.delegate?.presentationControllerDidDismiss?(sheet) }
+    }
+    func fileEvents() -> [String] {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.03))
+        return log.log.filter { $0.hasPrefix("fi:") || $0 == "files:cancel" }
+    }
+    log.log = []
+    control.beginPicking(picker)
+    swipe(picker)
+    check(!control.picking && fileEvents() == ["fi:cancel", "files:cancel"], "file picker: swipe releases the input and fires cancel \(log.log)")
+    log.log = []
+    control.beginPicking(next)
+    control.picker(picker, didFinishPicking: [])
+    swipe(picker)
+    check(control.picking && fileEvents().isEmpty, "file picker: stale callbacks leave the next picker open \(log.log)")
+    control.picker(next, didFinishPicking: [])
+    swipe(next)
+    check(!control.picking && fileEvents() == ["fi:cancel", "files:cancel"], "file picker: Cancel then dismissal fires once \(log.log)")
+    log.log = []
+    autoreleasepool { control.beginPicking(UIViewController()) } // presenter dismissed its stack, neither delegate ran
+    check(fileEvents() == ["fi:cancel", "files:cancel"] && !control.picking, "file picker: presenter closed it \(log.log)")
+
+    // Dismissal during the provider's asynchronous load cannot turn the selection into a cancel.
+    log.log = []
+    let selection = UIViewController(), provider = NSItemProvider()
+    provider.registerDataRepresentation(forTypeIdentifier: "public.png", visibility: .all) { reply in
+        reply(Data([1, 2, 3]), nil)
+        return nil
+    }
+    control.beginPicking(selection)
+    control.picker(selection, didFinishPicking: [["itemProvider": provider] as NSDictionary])
+    swipe(selection)
+    check(control.picking, "file picker: selection still loading after dismissal")
+    let until = Date().addingTimeInterval(3)
+    while control.picking && Date() < until { RunLoop.main.run(until: Date().addingTimeInterval(0.01)) }
+    control.picker(selection, didFinishPicking: [])
+    check(fileEvents() == ["fi:input", "fi:change"], "file picker: no cancel after selection \(log.log)")
     withExtendedLifetime(log) {}
 }
 
@@ -18831,6 +18874,64 @@ do {
     let bodyNone = top() - beforeNone
     check(grown == 1300 && shrunk == 1100 && atTop == 0 && anchorGrew == 0 && optedOutChild == 50 && bodyNone == 0,
           "page-scroll-range anchoring: a picture above grows 0 → 300 → 100: the page \(grown), \(shrunk) (Chrome 1300, 1100); at the top \(atTop) (0); the anchor grows: +\(anchorGrew) (0), then opts out and grows: +\(optedOutChild) (50); body overflow-anchor none: +\(bodyNone) (0)")
+
+    // At the end of the page, shrink both sides of a surviving anchor. UIKit already
+    // clamps the offset as contentSize shrinks, before the document adjusts its anchor.
+    let above = eb(["display": .string("block"), "height": .number(1100)])
+    let kept = eb(["display": .string("block"), "height": .number(100)])
+    let below = eb(["display": .string("block"), "height": .number(824)])
+    d.setRoot(eb(["display": .string("block")], [above, kept, below])); d.flush()
+    sv.contentOffset.y = 1150 - sv.adjustedContentInset.top
+    d.remove(above); d.remove(below); d.flush()
+    check(abs(top()) < 0.5, "page anchoring: the only remaining row is visible after shrink (top \(top()))")
+}
+// A fragment missing from the loading page first appears when the live header shrinks.
+// The router scrolls during layout, before the document adjusts the old reading position.
+MainActor.assumeIsolated {
+    let dir = FileManager.default.temporaryDirectory.appendingPathComponent("nn-fragment-\(getpid())")
+    try! FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: dir) }
+    try! Data(#"{"v":1,"mode":"release","initialRoute":"/","routes":{},"styles":"styles.json","moduleMap":"modules.json"}"#.utf8)
+        .write(to: dir.appendingPathComponent("manifest.json"))
+    try! Data(#"{"v":1,"rem":16,"inherited":[],"tags":{"div":[[1,"",{"display":"block"}]]},"classes":{}}"#.utf8)
+        .write(to: dir.appendingPathComponent("styles.json"))
+    let page = NNPage(route: "/", segments: nil, depth: 0, entry: .initial)
+    let router = NNRouter(first: page, bundle: try! NNBundle(root: dir))
+    let screen = router.screen!, scroll = screen.scrollView, doc = screen.document
+    router.view.frame = CGRect(x: 0, y: 0, width: 402, height: 874)
+    router.view.layoutIfNeeded()
+    @MainActor func show(live: Bool) {
+        func block(_ height: Double, id: String) -> NNNode {
+            .element(tag: "div", key: nil, props: ["id": .string(id), "style": .object(["height": .number(height), "scrollMarginTop": .number(62)])], children: [])
+        }
+        let rows = [block(live ? 150 : 200, id: "header"), block(2500, id: "article"),
+                    block(50, id: live ? "target" : "placeholder"), block(1200, id: "footer")]
+        let root = NNNode.element(tag: "div", key: nil, props: [:], children: rows)
+        page.show(NNRoutePayload(kind: .unknown, buildId: nil, canonicalUrl: nil, tree: [root],
+                                 metadata: NNRouteMetadata(), resources: NNRouteResources(), clientModules: [], isComplete: live),
+                  bytes: nil, source: live ? .live : .loading)
+        doc.flush()
+    }
+    page.opens(at: "target")
+    show(live: false)
+    scroll.contentOffset.y = 450 - scroll.adjustedContentInset.top
+    show(live: true)
+    func targetY() -> CGFloat {
+        guard let target = doc.element(withId: "target"), let frame = doc.frames(of: target).first else { return .nan }
+        return frame.minY - scroll.contentOffset.y - scroll.adjustedContentInset.top
+    }
+    check(abs(targetY() - 62) < 0.5, "page anchoring: live #target at y=\(targetY()), expected 62")
+    doc.setProps(doc.element(withId: "header")!, ["style": .object(["height": .number(250)])])
+    doc.flush()
+    check(abs(targetY() - 62) < 0.5, "page anchoring: keep #target at y=62 on the next resize, got \(targetY())")
+
+    // A virtual list measured 80 pt more above the old viewport. Its pending shift
+    // belongs to that viewport, even if the new destination needs no further layout.
+    scroll.contentOffset.y = 450 - scroll.adjustedContentInset.top
+    page.opens(at: "target")
+    doc.layout(doc.root!.box!, shift: 80)
+    doc.anchorAfterLayout()
+    check(abs(targetY() - 62) < 0.5, "page anchoring: stale row shift after #target, got y=\(targetY())")
 }
 // page-scroll-range fix round: a virtual list that ends above the screen (300 rows, 0-149 of 40 px, 150-299 of 120 px:
 // estimated 12 000, 24 000 measured), then sections. The page scrolls to 150 px below the list's end; the rows built

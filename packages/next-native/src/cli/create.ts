@@ -1,5 +1,6 @@
 // `next-native create <dir>`: the official create-next-app writes the app, then it is set up as `init` sets up any
-// Next.js app. Nothing here copies what the Next team maintains: only the Next minor is ours (the newest supported).
+// Next.js app. Only the default TypeScript + Tailwind starter gets our first two screens.
+import { hash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pkgDir } from './project.ts';
@@ -8,6 +9,7 @@ import { withTempFile } from './util/temp.ts';
 import { log, style, UserError } from './util/log.ts';
 import { NEXT_INSTALL } from '../compiler/next-version.ts';
 import { PACKAGE } from '../compiler/package-name.ts';
+import { hello, home, pickPhoto } from './starter.ts';
 
 const USAGE = 'usage: next-native create <dir> [--no-install] [create-next-app options]';
 
@@ -36,6 +38,43 @@ export function appIdentity(dir: string): { name: string; id: string } {
 /** create-next-app's arguments: its recommended defaults with the App Router; the developer's own options come last. */
 export function createNextAppArgs(dir: string, pm: string, options: string[]): string[] {
   return ['--yes', `create-next-app@${NEXT_INSTALL}`, dir, '--yes', '--app', `--use-${pm}`, ...options, '--skip-install'];
+}
+
+// SHA-256 of test/create-next-app/page.tsx.txt with LF endings. A Git hook can edit even a fresh scaffold.
+const DEFAULT_PAGE = '5a51fdb3f4c514f83e3415b8568d481455656afec2167d61167181c6483c62ff';
+
+/** Saved preferences can change the template even with --yes. Only replace the unmodified app-tw page. */
+export function installStarter(dir: string, options: string[]): void {
+  if (options.some((arg) => /^(?:--(?:empty|js|javascript|no-tailwind|api|example)(?:=|$)|-e)/.test(arg))) return;
+  const app = path.join(dir, fs.existsSync(path.join(dir, 'app')) ? 'app' : 'src/app');
+  const page = path.join(app, 'page.tsx');
+  const route = path.join(app, 'hello');
+  const picker = path.join(app, 'pick-photo.tsx');
+  const staged = path.join(route, 'home.tmp');
+  const undo: (() => void)[] = [];
+  try {
+    const files = fs.readdirSync(app, { withFileTypes: true });
+    const expected = ['favicon.ico', 'globals.css', 'layout.tsx', 'page.tsx'];
+    if (files.length !== expected.length || files.some((f) => !f.isFile() || !expected.includes(f.name))) return;
+    const source = fs.readFileSync(page, 'utf8').replaceAll('\r\n', '\n');
+    if (hash('sha256', source) !== DEFAULT_PAGE ||
+        !fs.readFileSync(path.join(app, 'globals.css'), 'utf8').includes('@import "tailwindcss"') ||
+        !['next.svg', 'vercel.svg'].every((name) => fs.readFileSync(path.join(dir, 'public', name), 'utf8').includes('<svg'))) return;
+
+    // Keep Next's page in place until the last rename. Track only files we opened exclusively, even on a short write.
+    fs.mkdirSync(route);
+    undo.push(() => fs.rmdirSync(route));
+    for (const [file, text] of [[path.join(route, 'page.tsx'), hello], [picker, pickPhoto], [staged, home]]) {
+      const fd = fs.openSync(file, 'wx');
+      undo.push(() => fs.unlinkSync(file));
+      try { fs.writeFileSync(fd, text); } finally { fs.closeSync(fd); }
+    }
+    fs.renameSync(staged, page);
+  } catch {
+    for (const remove of undo.reverse()) {
+      try { remove(); } catch { /* best effort */ }
+    }
+  }
 }
 
 /** Adds next-native to the new app's dependencies (one install then brings everything) and its name and ids. */
@@ -97,6 +136,7 @@ export async function create(argv: string[], platform = process.platform, source
   });
   if (!fs.existsSync(path.join(appDir, 'package.json'))) throw new UserError('create-next-app did not create an app.');
   addNextNative(dir, source);
+  installStarter(appDir, options);
   // Yarn Berry defaults to Plug'n'Play. The native tools and the app-local init below need files on disk.
   if (pm === 'yarn') fs.writeFileSync(path.join(appDir, '.yarnrc.yml'), 'nodeLinker: node-modules\n', { flag: 'wx' });
   const enter = platform === 'win32' ? 'open the new app folder' : `cd ${dir}`;

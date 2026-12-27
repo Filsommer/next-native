@@ -5,9 +5,25 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { after, test } from 'node:test';
+import { link } from '../link.ts';
+import { pkgDir } from '../project.ts';
+import { recordedStarter } from './recorded-starter.ts';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nn-init-matrix-'));
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+
+test('init leaves an existing app alone even when its page is the exact create-next-app starter', async () => {
+  const dir = path.join(tmp, 'existing');
+  const app = recordedStarter(dir);
+  const page = fs.readFileSync(path.join(app, 'page.tsx'));
+  const files = fs.readdirSync(app);
+  fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ dependencies: { next: '16.5.3', '@next-native/core': `file:${pkgDir}` } }));
+  fs.mkdirSync(path.join(dir, 'node_modules/@next-native'), { recursive: true });
+  fs.symlinkSync(pkgDir, path.join(dir, 'node_modules/@next-native/core'), 'junction');
+  await link(dir, { command: 'init', agents: false });
+  assert.deepEqual(fs.readdirSync(app), files);
+  assert.deepEqual(fs.readFileSync(path.join(app, 'page.tsx')), page);
+});
 
 test('a failed publish inside next build: one line, no stack (Next prints the error\'s stack below our fix line)', async () => {
   // MAIN: after an install on Node 22.9, `next build` printed the one-line fix, then Next's "Build error occurred"

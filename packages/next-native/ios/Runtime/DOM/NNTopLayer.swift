@@ -347,7 +347,7 @@ final class NNTopLayer {
         // the UA's `dialog:-internal-dialog-in-top-layer` (as Chrome's sheet): until the dialog is out of the layer, so it
         // keeps its place while it leaves (`:modal` goes at close)
         if kind == .modal { el.attributeOverrides[":in-top-layer"] = "" }
-        stateChanged(el)
+        stateChanged(el, kind: kind)
         if kind == .modal { return }
         if let auto = Self.autofocusField(in: el), let c = NNForms.control(auto, in: document) { c.focus() }
         else if focused.map({ f in f.closest { $0 === el } == nil }) == true { NNForms.endEditing(document) }
@@ -360,17 +360,15 @@ final class NNTopLayer {
         let e = entries[i]
         el.attributeOverrides[":modal"] = nil
         el.attributeOverrides[":popover-open"] = nil
-        stateChanged(el)
+        stateChanged(el, kind: e.kind)
         if e.kind == .modal { return NNFocus.dialogClosed(el, restoring: e.previousFocus, in: document) } // DOM/NNFocus
         if let f = e.previousFocus, NNDocument.of(f) === document, let c = NNForms.control(f, in: document) { c.focus() }
         else if let f = MainActor.assumeIsolated({ Self.focusedField() }), f.closest({ $0 === el }) != nil { NNForms.endEditing(document) }
     }
 
-    private func stateChanged(_ el: NNElement) {
+    private func stateChanged(_ el: NNElement, kind: Kind) {
         guard let document else { return }
-        el.styleDirty = true
-        el.rules = nil
-        document.relativesChanged(el, attributes: true)
+        document.markTopLayerDirty(el, attribute: kind == .modal ? ":modal" : ":popover-open")
         document.contentChanged(el)
         document.setNeedsFlush()
         inertChanged()
@@ -449,6 +447,11 @@ final class NNTopLayer {
             while let parent = root.parent { root = parent }
             if root === document.root { return false }
             centered[ObjectIdentifier(el)] = nil
+            // Popovers are not restored. Leaving :popover-open behind unhides a box that hidePopover cannot close.
+            if case .popover = e.kind {
+                el.attributeOverrides[":popover-open"] = nil
+                document.markTopLayerDirty(el, attribute: ":popover-open")
+            }
             if root.parkedEnv != nil, e.kind == .modal, !e.closed { root.parkedDialogs.append(e) }
             return true
         }

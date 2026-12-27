@@ -40,6 +40,7 @@ Android works on macOS, Windows and Linux with Android Studio, or with `ANDROID_
 
 In an existing app install `@next-native/core` with its package manager.
 For a new app use `npx @next-native/core create my-app` with registry access, then `cd my-app` and skip `init`.
+On the default TypeScript and Tailwind starter, `create` replaces `app/page.tsx` and adds `app/hello/page.tsx` and `app/pick-photo.tsx` (`src/app/` with `--src-dir`).
 Run the local CLI from the app directory. [All setup steps](references/setup.md).
 
 ```sh

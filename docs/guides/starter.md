@@ -9,9 +9,11 @@ cd my-app
 npx next-native doctor
 ```
 
-`create` runs the official `create-next-app` at the newest supported Next.js minor. The Next team supplies the page,
-styles, dependencies and website scripts. The first screen is the same starter page on the web, iOS and Android.
-See the [quick start](../pages/quick-start.md) for the tools each platform needs.
+`create` runs the official `create-next-app` at the newest supported Next.js minor. On the default TypeScript and
+Tailwind starter, it replaces the first page and adds `/hello` and a photo picker component. Tap **Next page** to see
+a native screen change, or **Pick a photo** to open the phone's photo picker. The same plain Next.js code runs on the
+website, where **Pick a photo** opens the file dialog. See the [quick start](../pages/quick-start.md) for the tools
+each platform needs.
 
 ## Choose a package manager
 
@@ -48,19 +50,33 @@ Before installing, `create` adds `@next-native/core` to the dependencies and wri
 Check the display name and replace both example identifiers before your first device build. See
 [configuration](../pages/config.md) for `ios.bundleId` and `android.applicationId`.
 
+On the default TypeScript and Tailwind starter, `create` also writes three plain Next.js files that work on the
+website too (under `src/app` with `--src-dir`):
+
+* `app/page.tsx`: keeps Next's look, with **Next page** (`next/link` to `/hello`), **Pick a photo** and a link
+  to the docs.
+* `app/hello/page.tsx`: a normal Next.js page with **Go back** (`next/link` to `/`).
+* `app/pick-photo.tsx`: a normal file input. It opens the phone's photo picker in the app and the file dialog on
+  the website.
+
+With `--empty`, `--js`, `--no-tailwind`, `--api` or `--example`, or when Next changes its page, `create` keeps what
+`create-next-app` made. `init` never touches your pages.
+
 After installation the project's own `init` wraps the Next config with `withNextNative`, ignores the local
 `.next-native/` build directory and links the agent skill. With Tailwind it also adds the native utilities to
 the global stylesheet. If installation failed after the page was written, finish the install and run `init`
 in that folder. Running `create` again on a nonempty directory will stop.
 
 Before sharing the project, check `git status` in the app directory. If create-next-app made an initial commit,
-the native configuration, lockfile and setup edits can still be unstaged. Include them when you commit your app.
+the starter files, native configuration, lockfile and setup edits can still be unstaged. Include them when you
+commit your app.
 
 ## See an edit on both screens
 
 Run `npm run dev` for the website, or use your package manager's equivalent. For native development, start
 `npx next-native dev ios` or `npx next-native dev android`. The native session can start the Next.js server itself.
-Open the local URL it prints. Leave the session running and change the heading in `app/page.tsx` (or
+Open the local URL it prints. Tap **Next page** to open `/hello` and **Go back** to return, or try **Pick a photo**
+in both the app and the browser. Leave the session running and change the heading in `app/page.tsx` (or
 `src/app/page.tsx` with `--src-dir`). Save and check the same text on the website and the simulator or emulator.
 If the page stays blank, check the [troubleshooting guide](../pages/troubleshooting.md).
 

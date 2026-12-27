@@ -24,6 +24,7 @@ import android.webkit.MimeTypeMap
 import dev.nextnative.app.NNActivityResults
 import dev.nextnative.app.NNCore
 import dev.nextnative.app.NNNavigator
+import dev.nextnative.render.NNControlView
 import dev.nextnative.runtime.NNFileProvider
 import java.io.File
 import java.time.LocalDate
@@ -60,14 +61,14 @@ object NNPickers {
                 NNDateValue.Kind.WEEK -> String.format(Locale.ROOT, "%04d-W%02d", d.get(IsoFields.WEEK_BASED_YEAR), d.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR))
                 else -> d.toString()
             }
-            if (k == NNDateValue.Kind.DATETIME_LOCAL) showTime(activity, s, v) else NNCore.post { c.picked(v) }
+            if (k == NNDateValue.Kind.DATETIME_LOCAL) showTime(activity, s, v, dialog) else NNCore.post { c.picked(v) }
         }
         dialog.setButton(DialogInterface.BUTTON_NEUTRAL, "Clear") { _, _ -> NNCore.post { c.picked("") } }
-        dialog.show()
+        NNControlView.showPickerDialog(dialog)
     }
 
     /** The time dialog; for datetime-local `date` is the day just chosen. */
-    private fun showTime(activity: Activity, s: NNControlSpec, date: String?) {
+    private fun showTime(activity: Activity, s: NNControlSpec, date: String?, calendar: DialogInterface? = null) {
         val c = s.control
         val current = s.dateValue?.takeIf { it.isNotEmpty() }?.substringAfter('T')
         val now = java.time.LocalTime.now()
@@ -78,7 +79,7 @@ object NNPickers {
             NNCore.post { c.picked(if (date != null) "${date}T$t" else t) }
         }, h, m, android.text.format.DateFormat.is24HourFormat(activity))
         dialog.setButton(DialogInterface.BUTTON_NEUTRAL, "Clear") { _, _ -> NNCore.post { c.picked("") } }
-        dialog.show()
+        NNControlView.showPickerDialog(dialog, replacing = calendar)
     }
 
     /** `--native-look: platform` + `--native-picker-style: wheels`: the spinner DatePicker / TimePicker (their default
@@ -92,17 +93,18 @@ object NNPickers {
         bound(s.min, k)?.let { picker.minDate = localMs(it) }
         bound(s.max, k)?.let { picker.maxDate = localMs(it) }
         picker.updateDate(day.year, day.monthValue - 1, day.dayOfMonth)
-        android.app.AlertDialog.Builder(activity)
+        val dialog = android.app.AlertDialog.Builder(activity)
             .setView(picker)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
+            .setPositiveButton(android.R.string.ok) { calendar, _ ->
                 val v = LocalDate.of(picker.year, picker.month + 1, picker.dayOfMonth).toString()
-                if (k == NNDateValue.Kind.DATETIME_LOCAL) showTimeWheels(activity, s, v) else NNCore.post { c.picked(v) }
+                if (k == NNDateValue.Kind.DATETIME_LOCAL) showTimeWheels(activity, s, v, calendar) else NNCore.post { c.picked(v) }
             }
             .setNeutralButton("Clear") { _, _ -> NNCore.post { c.picked("") } }
-            .show()
+            .create()
+        NNControlView.showPickerDialog(dialog)
     }
 
-    private fun showTimeWheels(activity: Activity, s: NNControlSpec, date: String?) {
+    private fun showTimeWheels(activity: Activity, s: NNControlSpec, date: String?, calendar: DialogInterface? = null) {
         val c = s.control
         val current = s.dateValue?.takeIf { it.isNotEmpty() }?.substringAfter('T')
         val now = java.time.LocalTime.now()
@@ -110,14 +112,15 @@ object NNPickers {
         picker.setIs24HourView(android.text.format.DateFormat.is24HourFormat(activity))
         picker.hour = current?.take(2)?.toIntOrNull() ?: now.hour
         picker.minute = current?.substring(3, 5)?.toIntOrNull() ?: now.minute
-        android.app.AlertDialog.Builder(activity)
+        val dialog = android.app.AlertDialog.Builder(activity)
             .setView(picker)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val t = String.format(Locale.ROOT, "%02d:%02d", picker.hour, picker.minute)
                 NNCore.post { c.picked(if (date != null) "${date}T$t" else t) }
             }
             .setNeutralButton("Clear") { _, _ -> NNCore.post { c.picked("") } }
-            .show()
+            .create()
+        NNControlView.showPickerDialog(dialog, replacing = calendar)
     }
 
     private fun dayOf(k: NNDateValue.Kind, n: Double): LocalDate =
